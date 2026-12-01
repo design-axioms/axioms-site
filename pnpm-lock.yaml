@@ -41,7 +41,7 @@ packages:
     engines: {node: '>=24'}
 
   '@design-axioms/layout@file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz':
-    resolution: {integrity: sha512-21fLsyilnhcfUrlQhRPXebw2lD+MTev/9RHJquDPrUG+WaETZkciLYbrfVMklsz7JGrTTXcNmkicXl9JQDL/cw==, tarball: file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz}
+    resolution: {integrity: sha512-b1hJjcfzQ5CW9HXIjyTSKuYik2FqZFmGLs0sGuI4BD6cUL5qpsH0UOJH5zjquvELjUIg5zFuaQy3vFmQBmZMjQ==, tarball: file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz}
     version: 0.0.0-local.0
 
   '@esbuild/aix-ppc64@0.28.2':
