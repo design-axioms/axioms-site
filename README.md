@@ -28,9 +28,9 @@ and `src/site.css`. `pnpm build` writes the published site to `dist/`:
 - `assets/site.js` and `assets/site.css`, bundled from `src/` together with
   the Axiomatic Layout package and its stylesheet.
 
-The exact package archives this
-site uses are kept under [`vendor/`](vendor/README.md), each with a record of
-its upstream commit and file hashes, so a clean checkout builds on its own.
+`@design-axioms/color` and `@design-axioms/layout` are pinned to published npm
+versions in `package.json` and `pnpm-lock.yaml`, so a clean checkout builds on
+its own from the frozen lockfile.
 
 The preview applies the redirect rules in `vercel.json` before it looks for
 a file, as Vercel does. A legacy Color path answers with its redirect
