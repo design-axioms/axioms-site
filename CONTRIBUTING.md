@@ -40,9 +40,8 @@ Use Axiomatic Color's surface, hue, text and border classes when applying
 color. The validation step checks those class names against the published
 stylesheets to catch typos.
 
-The files under [`vendor/`](vendor/README.md) are exact upstream revisions.
-Fix a problem in Color or Layout upstream and vendor the new revision; a
-local edit fails the checks.
+Fix a problem in Color or Layout upstream, publish the new package version, and
+update the pinned version in `package.json` and `pnpm-lock.yaml`.
 
 Request Codex review and address its findings before merging. Agent-authored
 review threads may be resolved after the issue is conclusively fixed. Obtain

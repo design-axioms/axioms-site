@@ -9,11 +9,11 @@ importers:
   .:
     devDependencies:
       '@design-axioms/color':
-        specifier: file:vendor/design-axioms-color/design-axioms-color-0.1.0.tgz
-        version: file:vendor/design-axioms-color/design-axioms-color-0.1.0.tgz
+        specifier: 0.1.0-alpha.1
+        version: 0.1.0-alpha.1
       '@design-axioms/layout':
-        specifier: file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz
-        version: file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz
+        specifier: 0.1.0-alpha.1
+        version: 0.1.0-alpha.1
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -35,14 +35,12 @@ importers:
 
 packages:
 
-  '@design-axioms/color@file:vendor/design-axioms-color/design-axioms-color-0.1.0.tgz':
-    resolution: {integrity: sha512-Yoko+dVS7O75hk59Sp0+2W34h1JH+zagyR+JTv9yi+T+/O+Oxw4wShFMdL8JDJ+KIqX3LIcJq2XgDKBWPMESiA==, tarball: file:vendor/design-axioms-color/design-axioms-color-0.1.0.tgz}
-    version: 0.1.0
+  '@design-axioms/color@0.1.0-alpha.1':
+    resolution: {integrity: sha512-6LdbXMzSnKShqio8E4mT36ZHkVJO9MLZU0V89+I1pNQz/fm/US5jc/m1Jq54PYWiF6bL08Cxkgbk1tM80HJKPw==}
     engines: {node: '>=24'}
 
-  '@design-axioms/layout@file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz':
-    resolution: {integrity: sha512-21fLsyilnhcfUrlQhRPXebw2lD+MTev/9RHJquDPrUG+WaETZkciLYbrfVMklsz7JGrTTXcNmkicXl9JQDL/cw==, tarball: file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz}
-    version: 0.0.0-local.0
+  '@design-axioms/layout@0.1.0-alpha.1':
+    resolution: {integrity: sha512-J1sSpaQzHnFeerjeIuJbelJk7E2Q65x0qjnqPPop4fNAzOCU84xfMqQ7o2Tc6gHyYLY05PyM3iGchgf6YlsQrg==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -396,12 +394,12 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color@file:vendor/design-axioms-color/design-axioms-color-0.1.0.tgz':
+  '@design-axioms/color@0.1.0-alpha.1':
     dependencies:
       apca-w3: 0.1.9
       culori: 4.0.2
 
-  '@design-axioms/layout@file:vendor/axiomatic-layout/design-axioms-layout-0.0.0-local.0.tgz': {}
+  '@design-axioms/layout@0.1.0-alpha.1': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true

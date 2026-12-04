@@ -5,8 +5,8 @@
  *
  * Each check guards something a passing build would not show:
  *
- * - the vendored Layout and Color files are the recorded upstream revisions;
- * - every dependency is inside this repository, so a clean checkout builds;
+ * - every dependency resolves from the registry or stays inside this
+ *   repository, so a clean checkout builds;
  * - the redirect rules forward the earlier Color site's paths and nothing
  *   this site serves;
  * - the pages keep their canonical address and their links to both guides,
@@ -18,7 +18,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { forwarder, readRedirects, redirectProblems } from "./routes.ts";
-import { vendorProblems } from "./vendor.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const problems: string[] = [];
@@ -38,10 +37,7 @@ function attributes(html: string, ...names: string[]): string[] {
   return Array.from(html.matchAll(pattern), (match) => match[1]!);
 }
 
-// Vendored sources.
-problems.push(...vendorProblems());
-
-// Dependencies stay inside the repository.
+// Local file/link dependencies stay inside the repository.
 const manifest = JSON.parse(read("package.json")) as {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -161,7 +157,6 @@ for (const document of [
   "README.md",
   "CONTRIBUTING.md",
   "docs/WEBSITE-PLAN.md",
-  "vendor/README.md",
 ]) {
   if (!fs.existsSync(path.join(root, document))) {
     problems.push(`${document} is missing`);
