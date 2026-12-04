@@ -37,7 +37,7 @@ function attributes(html: string, ...names: string[]): string[] {
   return Array.from(html.matchAll(pattern), (match) => match[1]!);
 }
 
-// Dependencies stay inside the repository.
+// Local file/link dependencies stay inside the repository.
 const manifest = JSON.parse(read("package.json")) as {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
