@@ -78,35 +78,37 @@
                     Request-log queries exceed the 30-second runtime budget.
                   </p>
                   <div class="action-slot">
-                    <nav
-                      id="actions"
-                      aria-label="Investigation actions"
-                      data-axiomatic="Switcher"
-                    >
-                      <a
-                        data-axiomatic-atom
-                        class="action primary surface-action text-high border-interactive"
-                        href="#session"
-                        >Open investigation session</a
+                    <axiomatic-layout>
+                      <nav
+                        id="actions"
+                        aria-label="Investigation actions"
+                        data-axm="Switcher"
                       >
-                      <div data-axiomatic="Switcher">
-                        <a data-axiomatic-atom class="text-link" href="#runs"
-                          >Other runs</a
+                        <a
+                          data-axm-atom
+                          class="action primary surface-action text-high border-interactive"
+                          href="#session"
+                          >Open investigation session</a
                         >
-                        <a data-axiomatic-atom class="text-link" href="#alert"
-                          >Alert in Vercel</a
-                        >
-                        <button
-                          data-axiomatic-atom
-                          id="follow"
-                          class="action surface-action text-strong border-interactive"
-                          type="button"
-                          disabled
-                        >
-                          Follow investigation
-                        </button>
-                      </div>
-                    </nav>
+                        <div data-axm="Switcher">
+                          <a data-axm-atom class="text-link" href="#runs"
+                            >Other runs</a
+                          >
+                          <a data-axm-atom class="text-link" href="#alert"
+                            >Alert in Vercel</a
+                          >
+                          <button
+                            data-axm-atom
+                            id="follow"
+                            class="action surface-action text-strong border-interactive"
+                            type="button"
+                            disabled
+                          >
+                            Follow investigation
+                          </button>
+                        </div>
+                      </nav>
+                    </axiomatic-layout>
                   </div>
                 </article>
                 <button

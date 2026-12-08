@@ -8,14 +8,14 @@ test("the same investigation survives width, mode, and atmosphere changes", asyn
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  const groups = page.locator('[data-axiomatic="Switcher"]');
+  const groups = page.locator('[data-axm="Switcher"]');
   const follow = page.getByRole("button", { name: "Follow investigation" });
   const grip = page.getByRole("slider", { name: "Investigation card width" });
   const arrangement = async (outer: string, inner: string) => {
     await expect(groups.nth(0)).toHaveCSS("flex-direction", outer);
     await expect(groups.nth(1)).toHaveCSS("flex-direction", inner);
   };
-  const atoms = page.locator("[data-axiomatic-atom]");
+  const atoms = page.locator("[data-axm-atom]");
   const original = await atoms.elementHandles();
   await arrangement("row", "row");
   await follow.focus();

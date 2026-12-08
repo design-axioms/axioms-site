@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.0-alpha.1
         version: 0.1.0-alpha.1
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.5
-        version: 0.1.0-alpha.5
+        specifier: 0.1.0-alpha.6
+        version: 0.1.0-alpha.6
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -39,8 +39,8 @@ packages:
     resolution: {integrity: sha512-6LdbXMzSnKShqio8E4mT36ZHkVJO9MLZU0V89+I1pNQz/fm/US5jc/m1Jq54PYWiF6bL08Cxkgbk1tM80HJKPw==}
     engines: {node: '>=24'}
 
-  '@design-axioms/layout@0.1.0-alpha.5':
-    resolution: {integrity: sha512-X0wbRT6F238B6w9aJXwr0Bi2BDYawzku6kG5Gb7h4e6TAqPLY8iGRU84WdMDKmDDWiB+puneFLC33FTR9yT3sA==}
+  '@design-axioms/layout@0.1.0-alpha.6':
+    resolution: {integrity: sha512-rWgykkN2vXr7DXvFIck+ppl08ic3QzFjfIe5XPNKjCBIzXC7ZwoyPaw707AQNjfHVMysB6iPch5ppwvo3sAs/g==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -399,7 +399,7 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.2
 
-  '@design-axioms/layout@0.1.0-alpha.5': {}
+  '@design-axioms/layout@0.1.0-alpha.6': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
