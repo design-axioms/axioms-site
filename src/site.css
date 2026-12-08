@@ -48,7 +48,7 @@ a {
 }
 .masthead,
 footer,
-nav:not([data-axiomatic]),
+nav:not([data-axm]),
 .toolbar,
 .conditions,
 .card-header {
@@ -204,13 +204,7 @@ footer a:hover {
 }
 #actions {
   font-size: 0.9rem;
-  --axiomatic-space: 0.75rem;
-}
-#actions:not([data-axiomatic-level]),
-#actions > div[data-axiomatic]:not([data-axiomatic-level]) {
-  display: grid;
-  justify-items: start;
-  gap: 0.65rem;
+  --axm-space: 0.75rem;
 }
 .action {
   display: inline-block;

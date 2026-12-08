@@ -1,4 +1,6 @@
-import { registerAuthoredComposition } from "@design-axioms/layout";
+import { defineAxiomaticLayout } from "@design-axioms/layout";
+
+defineAxiomaticLayout();
 
 const specimen = document.querySelector<HTMLElement>("#specimen")!;
 const follow = document.querySelector<HTMLButtonElement>("#follow")!;
@@ -7,9 +9,6 @@ const notes = document.querySelector<HTMLDialogElement>("#notes-dialog")!;
 const mode = document.querySelector<HTMLSelectElement>("#mode")!;
 const atmosphere = document.querySelector<HTMLSelectElement>("#atmosphere")!;
 
-const actions = registerAuthoredComposition(
-  document.querySelector<HTMLElement>("#actions")!,
-);
 let following = false;
 follow.disabled = false;
 follow.addEventListener("click", () => {
@@ -133,6 +132,5 @@ grip.addEventListener("keydown", (event) => {
 window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
   trackSize.disconnect();
-  actions.dispose();
   cancelAnimationFrame(scheduled);
 });
