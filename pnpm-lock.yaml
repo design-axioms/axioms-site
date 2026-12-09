@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.0-alpha.1
         version: 0.1.0-alpha.1
       '@design-axioms/interaction':
-        specifier: file:vendor/design-axioms-interaction-0.1.0-alpha.1.tgz
-        version: file:vendor/design-axioms-interaction-0.1.0-alpha.1.tgz
+        specifier: 0.1.0-alpha.1
+        version: 0.1.0-alpha.1
       '@design-axioms/layout':
         specifier: 0.1.0-alpha.7
         version: 0.1.0-alpha.7
@@ -45,9 +45,8 @@ packages:
     resolution: {integrity: sha512-6LdbXMzSnKShqio8E4mT36ZHkVJO9MLZU0V89+I1pNQz/fm/US5jc/m1Jq54PYWiF6bL08Cxkgbk1tM80HJKPw==}
     engines: {node: '>=24'}
 
-  '@design-axioms/interaction@file:vendor/design-axioms-interaction-0.1.0-alpha.1.tgz':
-    resolution: {integrity: sha512-aZBX68TG56resGa8VBy30IG5xUM1mK7RFKCCop0uJGR0hiFk70YW51drwvIq96enl58J+CzzVtupddA1jm0L4g==, tarball: file:vendor/design-axioms-interaction-0.1.0-alpha.1.tgz}
-    version: 0.1.0-alpha.1
+  '@design-axioms/interaction@0.1.0-alpha.1':
+    resolution: {integrity: sha512-X7PBayOEELMEcgUYI9SA3FZmS1tJ0lYwUNI7KPPBHwyieLWacTAKQbuQxaAyGSubwO8y+G/wBLgNIixT5UeyYQ==}
 
   '@design-axioms/layout@0.1.0-alpha.7':
     resolution: {integrity: sha512-d07DEeklNIvNuzvDemQ6L6pbpmQW357FB4olWqJisIN83ZMwKuzNIWw0g6iy6PGWsI66Ejj5+bsK0qgtnnI9dA==}
@@ -553,7 +552,7 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.2
 
-  '@design-axioms/interaction@file:vendor/design-axioms-interaction-0.1.0-alpha.1.tgz': {}
+  '@design-axioms/interaction@0.1.0-alpha.1': {}
 
   '@design-axioms/layout@0.1.0-alpha.7': {}
 

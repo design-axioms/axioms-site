@@ -36,10 +36,9 @@ site to `dist/`:
   `src/` together with `@design-axioms/color`, `@design-axioms/layout`, and
   `@design-axioms/interaction`.
 
-`@design-axioms/color` and `@design-axioms/layout` are pinned to published npm
-versions in `package.json` and `pnpm-lock.yaml`, and `@design-axioms/interaction`
-is vendored in `vendor/` until `0.1.0-alpha.1` is published to npm, so a clean
-checkout builds on its own from the frozen lockfile.
+`@design-axioms/color`, `@design-axioms/layout`, and `@design-axioms/interaction`
+are pinned to published npm versions in `package.json` and `pnpm-lock.yaml`, so
+a clean checkout builds on its own from the frozen lockfile.
 
 The preview applies the redirect rules in `vercel.json` before it looks for
 a file, as Vercel does. A legacy Color path answers with its redirect
