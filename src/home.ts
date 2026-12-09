@@ -62,9 +62,7 @@ siteTheme.syncIndicator(specimenThemeDot);
 function syncDarkButton() {
   const dark = siteTheme.isDark();
   darkToggleBtn.setAttribute("aria-pressed", String(dark));
-  darkLabel.textContent = dark ? "Dark" : "Light";
-  const icon = darkToggleBtn.querySelector<HTMLElement>(".pill-toggle-icon");
-  if (icon) icon.textContent = dark ? "\u263d" : "\u2600";
+  darkLabel.textContent = "Dark mode";
 }
 
 darkToggleBtn.addEventListener("click", () => {
@@ -86,7 +84,9 @@ followBtn.addEventListener("click", () => {
   scheduleProjection();
 });
 
-// 3. Native <dialog> Notes + createReturnPolicy (Interaction)
+// 3. Native modal <dialog> Notes + createReturnPolicy (Interaction)
+// Modal dialogs render background inert (no outside light-dismiss), so explicit
+// invoker return also covers macOS WebKit where clicking <button> did not focus it first.
 const returnNotesFocus = createReturnPolicy([
   { kind: "invokerIfConnected", element: openNotesBtn },
   { kind: "element", element: sessionLink },

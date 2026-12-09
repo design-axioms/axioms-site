@@ -123,14 +123,100 @@ function makeIndicatorGradient(brandHex: string, accentHex: string): string {
   return `linear-gradient(135deg, ${brandColor} 50%, ${accentColor} 50%)`;
 }
 
+export function isFocusRedirectedOutside(surface: HTMLElement): boolean {
+  const active = document.activeElement;
+  return (
+    active !== null &&
+    active !== document.body &&
+    active !== document.documentElement &&
+    !surface.contains(active)
+  );
+}
+
+/**
+ * Installs a non-stealing fallback focus-return listener for a native `[popover="auto"]`.
+ * Lets the browser's native popover focus restoration run first; only runs `returnPolicy()`
+ * when focus ended up stranded on `body` / `documentElement` / `null` after a non-light-dismiss
+ * close (e.g., hidden invoker or WebKit mouse-open). Never steals focus back when a user
+ * light-dismisses by clicking another control or empty page space, or opens another popover.
+ */
+export function bindPopoverFallbackReturn(
+  popover: HTMLElement,
+  returnPolicy: () => HTMLElement | null,
+  onClosed?: () => void,
+): () => void {
+  let hadFocusInside = false;
+  let lastCloseWasOutsidePointer = false;
+
+  const onDocPointerDown = (ev: Event) => {
+    let isOpen = false;
+    try {
+      isOpen = popover.matches(":popover-open");
+    } catch {
+      isOpen = !popover.hidden;
+    }
+    if (!isOpen) return;
+    const target = ev.target as Node | null;
+    lastCloseWasOutsidePointer = Boolean(target && !popover.contains(target));
+  };
+
+  const onDocKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key === "Escape") {
+      lastCloseWasOutsidePointer = false;
+    }
+  };
+
+  const onBeforeToggle = (ev: Event) => {
+    const tEv = ev as ToggleEvent;
+    if (tEv.newState === "open") {
+      lastCloseWasOutsidePointer = false;
+      hadFocusInside = false;
+    } else if (tEv.newState === "closed") {
+      const active = document.activeElement;
+      hadFocusInside = Boolean(active && popover.contains(active));
+    }
+  };
+
+  document.addEventListener("pointerdown", onDocPointerDown, true);
+  document.addEventListener("keydown", onDocKeyDown, true);
+  popover.addEventListener("beforetoggle", onBeforeToggle);
+
+  const watcher = watchCloseRequest(
+    popover,
+    () => {
+      const shouldRescue =
+        !isFocusRedirectedOutside(popover) &&
+        (hadFocusInside || !lastCloseWasOutsidePointer);
+      hadFocusInside = false;
+      lastCloseWasOutsidePointer = false;
+      if (shouldRescue) {
+        returnPolicy();
+      }
+      onClosed?.();
+    },
+    { listenEscapeFallback: false },
+  );
+
+  return () => {
+    document.removeEventListener("pointerdown", onDocPointerDown, true);
+    document.removeEventListener("keydown", onDocKeyDown, true);
+    popover.removeEventListener("beforetoggle", onBeforeToggle);
+    watcher.dispose();
+  };
+}
+
 /**
  * Ensure <color-slider>'s internal shadow <input type="range"> carries an
  * accessible name and visible :focus-visible ring for keyboard & axe-core.
+ * Also sets host `aria-label` so upcoming @design-axioms/color releases forward it directly.
  */
 export function enhanceColorSliderA11y(
   slider: HTMLElement,
   label: string,
 ): void {
+  if (!slider.hasAttribute("aria-label")) {
+    slider.setAttribute("aria-label", label);
+  }
   const sr = slider.shadowRoot;
   if (!sr) return;
   const input = sr.querySelector<HTMLInputElement>('input[type="range"]');
@@ -340,7 +426,11 @@ function mountMastheadThemeControl(
   resetBtn.type = "button";
   resetBtn.className = "theme-reset-btn text-subtle";
   resetBtn.textContent = "Reset";
-  resetBtn.addEventListener("click", () => controller.resetAll());
+  resetBtn.setAttribute("aria-disabled", "true");
+  resetBtn.addEventListener("click", () => {
+    if (resetBtn.getAttribute("aria-disabled") === "true") return;
+    controller.resetAll();
+  });
   header.append(title, resetBtn);
   popover.append(header);
 
@@ -373,8 +463,10 @@ function mountMastheadThemeControl(
     const hueName = document.createElement("span");
     hueName.className = "theme-slider-caption text-subtle";
     hueName.textContent = "Hue";
+    const prefix = role === "brand" ? "Brand" : "Accent";
     const hueSlider = document.createElement("color-slider");
     hueSlider.setAttribute("type", "hue");
+    hueSlider.setAttribute("aria-label", `${prefix} hue`);
     hueSlider.setAttribute("landmarks", LANDMARKS_JSON);
     const hueVal = document.createElement("span");
     hueVal.className = "theme-slider-val mono text-subtle";
@@ -387,6 +479,7 @@ function mountMastheadThemeControl(
     chromaName.textContent = "Chroma";
     const chromaSlider = document.createElement("color-slider");
     chromaSlider.setAttribute("type", "chroma");
+    chromaSlider.setAttribute("aria-label", `${prefix} chroma`);
     chromaSlider.setAttribute("min", "0");
     chromaSlider.setAttribute("max", "0.28");
     chromaSlider.setAttribute("step", "0.005");
@@ -577,22 +670,20 @@ function mountMastheadThemeControl(
     document.removeEventListener("click", onDocClick, true),
   );
 
-  const returnThemeFocus = createReturnPolicy([
+  const returnThemeFocus = createReturnPolicy(
+    [
+      {
+        kind: "resolve",
+        resolve: () => (lastInvoker.isConnected ? lastInvoker : null),
+      },
+      { kind: "invokerIfConnected", element: trigger },
+    ],
     {
-      kind: "resolve",
-      resolve: () => (lastInvoker.isConnected ? lastInvoker : null),
+      yieldIfRedirected: () => isFocusRedirectedOutside(popover),
     },
-    { kind: "invokerIfConnected", element: trigger },
-  ]);
-
-  const watcher = watchCloseRequest(
-    popover,
-    () => {
-      returnThemeFocus();
-    },
-    { listenEscapeFallback: false },
   );
-  disposables.push(() => watcher.dispose());
+
+  disposables.push(bindPopoverFallbackReturn(popover, returnThemeFocus));
 
   // Sync UI with state
   const syncUI = () => {
@@ -609,7 +700,7 @@ function mountMastheadThemeControl(
       st.regime !== "default" ||
       st.brandHex.toLowerCase() !== DEFAULT_BRAND.toLowerCase() ||
       st.accentHex.toLowerCase() !== DEFAULT_ACCENT.toLowerCase();
-    resetBtn.hidden = !modified;
+    resetBtn.setAttribute("aria-disabled", String(!modified));
 
     if (st.regime === "hc") {
       regimeTag.hidden = false;

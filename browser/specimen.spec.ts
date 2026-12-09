@@ -51,24 +51,50 @@ test("the same investigation survives width, mode, and atmosphere changes", asyn
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
 
-  // Live theme: Light -> Dark toggle and Brand preset (Teal) inside Theme popover
+  // Live theme: stable-name Dark mode toggle + Brand preset + Reset + non-stealing light-dismiss
   const cardColor = () =>
     page
       .locator("#investigation-card")
       .evaluate((card) => getComputedStyle(card).backgroundColor);
   const darkToggle = page.locator("#specimen-dark-toggle");
+  await expect(darkToggle).toHaveText(/Dark mode/);
+  await expect(darkToggle).toHaveAttribute("aria-pressed", "false");
   const lightViolet = await cardColor();
   await darkToggle.click();
+  await expect(darkToggle).toHaveText(/Dark mode/);
+  await expect(darkToggle).toHaveAttribute("aria-pressed", "true");
   await expect.poll(cardColor).not.toBe(lightViolet);
   const darkViolet = await cardColor();
 
   await page.locator("#site-theme-trigger").click();
-  await page
-    .locator("#site-theme-popover")
-    .getByRole("button", { name: "Teal" })
-    .click();
+  const themePopover = page.locator("#site-theme-popover");
+  await expect(
+    themePopover.locator('color-slider[aria-label="Brand hue"]'),
+  ).toHaveCount(1);
+  await themePopover.getByRole("button", { name: "Teal" }).click();
   await expect.poll(cardColor).not.toBe(darkViolet);
+
+  // Reset stays visible (aria-disabled) and preserves focus on keyboard activation
+  const resetBtn = themePopover.getByRole("button", { name: "Reset" });
+  await expect(resetBtn).toHaveAttribute("aria-disabled", "false");
+  await resetBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(resetBtn).toBeVisible();
+  await expect(resetBtn).toHaveAttribute("aria-disabled", "true");
+  await expect(resetBtn).toBeFocused();
+
+  // Pointer light-dismiss onto another focusable input must not steal focus back
+  const widthInput = page.locator("#width-input");
+  await widthInput.click();
+  await expect(themePopover).toBeHidden();
+  await expect(widthInput).toBeFocused();
+
+  // Re-open Theme popover and restore Dark + Teal, then close with Escape
+  await page.locator("#site-theme-trigger").click();
+  await themePopover.getByRole("button", { name: "Dark" }).click();
+  await themePopover.getByRole("button", { name: "Teal" }).click();
   await page.keyboard.press("Escape");
+  await expect(themePopover).toBeHidden();
 
   // Inspection lenses render without mutating or remounting atoms
   await page.locator('[data-inspect="structure"]').click();
@@ -120,10 +146,21 @@ test("why page interactive proofs exercise Color, Layout, and Interaction seams"
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/why/");
 
-  // 1. Color: Brand panel reveals hue slider and keeps Solution APCA passing
+  // 1. Color: Brand panel reveals hue slider with host aria-label and keeps Solution APCA passing
   await page.locator('[data-color-surface="tinted"]').click();
   await expect(page.locator("#why-brand-slider-wrap")).toBeVisible();
+  await expect(page.locator("#why-brand-hue-slider")).toHaveAttribute(
+    "aria-label",
+    "Brand hue",
+  );
   await expect(page.locator("#axm-apca-badge")).toHaveClass(/apca-met/);
+
+  // Swatch Explorer updates chips in place without dropping keyboard focus
+  const swatchChip = page.locator("#swatch-bg-strip .swatch-chip").nth(2);
+  await swatchChip.focus();
+  await page.keyboard.press("Enter");
+  await expect(swatchChip).toHaveAttribute("aria-pressed", "true");
+  await expect(swatchChip).toBeFocused();
 
   // 3.1 Modalities: Keyboard Tab / Shift+Tab rocker reaches Alert on Solution, skips on Problem
   await page.locator('[data-modality="keyboard"]').click();
@@ -159,8 +196,17 @@ test("why page interactive proofs exercise Color, Layout, and Interaction seams"
   await page.locator("#explore-commit-btn").click();
   await expect(page.locator("#exp-sol-active")).toHaveText("Active: Staging");
 
-  // 3.4 Boundary reorder: installReorder preserves focus on Move Down
+  // 3.4 Boundary reorder: naive drops focus naturally; installReorder preserves focus on Move Down
   await page.locator('[data-focus-scene="boundary"]').click();
+  const naiveUpBtn = page
+    .locator("#naive-reorder-list [data-naive-item]")
+    .nth(1)
+    .locator("[data-naive-up]");
+  await naiveUpBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#bnd-prob-badge")).toHaveText(
+    "Focus dropped to body",
+  );
   await page
     .locator("#why-reorder-list [data-reorder-item]")
     .nth(1)
@@ -180,12 +226,28 @@ test("architecture page renders package contract and overflow seam cleanly", asy
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/architecture/");
 
+  await expect(page.locator("#arch-side-panel")).toHaveAttribute(
+    "aria-label",
+    "Overflow sections",
+  );
+
   const moreBtn = page
     .locator("#parking-seam-mount")
     .getByRole("button", { name: "More" });
   await moreBtn.click();
-  await expect(page.locator("#arch-side-picker")).toBeVisible();
+  const picker = page.locator("#arch-side-picker");
+  await expect(picker).toBeVisible();
+  await expect(
+    picker.getByRole("button", { name: "Overview" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await picker.getByRole("button", { name: "Interaction" }).click();
+  await expect(picker).toBeHidden();
+
+  await moreBtn.click();
+  await expect(
+    picker.getByRole("button", { name: "Interaction" }),
+  ).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#arch-side-picker")).toBeHidden();
+  await expect(picker).toBeHidden();
   expect(errors).toEqual([]);
 });

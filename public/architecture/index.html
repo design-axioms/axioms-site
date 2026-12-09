@@ -432,8 +432,8 @@
                     <span class="mono text-subtle">(I10)</span>
                   </td>
                   <td>
-                    Confirms the auditor leaves the inspected DOM byte-for-byte
-                    unchanged.
+                    Confirms the auditor is read-only and leaves the inspected
+                    DOM tree unchanged.
                   </td>
                 </tr>
               </tbody>
@@ -475,10 +475,13 @@
                 </tr>
                 <tr>
                   <td><strong>Scripted browser probes</strong></td>
-                  <td>Playwright resize, dismissal, and focus-return probes</td>
                   <td>
-                    <strong>Automated</strong> (passing in Chromium, Firefox,
-                    and WebKit)
+                    Site Playwright suite (Chromium, Firefox, WebKit) plus
+                    <code>audit-url.ts --probe</code> (Chromium)
+                  </td>
+                  <td>
+                    <strong>Automated</strong> (passing; see Layer 2 for real AT
+                    and hardware gestures)
                   </td>
                 </tr>
                 <tr>

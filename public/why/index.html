@@ -128,7 +128,11 @@
                 style="font-size: 0.78rem; white-space: nowrap"
                 >Brand hue</span
               >
-              <color-slider id="why-brand-hue-slider" type="hue"></color-slider>
+              <color-slider
+                id="why-brand-hue-slider"
+                type="hue"
+                aria-label="Brand hue"
+              ></color-slider>
               <span
                 class="mono text-subtle"
                 id="why-brand-hue-val"
@@ -765,7 +769,7 @@
                         <a
                           href="#interaction-proof"
                           class="split-secondary text-high border-decorative"
-                          aria-label="Open notes in new window"
+                          aria-label="Jump to interaction proof"
                         >
                           &#8599;
                         </a>
@@ -798,7 +802,7 @@
                   class="picker-popover surface-card text-high border-interactive"
                   id="mod-sol-sheet"
                   popover="auto"
-                  role="region"
+                  role="group"
                   aria-label="Investigation notes"
                 >
                   <p style="font-size: 0.82rem; margin-block-end: 0.55rem">
@@ -809,6 +813,9 @@
                     type="button"
                     class="mini-btn surface-action text-high border-interactive"
                     id="mod-sol-sheet-close"
+                    popovertarget="mod-sol-sheet"
+                    popovertargetaction="hide"
+                    autofocus
                   >
                     Close
                   </button>
@@ -844,7 +851,9 @@
                   >B</kbd
                 >,</span
               >
-              or a VoiceOver scrub gesture.
+              or a VoiceOver scrub gesture. This walkthrough simulates how each
+              input channel routes to a raw key listener versus native
+              dismissal.
             </p>
 
             <div class="conditions" style="margin-block: 0.95rem 0.9rem">
@@ -1615,15 +1624,16 @@
                     type="button"
                     id="trig-sol-widen"
                     class="mini-btn surface-card text-high border-interactive"
+                    aria-pressed="false"
                   >
-                    Widen row (hide More)
+                    Hide More (widen row)
                   </button>
                 </div>
                 <div
                   id="trig-sol-popover"
                   class="picker-popover surface-card text-high border-interactive"
                   popover="auto"
-                  role="region"
+                  role="group"
                   aria-label="Solution overflow menu"
                 >
                   <p style="font-size: 0.82rem; margin-block-end: 0.55rem">
@@ -1638,6 +1648,9 @@
                     type="button"
                     class="mini-btn surface-action text-high border-interactive"
                     id="trig-sol-close"
+                    popovertarget="trig-sol-popover"
+                    popovertargetaction="hide"
+                    autofocus
                   >
                     Close
                   </button>
@@ -1667,14 +1680,13 @@
                   position 1 disables that button, which drops focus straight to
                   <code>document.body</code>.
                 </p>
-                <div
+                <ol
                   class="queue-list"
                   role="list"
                   id="naive-reorder-list"
                   aria-label="Naive remediation steps"
                 >
-                  <div
-                    role="listitem"
+                  <li
                     class="queue-item surface-card text-high border-decorative"
                     data-naive-item="bound"
                   >
@@ -1698,9 +1710,8 @@
                         Move Down
                       </button>
                     </div>
-                  </div>
-                  <div
-                    role="listitem"
+                  </li>
+                  <li
                     class="queue-item surface-card text-high border-decorative"
                     data-naive-item="index"
                   >
@@ -1724,8 +1735,8 @@
                         Move Down
                       </button>
                     </div>
-                  </div>
-                </div>
+                  </li>
+                </ol>
                 <p class="mono text-subtle" id="bnd-prob-focus">
                   activeElement: (waiting)
                 </p>
@@ -1750,14 +1761,13 @@
                   <code data-token="installReorder">installReorder</code> hands
                   focus to <strong>Move Down</strong> and announces the move.
                 </p>
-                <div
+                <ol
                   class="queue-list"
                   role="list"
                   id="why-reorder-list"
                   aria-label="Axiomatic remediation steps"
                 >
-                  <div
-                    role="listitem"
+                  <li
                     class="queue-item surface-card text-high border-decorative"
                     data-reorder-item
                     data-reorder-id="bound"
@@ -1782,10 +1792,9 @@
                         Move Down
                       </button>
                     </div>
-                  </div>
+                  </li>
 
-                  <div
-                    role="listitem"
+                  <li
                     class="queue-item surface-card text-high border-decorative"
                     data-reorder-item
                     data-reorder-id="index"
@@ -1810,8 +1819,8 @@
                         Move Down
                       </button>
                     </div>
-                  </div>
-                </div>
+                  </li>
+                </ol>
                 <p
                   class="mono text-subtle"
                   id="why-reorder-status"

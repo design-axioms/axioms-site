@@ -16,8 +16,10 @@ import {
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
 import {
   LANDMARKS_JSON,
+  bindPopoverFallbackReturn,
   enhanceColorSliderA11y,
   initSiteTheme,
+  isFocusRedirectedOutside,
 } from "./theme.ts";
 import {
   enhanceTokenPills,
@@ -197,42 +199,51 @@ function swatchCss(l: number, tinted: boolean): string {
   return `oklch(${l.toFixed(3)} ${c.toFixed(3)} ${brand.hue.toFixed(1)})`;
 }
 
+const bgSwatchBtns: HTMLButtonElement[] = [];
+const fgSwatchBtns: HTMLButtonElement[] = [];
+
+// Create swatch buttons once so activating a chip updates state in place without dropping focus.
+SWATCH_STEPS.forEach((step, idx) => {
+  const bgBtn = document.createElement("button");
+  bgBtn.type = "button";
+  bgBtn.className = "swatch-chip";
+  bgBtn.setAttribute(
+    "aria-label",
+    `Background step ${step.label}, lightness ${Math.round(step.l * 100)}%`,
+  );
+  bgBtn.title = `Background ${step.label} (L=${step.l.toFixed(2)})`;
+  bgBtn.addEventListener("click", () => {
+    selectedBgIdx = idx;
+    renderSwatchExplorer();
+  });
+  bgSwatchBtns.push(bgBtn);
+  bgStrip.append(bgBtn);
+
+  const fgBtn = document.createElement("button");
+  fgBtn.type = "button";
+  fgBtn.className = "swatch-chip";
+  fgBtn.setAttribute(
+    "aria-label",
+    `Foreground step ${step.label}, lightness ${Math.round(step.l * 100)}%`,
+  );
+  fgBtn.title = `Foreground ${step.label} (L=${step.l.toFixed(2)})`;
+  fgBtn.addEventListener("click", () => {
+    selectedFgIdx = idx;
+    renderSwatchExplorer();
+  });
+  fgSwatchBtns.push(fgBtn);
+  fgStrip.append(fgBtn);
+});
+
 function renderSwatchExplorer() {
-  bgStrip.replaceChildren();
-  fgStrip.replaceChildren();
-
   SWATCH_STEPS.forEach((step, idx) => {
-    const bgBtn = document.createElement("button");
-    bgBtn.type = "button";
-    bgBtn.className = "swatch-chip";
+    const bgBtn = bgSwatchBtns[idx]!;
     bgBtn.style.background = swatchCss(step.l, true);
-    bgBtn.setAttribute(
-      "aria-label",
-      `Background step ${step.label}, lightness ${Math.round(step.l * 100)}%`,
-    );
     bgBtn.setAttribute("aria-pressed", String(idx === selectedBgIdx));
-    bgBtn.title = `Background ${step.label} (L=${step.l.toFixed(2)})`;
-    bgBtn.addEventListener("click", () => {
-      selectedBgIdx = idx;
-      renderSwatchExplorer();
-    });
-    bgStrip.append(bgBtn);
 
-    const fgBtn = document.createElement("button");
-    fgBtn.type = "button";
-    fgBtn.className = "swatch-chip";
+    const fgBtn = fgSwatchBtns[idx]!;
     fgBtn.style.background = swatchCss(step.l, false);
-    fgBtn.setAttribute(
-      "aria-label",
-      `Foreground step ${step.label}, lightness ${Math.round(step.l * 100)}%`,
-    );
     fgBtn.setAttribute("aria-pressed", String(idx === selectedFgIdx));
-    fgBtn.title = `Foreground ${step.label} (L=${step.l.toFixed(2)})`;
-    fgBtn.addEventListener("click", () => {
-      selectedFgIdx = idx;
-      renderSwatchExplorer();
-    });
-    fgStrip.append(fgBtn);
   });
 
   const bgStep = SWATCH_STEPS[selectedBgIdx]!;
@@ -413,7 +424,6 @@ const modProbFollow = req<HTMLButtonElement>("mod-prob-follow");
 
 const modSolNotesBtn = req<HTMLButtonElement>("mod-sol-notes-btn");
 const modSolSheet = req<HTMLDivElement>("mod-sol-sheet");
-const modSolSheetClose = req<HTMLButtonElement>("mod-sol-sheet-close");
 const modSolFollow = req<HTMLButtonElement>("mod-sol-follow");
 
 let probFollowing = false;
@@ -458,24 +468,18 @@ modSolFollow.addEventListener("click", () => {
   renderModalityExample();
 });
 
-const returnSolNotes = createReturnPolicy([
-  { kind: "invokerIfConnected", element: modSolNotesBtn },
-]);
-modSolSheetClose.addEventListener("click", () => modSolSheet.hidePopover?.());
-modSolSheet.addEventListener("toggle", (ev) => {
-  const e = ev as ToggleEvent;
-  if (e.newState === "open") modSolSheetClose.focus({ preventScroll: true });
-});
-const solSheetWatcher = watchCloseRequest(
-  modSolSheet,
-  () => {
-    returnSolNotes();
-    solNotesReturnedFocus = true;
-    renderModalityExample();
+const returnSolNotes = createReturnPolicy(
+  [{ kind: "invokerIfConnected", element: modSolNotesBtn }],
+  {
+    yieldIfRedirected: () => isFocusRedirectedOutside(modSolSheet),
   },
-  { listenEscapeFallback: false },
 );
-disposables.push(() => solSheetWatcher.dispose());
+disposables.push(
+  bindPopoverFallbackReturn(modSolSheet, returnSolNotes, () => {
+    solNotesReturnedFocus = document.activeElement === modSolNotesBtn;
+    renderModalityExample();
+  }),
+);
 
 function drawFocusOverlay(
   stage: HTMLElement,
@@ -941,7 +945,7 @@ function renderDismissExample(phase: "initial" | "fired") {
     );
     setRichText(
       disSolCaption,
-      'Native `<dialog>`, `popover="auto"`, and `CloseWatcher` receive platform close gestures directly.',
+      'Native `<dialog>` and `popover="auto"` receive platform close gestures directly (and `CloseWatcher` covers custom surfaces where supported).',
     );
   } else {
     disProbBadge.className = "badge badge-fail";
@@ -1299,7 +1303,6 @@ const trigSolSession = req<HTMLButtonElement>("trig-sol-session");
 const trigSolMore = req<HTMLButtonElement>("trig-sol-more");
 const trigSolWiden = req<HTMLButtonElement>("trig-sol-widen");
 const trigSolPopover = req<HTMLDivElement>("trig-sol-popover");
-const trigSolClose = req<HTMLButtonElement>("trig-sol-close");
 const trigSolFocus = req<HTMLParagraphElement>("trig-sol-focus");
 const trigSolBadge = req<HTMLSpanElement>("trig-sol-badge");
 
@@ -1308,23 +1311,19 @@ trigSolWiden.addEventListener("mousedown", (e) => e.preventDefault());
 trigSolWiden.addEventListener("click", () => {
   solMoreHidden = !solMoreHidden;
   trigSolMore.hidden = solMoreHidden;
-  trigSolWiden.textContent = solMoreHidden
-    ? "Narrow row (show More)"
-    : "Widen row (hide More)";
+  trigSolWiden.setAttribute("aria-pressed", String(solMoreHidden));
 });
-trigSolClose.addEventListener("click", () => trigSolPopover.hidePopover?.());
-trigSolPopover.addEventListener("toggle", (ev) => {
-  const e = ev as ToggleEvent;
-  if (e.newState === "open") trigSolClose.focus({ preventScroll: true });
-});
-const runSolReturnPolicy = createReturnPolicy([
-  { kind: "invokerIfConnected", element: trigSolMore },
-  { kind: "element", element: trigSolSession },
-]);
-const trigSolWatcher = watchCloseRequest(
-  trigSolPopover,
-  () => {
-    runSolReturnPolicy();
+const runSolReturnPolicy = createReturnPolicy(
+  [
+    { kind: "invokerIfConnected", element: trigSolMore },
+    { kind: "element", element: trigSolSession },
+  ],
+  {
+    yieldIfRedirected: () => isFocusRedirectedOutside(trigSolPopover),
+  },
+);
+disposables.push(
+  bindPopoverFallbackReturn(trigSolPopover, runSolReturnPolicy, () => {
     const act = document.activeElement;
     const label = describeFocusTarget(
       act,
@@ -1333,13 +1332,11 @@ const trigSolWatcher = watchCloseRequest(
     trigSolFocus.textContent = `activeElement: ${label}`;
     trigSolBadge.className = "badge badge-pass";
     trigSolBadge.textContent = `Focus -> ${label}`;
-  },
-  { listenEscapeFallback: false },
+  }),
 );
-disposables.push(() => trigSolWatcher.dispose());
 
 // Scenario 3.2B — Problem: naive reorder disables focused button and drops focus to body
-const naiveList = req<HTMLDivElement>("naive-reorder-list");
+const naiveList = req<HTMLOListElement>("naive-reorder-list");
 const bndProbFocus = req<HTMLParagraphElement>("bnd-prob-focus");
 const bndProbBadge = req<HTMLSpanElement>("bnd-prob-badge");
 
@@ -1368,21 +1365,18 @@ naiveList.addEventListener("click", (e) => {
     naiveList.insertBefore(item.nextElementSibling, item);
   }
   syncNaiveButtons();
-  // Because naive code does not hand off focus after disabling the active button,
-  // focus falls to document.body at list boundaries.
-  if (btn.disabled) {
-    btn.blur();
-    document.body.focus?.();
-  }
-  const act = document.activeElement;
-  const lost = !act || act === document.body;
-  bndProbFocus.textContent = `activeElement: ${lost ? "document.body (LOST)" : describeFocusTarget(act, naiveList)}`;
-  bndProbBadge.className = lost ? "badge badge-fail" : "badge";
-  bndProbBadge.textContent = lost ? "Focus dropped to body" : "Still focused";
+  // Observe actual browser focus fixup after insertBefore + disabling the button (no synthetic blur).
+  requestAnimationFrame(() => {
+    const act = document.activeElement;
+    const lost = !act || act === document.body;
+    bndProbFocus.textContent = `activeElement: ${lost ? "document.body (LOST)" : describeFocusTarget(act, naiveList)}`;
+    bndProbBadge.className = lost ? "badge badge-fail" : "badge";
+    bndProbBadge.textContent = lost ? "Focus dropped to body" : "Still focused";
+  });
 });
 
 // Scenario 3.2B — Solution: installReorder boundary focus handoff
-const reorderList = req<HTMLDivElement>("why-reorder-list");
+const reorderList = req<HTMLOListElement>("why-reorder-list");
 const reorderStatus = req<HTMLParagraphElement>("why-reorder-status");
 const reorderBadge = req<HTMLSpanElement>("reorder-audit-badge");
 

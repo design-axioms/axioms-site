@@ -1,10 +1,11 @@
 import { defineAxiomaticLayout } from "@design-axioms/layout";
 import { disclosingAttribute, installMore } from "@design-axioms/layout/more";
+import { createReturnPolicy } from "@design-axioms/interaction/shims";
 import {
-  createReturnPolicy,
-  watchCloseRequest,
-} from "@design-axioms/interaction/shims";
-import { initSiteTheme } from "./theme.ts";
+  bindPopoverFallbackReturn,
+  initSiteTheme,
+  isFocusRedirectedOutside,
+} from "./theme.ts";
 import { enhanceTokenPills } from "./tokens.ts";
 
 defineAxiomaticLayout();
@@ -42,6 +43,15 @@ function mountOverflowCard(
 
   const members: HTMLDivElement[] = [];
   const buttons = new Map<string, HTMLButtonElement>();
+  const pickerButtons = new Map<string, HTMLButtonElement>();
+  const syncPressedStates = () => {
+    for (const [k, b] of buttons.entries()) {
+      b.setAttribute("aria-pressed", String(k === current));
+    }
+    for (const [k, b] of pickerButtons.entries()) {
+      b.setAttribute("aria-pressed", String(k === current));
+    }
+  };
 
   for (const label of SECTIONS) {
     const member = document.createElement("div");
@@ -53,9 +63,7 @@ function mountOverflowCard(
     btn.textContent = label;
     btn.addEventListener("click", () => {
       current = label;
-      for (const [k, b] of buttons.entries()) {
-        b.setAttribute("aria-pressed", String(k === label));
-      }
+      syncPressedStates();
       more.mark(SECTIONS.map((s) => s === current));
       if (mode === "panel" && overflowEl.matches(":popover-open")) {
         overflowEl.hidePopover?.();
@@ -74,6 +82,8 @@ function mountOverflowCard(
     overflowEl.className =
       "more-panel surface-card text-high border-interactive";
     overflowEl.setAttribute("popover", "auto");
+    overflowEl.setAttribute("role", "group");
+    overflowEl.setAttribute("aria-label", "Overflow sections");
   } else {
     overflowEl.id = "arch-side-parking";
     overflowEl.className = "source-parking";
@@ -98,12 +108,12 @@ function mountOverflowCard(
     picker.className =
       "picker-popover surface-card text-high border-interactive";
     picker.setAttribute("popover", "auto");
-    picker.setAttribute("role", "region");
+    picker.setAttribute("role", "group");
     picker.setAttribute("aria-label", "All sections picker");
 
     const list = document.createElement("ul");
     list.className = "picker-list";
-    for (const label of SECTIONS) {
+    for (const [index, label] of SECTIONS.entries()) {
       const li = document.createElement("li");
       li.className = "picker-item";
       const choice = document.createElement("button");
@@ -111,16 +121,17 @@ function mountOverflowCard(
       choice.className =
         "mini-btn surface-workspace text-high border-interactive";
       choice.style.flex = "1 1 auto";
+      choice.setAttribute("aria-pressed", String(label === current));
+      if (index === 0) choice.autofocus = true;
       choice.textContent = label;
       choice.addEventListener("click", () => {
         current = label;
-        for (const [k, b] of buttons.entries()) {
-          b.setAttribute("aria-pressed", String(k === label));
-        }
+        syncPressedStates();
         more.mark(SECTIONS.map((s) => s === current));
         picker?.hidePopover?.();
         updateCaption();
       });
+      pickerButtons.set(label, choice);
       li.append(choice);
       list.append(li);
     }
@@ -139,31 +150,30 @@ function mountOverflowCard(
     row.hasAttribute(disclosingAttribute) &&
     (trigger.checkVisibility?.({ checkVisibilityCSS: true }) ?? false);
 
-  const returnFocus = createReturnPolicy([
-    {
-      kind: "invokerIfConnected",
-      element: trigger,
-      isVisible: isTriggerVisible,
-    },
-    {
-      kind: "resolve",
-      resolve: () => {
-        const cur = buttons.get(current);
-        return cur && cur.parentElement?.parentNode === row ? cur : null;
+  const returnFocus = createReturnPolicy(
+    [
+      {
+        kind: "invokerIfConnected",
+        element: trigger,
+        isVisible: isTriggerVisible,
       },
+      {
+        kind: "resolve",
+        resolve: () => {
+          const cur = buttons.get(current);
+          return cur && cur.parentElement?.parentNode === row ? cur : null;
+        },
+      },
+      { kind: "container", element: row },
+    ],
+    {
+      yieldIfRedirected: () =>
+        picker ? isFocusRedirectedOutside(picker) : false,
     },
-    { kind: "container", element: row },
-  ]);
+  );
 
   if (picker) {
-    const watcher = watchCloseRequest(
-      picker,
-      () => {
-        returnFocus();
-      },
-      { listenEscapeFallback: false },
-    );
-    disposables.push(() => watcher.dispose());
+    disposables.push(bindPopoverFallbackReturn(picker, returnFocus));
   }
 
   function updateCaption() {
