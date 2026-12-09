@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Why static color palettes, viewport breakpoints, and mouse-first event handlers break when conditions change — and how declaring relationships keeps an interface working by construction."
+    />
+    <title>Why Axiomatic — Design from relationships</title>
+    <link rel="stylesheet" href="/assets/color.css" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script type="module" src="/assets/why.js"></script>
+  </head>
+  <body class="surface-page text-high">
+    <div class="page">
+      <header class="masthead border-decorative">
+        <a href="/" class="wordmark text-high" aria-label="Axiomatic home"
+          >Axiomatic</a
+        >
+        <div class="masthead-end">
+          <nav class="site-nav" aria-label="Site navigation">
+            <a href="/">Overview</a>
+            <a href="/why/" aria-current="page">Why Axiomatic</a>
+            <a href="/architecture/">Architecture</a>
+            <span class="nav-sep" aria-hidden="true">|</span>
+            <a href="https://color.axioms.design/">Color guide</a>
+            <a href="https://layout.axioms.design/getting-started/index.html"
+              >Layout guide</a
+            >
+          </nav>
+          <div data-theme-mount></div>
+        </div>
+      </header>
+
+      <main>
+        <header class="intro">
+          <p class="intro-kicker text-subtle">Why Axiomatic</p>
+          <h1>Why interfaces break when conditions change.</h1>
+          <p class="text-strong">
+            Most UI code records answers for one environment: a light
+            background, a wide window, a mouse and a physical keyboard. Move the
+            same component onto a dark panel, a narrow sidebar, a screen reader,
+            a game controller, or hardware that does not exist yet, and those
+            answers stop holding.
+          </p>
+          <p class="text-strong">
+            Axiomatic treats Color, Layout, and Interaction as the same problem.
+            State the relationship instead of the output, and the browser has
+            what it needs to carry the interface across conditions you never
+            tested. Each section below separates the failure from the
+            relationship that replaces it.
+          </p>
+        </header>
+
+        <!-- 1. COLOR -->
+        <section
+          class="essay-section border-decorative"
+          aria-labelledby="color-proof"
+        >
+          <h2 id="color-proof" tabindex="-1">
+            1. Color: surfaces instead of palettes
+          </h2>
+          <div class="beats">
+            <div class="beat">
+              <p class="beat-label text-subtle">The problem</p>
+              <p class="text-strong">
+                A color palette gives you swatches, not contrast guarantees. A
+                fixed token like <code>#4b5563</code> reads clearly on a light
+                card, so it passes review. Reuse the same component on a dark
+                surface or a tinted panel and contrast drops below legible
+                limits. Every new surface or theme starts another round of
+                manual re-checking.
+              </p>
+            </div>
+            <div class="beat">
+              <p class="beat-label text-subtle">The solution</p>
+              <p class="text-strong">
+                Declare the surface (<code data-token=".surface-card"
+                  >.surface-card</code
+                >) and the text emphasis (<code data-token=".text-high"
+                  >.text-high</code
+                >) instead of raw color pairs. The solver computes foreground
+                contrast from the background beneath it, so light mode, dark
+                mode, brand tints, and high contrast re-solve together.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="conditions color-proof-controls"
+            style="margin-block: 1.15rem 1rem"
+          >
+            <div
+              class="segmented"
+              role="group"
+              aria-label="Surface beneath the card"
+            >
+              <button
+                type="button"
+                class="seg-btn"
+                data-color-surface="light"
+                aria-pressed="true"
+              >
+                Light surface
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                data-color-surface="dark"
+                aria-pressed="false"
+              >
+                Dark surface
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                data-color-surface="tinted"
+                aria-pressed="false"
+              >
+                Brand panel
+              </button>
+            </div>
+
+            <div class="inline-hue-control" id="why-brand-slider-wrap" hidden>
+              <span
+                class="text-subtle"
+                style="font-size: 0.78rem; white-space: nowrap"
+                >Brand hue</span
+              >
+              <color-slider id="why-brand-hue-slider" type="hue"></color-slider>
+              <span
+                class="mono text-subtle"
+                id="why-brand-hue-val"
+                style="min-inline-size: 2.6em; text-align: end"
+                >288&deg;</span
+              >
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <article
+              class="compare-card surface-workspace text-high border-decorative"
+              aria-labelledby="hex-title"
+            >
+              <div class="compare-head">
+                <h3 id="hex-title">
+                  Problem: fixed token (<code>#4b5563</code>)
+                </h3>
+                <span id="hex-apca-badge" aria-live="polite"></span>
+              </div>
+              <div
+                class="fixed-token-card"
+                id="fixed-token-card"
+                data-surface="light"
+              >
+                <strong>Bound the request-log query</strong>
+                <p style="margin-block-start: 0.35rem">
+                  Request-log queries exceed the 30-second runtime budget.
+                  Switch the surface above to dark or brand to see the same
+                  token lose contrast.
+                </p>
+                <button type="button" class="fixed-token-btn">
+                  Follow investigation
+                </button>
+              </div>
+            </article>
+
+            <article
+              class="compare-card surface-workspace text-high border-decorative"
+              aria-labelledby="axm-color-title"
+            >
+              <div class="compare-head">
+                <h3 id="axm-color-title">Solution: surface-solved roles</h3>
+                <span id="axm-apca-badge" aria-live="polite"></span>
+              </div>
+              <div
+                class="specimen surface-workspace text-high border-decorative"
+                id="why-axm-color-shell"
+                style="padding: 1rem"
+              >
+                <div
+                  class="investigation surface-card text-high border-decorative"
+                  style="padding: 1rem"
+                >
+                  <strong>Bound the request-log query</strong>
+                  <p class="text-strong" style="margin-block-start: 0.35rem">
+                    <code data-token=".surface-card">.surface-card</code> and
+                    <code data-token=".text-high">.text-high</code> compute
+                    foreground polarity from the enclosing surface. Light, dark,
+                    brand hues, and high contrast in <strong>Theme</strong> all
+                    re-solve automatically.
+                  </p>
+                  <button
+                    type="button"
+                    id="why-axm-action-btn"
+                    class="action surface-workspace text-high border-interactive"
+                    style="margin-block-start: 0.75rem"
+                  >
+                    Follow investigation
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div
+            class="swatch-explorer surface-workspace text-high border-decorative"
+            aria-labelledby="swatch-explorer-title"
+          >
+            <div class="compare-head">
+              <div>
+                <h3 id="swatch-explorer-title" style="font-size: 0.96rem">
+                  A palette cannot answer “does this pair work?”
+                </h3>
+                <p
+                  class="text-subtle"
+                  style="font-size: 0.84rem; margin-block-start: 0.2rem"
+                >
+                  Pick a background step and a foreground step from the same
+                  scale. Try a mid-tone background to hit the contrast dead
+                  zone.
+                </p>
+              </div>
+              <span id="swatch-apca-badge" aria-live="polite"></span>
+            </div>
+            <div class="swatch-explorer-body">
+              <div class="swatch-rows">
+                <div class="swatch-row">
+                  <span class="swatch-row-label text-subtle">Background</span>
+                  <div
+                    class="swatch-strip"
+                    id="swatch-bg-strip"
+                    role="group"
+                    aria-label="Background swatch step"
+                  ></div>
+                </div>
+                <div class="swatch-row">
+                  <span class="swatch-row-label text-subtle">Foreground</span>
+                  <div
+                    class="swatch-strip"
+                    id="swatch-fg-strip"
+                    role="group"
+                    aria-label="Foreground swatch step"
+                  ></div>
+                </div>
+              </div>
+              <div class="swatch-preview border-decorative" id="swatch-preview">
+                <strong id="swatch-preview-heading"
+                  >Bound the request-log query</strong
+                >
+                <span class="mono" id="swatch-preview-meta"></span>
+              </div>
+            </div>
+          </div>
+
+          <p
+            class="text-subtle"
+            style="margin-block-start: 0.95rem; font-size: 0.86rem"
+          >
+            <strong class="text-high">Scope boundary (forced colors):</strong>
+            Windows High Contrast (<code>forced-colors: active</code>) replaces
+            author text colors automatically, so hardcoded hex text is not what
+            fails there. What fails is UI state expressed only with background
+            fills or shadows instead of borders and outlines. You can inspect
+            the solver’s <code>fc-simulate</code> output under
+            <strong>Theme</strong>.
+          </p>
+        </section>
+
+        <!-- 2. LAYOUT -->
+        <section
+          class="essay-section border-decorative"
+          aria-labelledby="layout-proof"
+        >
+          <h2 id="layout-proof" tabindex="-1">
+            2. Layout: groups instead of breakpoints
+          </h2>
+          <div class="beats">
+            <div class="beat">
+              <p class="beat-label text-subtle">The problem</p>
+              <p class="text-strong">
+                A media query checks the browser window, not the column your
+                card sits in. Even with container queries or flat row wrapping,
+                you have to pick pixel thresholds by hand — and those thresholds
+                stop fitting whenever a label changes length, translates into
+                another language, or scales with user font size.
+              </p>
+            </div>
+            <div class="beat">
+              <p class="beat-label text-subtle">The solution</p>
+              <p class="text-strong">
+                Nest <code data-token="data-axm=Switcher">Switcher</code> groups
+                to say which controls belong together. Each group measures its
+                own members against its own slot and switches as a whole, so the
+                outer row can become a column while secondary actions stay
+                paired on one line.
+              </p>
+            </div>
+          </div>
+
+          <div class="conditions" style="margin-block: 1.15rem 1rem">
+            <label
+              for="why-layout-width"
+              class="text-strong"
+              style="font-size: 0.88rem"
+            >
+              Slot width
+            </label>
+            <input
+              type="range"
+              id="why-layout-width"
+              min="230"
+              max="760"
+              step="10"
+              value="680"
+              style="inline-size: min(20rem, 100%)"
+            />
+            <label
+              class="width-field text-subtle"
+              title="Edit comparison slot width in pixels"
+            >
+              <input
+                id="why-layout-width-num"
+                type="number"
+                min="230"
+                max="760"
+                step="10"
+                value="680"
+                aria-label="Slot width in pixels"
+              />
+              <span aria-hidden="true">px</span>
+            </label>
+            <button
+              type="button"
+              id="why-structure-toggle"
+              class="mini-btn surface-card text-high border-interactive"
+              aria-pressed="true"
+            >
+              Show structure
+            </button>
+          </div>
+
+          <div class="compare-stack">
+            <article
+              class="compare-card surface-workspace text-high border-decorative"
+              aria-labelledby="bp-title"
+            >
+              <div class="compare-head">
+                <h3 id="bp-title">
+                  Problem: <code>@media (min-width: 720px)</code>
+                </h3>
+                <span class="badge badge-fail">Reads window, not slot</span>
+              </div>
+              <div
+                class="width-demo-box border-interactive"
+                id="bp-demo-box"
+                style="inline-size: 680px"
+              >
+                <div class="media-row-demo">
+                  <button
+                    type="button"
+                    class="action primary surface-action text-high border-interactive"
+                  >
+                    Open investigation session
+                  </button>
+                  <button
+                    type="button"
+                    class="action surface-action text-high border-interactive"
+                  >
+                    Other runs
+                  </button>
+                  <button
+                    type="button"
+                    class="action surface-action text-high border-interactive"
+                  >
+                    Follow investigation
+                  </button>
+                </div>
+              </div>
+              <p class="text-strong" style="font-size: 0.85rem">
+                Fits at 680px. Narrow the slot below ~560px on a desktop monitor
+                (&ge; 720px) and the row stays horizontal and clips.
+              </p>
+            </article>
+
+            <article
+              class="compare-card surface-workspace text-high border-decorative"
+              aria-labelledby="sw-title"
+            >
+              <div class="compare-head">
+                <h3 id="sw-title">
+                  Solution: nested
+                  <code data-token="data-axm=Switcher">Switcher</code>
+                </h3>
+                <span class="badge badge-pass" id="sw-arrangement-badge"
+                  >Measuring&hellip;</span
+                >
+              </div>
+              <div
+                class="width-demo-box border-interactive why-sw-stage"
+                id="sw-demo-box"
+                style="inline-size: 680px"
+              >
+                <axiomatic-layout>
+                  <nav
+                    id="why-outer-switcher"
+                    aria-label="Investigation actions comparison"
+                    data-axm="Switcher"
+                    style="--axm-space: 0.85rem"
+                  >
+                    <button
+                      type="button"
+                      data-axm-atom
+                      class="action primary surface-action text-high border-interactive"
+                    >
+                      Open investigation session
+                    </button>
+                    <div
+                      id="why-inner-switcher"
+                      data-axm="Switcher"
+                      style="--axm-space: 0.85rem"
+                    >
+                      <button
+                        type="button"
+                        data-axm-atom
+                        class="action surface-action text-high border-interactive"
+                      >
+                        Other runs
+                      </button>
+                      <button
+                        type="button"
+                        data-axm-atom
+                        class="action surface-action text-high border-interactive"
+                      >
+                        Follow investigation
+                      </button>
+                    </div>
+                  </nav>
+                </axiomatic-layout>
+                <div
+                  class="lens-overlay"
+                  id="why-sw-overlay"
+                  aria-hidden="true"
+                ></div>
+              </div>
+              <p class="text-strong" style="font-size: 0.85rem">
+                All three buttons share one row at 680px. Narrow past ~560px and
+                the outer hatched gap flips horizontal while
+                <em>Other runs</em> and <em>Follow investigation</em> stay
+                paired; narrow past ~320px and the inner group stacks too.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 3. INTERACTION -->
+        <section
+          class="essay-section border-decorative"
+          aria-labelledby="interaction-proof"
+        >
+          <h2 id="interaction-proof" tabindex="-1">
+            3. Interaction: meaning instead of device events
+          </h2>
+          <div class="beats">
+            <div class="beat">
+              <p class="beat-label text-subtle">The problem</p>
+              <p class="text-strong">
+                Phones, screen readers, switch controls, game controllers,
+                headsets, and browser agents cannot replay a desktop mouse and
+                keyboard. They work from the DOM, box geometry, top layer, and
+                accessibility tree. Code that relies on pointer hover, raw
+                <code>Escape</code> listeners, overlapping hit boxes, or
+                mutating button labels fails across those modalities even when
+                it looks right with a mouse.
+              </p>
+            </div>
+            <div class="beat">
+              <p class="beat-label text-subtle">The solution</p>
+              <p class="text-strong">
+                Author controls in native HTML so each browser projects
+                activation, dismissal, and state to its own input model. Use
+                small helpers (<code data-token="createReturnPolicy"
+                  >createReturnPolicy</code
+                >, <code data-token="installReorder">installReorder</code>) for
+                the places where platform primitives still drop focus, and
+                verify the geometry with
+                <code data-token="auditSnapshot">auditSnapshot()</code>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Example 3.1: Same investigation card across four input modalities -->
+          <div class="sub-example">
+            <h3 class="sub-example-title">One card, four input modalities</h3>
+            <p
+              class="text-strong"
+              style="
+                font-size: 0.9rem;
+                max-inline-size: 64ch;
+                margin-block-start: 0.3rem;
+              "
+            >
+              Both cards below look and click almost identically with a mouse.
+              Switch the modality dial to see what breaks when you leave the
+              pointer behind.
+            </p>
+
+            <div class="conditions" style="margin-block: 0.95rem 0.9rem">
+              <div class="segmented" role="group" aria-label="Try this card as">
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-modality="mouse"
+                  aria-pressed="true"
+                >
+                  Mouse
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-modality="keyboard"
+                  aria-pressed="false"
+                >
+                  Keyboard
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-modality="agent"
+                  aria-pressed="false"
+                >
+                  Screen reader &amp; AI
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-modality="touch"
+                  aria-pressed="false"
+                >
+                  Touch, D-pad &amp; gaze
+                </button>
+              </div>
+              <div class="platform-pad" id="mod-tab-controls" hidden>
+                <div
+                  class="dpad-cluster surface-card border-interactive"
+                  role="group"
+                  aria-label="Simulate keyboard Tab order"
+                >
+                  <button
+                    type="button"
+                    class="tab-btn text-high"
+                    id="mod-tab-prev"
+                    aria-label="Shift+Tab (previous focus stop)"
+                    title="Shift+Tab"
+                  >
+                    <svg
+                      class="hw-icon"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 3.5V12.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M9.5 4.5L5.5 8L9.5 11.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M6 8H13.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <span>Tab</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="tab-btn text-high border-decorative"
+                    id="mod-tab-next"
+                    aria-label="Tab (next focus stop)"
+                    title="Tab"
+                  >
+                    <span>Tab</span>
+                    <svg
+                      class="hw-icon"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 8H10"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M6.5 4.5L10.5 8L6.5 11.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M13.5 3.5V12.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <span
+                class="text-subtle"
+                id="modality-hint"
+                style="font-size: 0.82rem"
+              ></span>
+            </div>
+
+            <div class="compare-grid">
+              <!-- Problem: mouse-first shortcuts -->
+              <article
+                class="compare-card surface-workspace text-high border-decorative anchored-card"
+                aria-labelledby="mod-prob-title"
+              >
+                <div class="compare-head">
+                  <h4 id="mod-prob-title" class="card-subhead">
+                    Problem: mouse-first shortcuts
+                  </h4>
+                  <span class="badge" id="mod-prob-badge"
+                    >Looks fine with a mouse</span
+                  >
+                </div>
+
+                <div class="mod-stage" id="mod-prob-stage">
+                  <div
+                    class="investigation surface-card text-high border-decorative mod-card"
+                    id="mod-prob-card"
+                    style="padding: 1rem"
+                  >
+                    <strong>Bound the request-log query</strong>
+                    <p
+                      class="text-strong"
+                      style="font-size: 0.86rem; margin-block-start: 0.25rem"
+                    >
+                      Request-log queries exceed the 30-second runtime budget.
+                    </p>
+                    <div class="mod-actions">
+                      <div class="inset-tab-wrap">
+                        <button
+                          type="button"
+                          class="mini-btn surface-workspace text-high border-interactive inset-tab-btn"
+                          id="mod-prob-notes-btn"
+                        >
+                          Open notes
+                        </button>
+                        <a
+                          href="#interaction-proof"
+                          class="mini-btn surface-card text-high border-interactive inset-open-btn"
+                          aria-label="Open session in new window"
+                          >&#8599;</a
+                        >
+                      </div>
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        id="mod-prob-follow"
+                      >
+                        Follow investigation
+                      </button>
+                      <a
+                        href="#interaction-proof"
+                        class="text-link hover-only-action"
+                        id="mod-prob-alert"
+                        tabindex="-1"
+                      >
+                        Alert in Vercel
+                      </a>
+                    </div>
+                  </div>
+                  <div
+                    class="lens-overlay"
+                    id="mod-prob-overlay"
+                    aria-hidden="true"
+                  ></div>
+                </div>
+
+                <!-- Custom non-native notes sheet: Escape-only, drops focus to body -->
+                <div
+                  class="custom-notes-sheet surface-card text-high border-interactive"
+                  id="mod-prob-sheet"
+                  role="dialog"
+                  aria-label="Notes (custom overlay)"
+                  hidden
+                >
+                  <p style="font-size: 0.82rem; margin-block-end: 0.55rem">
+                    Custom <code>&lt;div&gt;</code> overlay: closing drops focus
+                    to <code>document.body</code>.
+                  </p>
+                  <button
+                    type="button"
+                    class="mini-btn surface-workspace text-high border-interactive"
+                    id="mod-prob-sheet-close"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <p class="text-strong mod-caption" id="mod-prob-caption"></p>
+                <pre
+                  class="projection-pre surface-page text-high border-decorative mod-tree"
+                  id="mod-prob-tree"
+                  hidden
+                ></pre>
+              </article>
+
+              <!-- Solution: native HTML + contracts -->
+              <article
+                class="compare-card surface-workspace text-high border-decorative anchored-card"
+                aria-labelledby="mod-sol-title"
+              >
+                <div class="compare-head">
+                  <h4 id="mod-sol-title" class="card-subhead">
+                    Solution: native HTML &amp; contracts
+                  </h4>
+                  <span class="badge badge-pass" id="mod-sol-badge"
+                    >Same look, native controls</span
+                  >
+                </div>
+
+                <div class="mod-stage" id="mod-sol-stage">
+                  <div
+                    class="investigation surface-card text-high border-decorative mod-card"
+                    id="mod-sol-card"
+                    style="padding: 1rem"
+                  >
+                    <strong>Bound the request-log query</strong>
+                    <p
+                      class="text-strong"
+                      style="font-size: 0.86rem; margin-block-start: 0.25rem"
+                    >
+                      Request-log queries exceed the 30-second runtime budget.
+                    </p>
+                    <div class="mod-actions demo-anchor-row">
+                      <span
+                        class="split-action surface-action border-interactive"
+                      >
+                        <button
+                          type="button"
+                          class="split-primary text-high"
+                          id="mod-sol-notes-btn"
+                          popovertarget="mod-sol-sheet"
+                        >
+                          Open notes
+                        </button>
+                        <a
+                          href="#interaction-proof"
+                          class="split-secondary text-high border-decorative"
+                          aria-label="Open notes in new window"
+                        >
+                          &#8599;
+                        </a>
+                      </span>
+                      <button
+                        type="button"
+                        class="mini-btn surface-action text-high border-interactive"
+                        id="mod-sol-follow"
+                        aria-pressed="false"
+                      >
+                        Follow investigation
+                      </button>
+                      <a
+                        href="#interaction-proof"
+                        class="text-link progressive-action"
+                        id="mod-sol-alert"
+                      >
+                        Alert in Vercel
+                      </a>
+                    </div>
+                  </div>
+                  <div
+                    class="lens-overlay"
+                    id="mod-sol-overlay"
+                    aria-hidden="true"
+                  ></div>
+                </div>
+
+                <div
+                  class="picker-popover surface-card text-high border-interactive"
+                  id="mod-sol-sheet"
+                  popover="auto"
+                  role="region"
+                  aria-label="Investigation notes"
+                >
+                  <p style="font-size: 0.82rem; margin-block-end: 0.55rem">
+                    Native <code>popover="auto"</code>: closing returns focus
+                    cleanly to <strong>Open notes</strong>.
+                  </p>
+                  <button
+                    type="button"
+                    class="mini-btn surface-action text-high border-interactive"
+                    id="mod-sol-sheet-close"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <p class="text-strong mod-caption" id="mod-sol-caption"></p>
+                <pre
+                  class="projection-pre surface-page text-high border-decorative mod-tree"
+                  id="mod-sol-tree"
+                  hidden
+                ></pre>
+              </article>
+            </div>
+          </div>
+
+          <!-- Example 3.2: Platform dismissal & CJK IME composition -->
+          <div class="sub-example" id="dismiss-example">
+            <h3 class="sub-example-title">“Dismiss” is not the Escape key</h3>
+            <p
+              class="text-strong"
+              style="
+                font-size: 0.9rem;
+                max-inline-size: 64ch;
+                margin-block-start: 0.3rem;
+              "
+            >
+              Listening for <code>keydown === "Escape"</code> works on an
+              English desktop keyboard — until someone cancels a Japanese or
+              Chinese IME candidate, or uses Android Back,
+              <span class="nowrap"
+                >Xbox&nbsp;<kbd
+                  class="inline-kbd surface-card text-high border-interactive"
+                  >B</kbd
+                >,</span
+              >
+              or a VoiceOver scrub gesture.
+            </p>
+
+            <div class="conditions" style="margin-block: 0.95rem 0.9rem">
+              <div
+                class="segmented"
+                role="group"
+                aria-label="Dismissal scenario"
+              >
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-dismiss-mode="desktop"
+                  aria-pressed="true"
+                >
+                  Desktop Escape
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-dismiss-mode="ime"
+                  aria-pressed="false"
+                >
+                  Typing with IME (CJK)
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-dismiss-mode="platform"
+                  aria-pressed="false"
+                >
+                  Android Back / Xbox B / VoiceOver
+                </button>
+              </div>
+              <div class="platform-pad" id="dismiss-action-bar">
+                <!-- Desktop / IME tactile Esc keycap -->
+                <button
+                  type="button"
+                  class="hw-btn hw-keycap surface-card text-high border-interactive"
+                  id="dismiss-esc-btn"
+                >
+                  <kbd
+                    class="keycap-face surface-workspace text-high border-interactive"
+                    aria-hidden="true"
+                    >Esc</kbd
+                  >
+                  <span id="dismiss-esc-label">Dismiss</span>
+                </button>
+
+                <!-- Platform CloseRequest physical controls (Android, Xbox, VoiceOver) -->
+                <div
+                  class="platform-gestures"
+                  id="dismiss-platform-btns"
+                  hidden
+                >
+                  <button
+                    type="button"
+                    class="hw-btn surface-card text-high border-interactive"
+                    data-close-channel="Android Back"
+                  >
+                    <svg
+                      class="hw-icon"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 3.5V14.5"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        opacity="0.45"
+                      />
+                      <path
+                        d="M12 5L7 9L12 13"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M7.5 9H15.5"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-dasharray="2 2"
+                      />
+                    </svg>
+                    <span>Android Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="hw-btn surface-card text-high border-interactive"
+                    data-close-channel="Xbox B"
+                  >
+                    <span class="xbox-b-cap" aria-hidden="true">B</span>
+                    <span>Xbox B</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="hw-btn surface-card text-high border-interactive"
+                    data-close-channel="VoiceOver scrub"
+                  >
+                    <svg
+                      class="hw-icon"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3 4.5H14.5L4 13.5H15"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <circle cx="15" cy="13.5" r="1.4" fill="currentColor" />
+                    </svg>
+                    <span>VoiceOver Z-scrub</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  id="dismiss-reset-btn"
+                >
+                  Reopen
+                </button>
+              </div>
+            </div>
+
+            <div class="compare-grid">
+              <article
+                class="compare-card surface-workspace text-high border-decorative"
+                aria-labelledby="dis-prob-title"
+              >
+                <div class="compare-head">
+                  <h4 id="dis-prob-title" class="card-subhead">
+                    Problem: raw <code>keydown === "Escape"</code>
+                  </h4>
+                  <span class="badge" id="dis-prob-badge">Dialog open</span>
+                </div>
+                <div
+                  class="dismiss-stage surface-card text-high border-decorative"
+                  id="dis-prob-box"
+                >
+                  <div class="dismiss-dialog" id="dis-prob-dialog">
+                    <div class="compare-head">
+                      <strong style="font-size: 0.88rem"
+                        >Investigation notes</strong
+                      >
+                      <span class="mono text-subtle">custom &lt;div&gt;</span>
+                    </div>
+                    <div
+                      class="ime-field surface-page text-high border-interactive"
+                    >
+                      <span>Bound query window to 15m</span>
+                      <span class="ime-comp" id="dis-prob-ime" hidden>
+                        <span class="ime-underline">にほんご</span>
+                        <span
+                          class="ime-cand surface-workspace text-high border-interactive"
+                          >1. 日本語 &nbsp; 2. ニホンゴ</span
+                        >
+                      </span>
+                    </div>
+                  </div>
+                  <p
+                    class="dismiss-closed-msg text-subtle"
+                    id="dis-prob-closed"
+                    hidden
+                  ></p>
+                </div>
+                <p class="text-strong mod-caption" id="dis-prob-caption"></p>
+              </article>
+
+              <article
+                class="compare-card surface-workspace text-high border-decorative"
+                aria-labelledby="dis-sol-title"
+              >
+                <div class="compare-head">
+                  <h4 id="dis-sol-title" class="card-subhead">
+                    Solution: native channel +
+                    <code data-token="watchCloseRequest"
+                      >watchCloseRequest</code
+                    >
+                  </h4>
+                  <span class="badge badge-pass" id="dis-sol-badge"
+                    >Dialog open</span
+                  >
+                </div>
+                <div
+                  class="dismiss-stage surface-card text-high border-decorative"
+                  id="dis-sol-box"
+                >
+                  <div class="dismiss-dialog" id="dis-sol-dialog">
+                    <div class="compare-head">
+                      <strong style="font-size: 0.88rem"
+                        >Investigation notes</strong
+                      >
+                      <span class="mono text-subtle"
+                        >&lt;dialog&gt; / CloseRequest</span
+                      >
+                    </div>
+                    <div
+                      class="ime-field surface-page text-high border-interactive"
+                    >
+                      <span>Bound query window to 15m</span>
+                      <span class="ime-comp" id="dis-sol-ime" hidden>
+                        <span class="ime-underline">にほんご</span>
+                        <span
+                          class="ime-cand surface-workspace text-high border-interactive"
+                          >1. 日本語 &nbsp; 2. ニホンゴ</span
+                        >
+                      </span>
+                    </div>
+                  </div>
+                  <p
+                    class="dismiss-closed-msg text-subtle"
+                    id="dis-sol-closed"
+                    hidden
+                  ></p>
+                </div>
+                <p class="text-strong mod-caption" id="dis-sol-caption"></p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Example 3.3: Exploration vs. commitment -->
+          <div class="sub-example" id="explore-example">
+            <h3 class="sub-example-title">Exploring should not commit</h3>
+            <p
+              class="text-strong"
+              style="
+                font-size: 0.9rem;
+                max-inline-size: 64ch;
+                margin-block-start: 0.3rem;
+              "
+            >
+              With a mouse, your eyes scan a list for free and only a click
+              commits. With a keyboard, screen reader, D-pad, or Switch Control,
+              moving focus is how you look around.
+            </p>
+
+            <div class="conditions" style="margin-block: 0.95rem 0.9rem">
+              <div
+                class="segmented"
+                role="group"
+                aria-label="Browsing modality"
+              >
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-explore-mode="mouse"
+                  aria-pressed="true"
+                >
+                  Mouse
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-explore-mode="keyboard"
+                  aria-pressed="false"
+                >
+                  Keyboard
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-explore-mode="controller"
+                  aria-pressed="false"
+                >
+                  D-pad / Controller
+                </button>
+              </div>
+              <span
+                class="text-subtle"
+                id="explore-hint"
+                style="font-size: 0.82rem"
+              ></span>
+              <div class="platform-pad" id="explore-kbd-controls" hidden>
+                <div
+                  class="dpad-cluster surface-card border-interactive"
+                  role="group"
+                  aria-label="Keyboard Tab focus controls"
+                >
+                  <button
+                    type="button"
+                    class="tab-btn text-high"
+                    id="explore-tab-prev"
+                    aria-label="Shift+Tab (previous option)"
+                    title="Shift+Tab"
+                  >
+                    <svg
+                      class="hw-icon"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 3.5V12.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M9.5 4.5L5.5 8L9.5 11.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M6 8H13.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <span>Tab</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="tab-btn text-high border-decorative"
+                    id="explore-tab-next"
+                    aria-label="Tab (next option)"
+                    title="Tab"
+                  >
+                    <span>Tab</span>
+                    <svg
+                      class="hw-icon"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 8H10"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M6.5 4.5L10.5 8L6.5 11.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M13.5 3.5V12.5"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="hw-btn hw-keycap surface-action text-high border-interactive"
+                  id="explore-enter-btn"
+                >
+                  <kbd
+                    class="keycap-face surface-card text-high border-interactive"
+                    aria-hidden="true"
+                    >Enter</kbd
+                  >
+                  <span>Commit</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  id="explore-kbd-reset"
+                >
+                  Reset
+                </button>
+              </div>
+              <div class="platform-pad" id="explore-ctrl-controls" hidden>
+                <div
+                  class="dpad-cluster surface-card border-interactive"
+                  role="group"
+                  aria-label="Directional D-pad focus controls"
+                >
+                  <button
+                    type="button"
+                    class="tab-btn text-high"
+                    id="explore-prev-btn"
+                    aria-label="D-pad Up (previous option)"
+                    title="D-pad Up / Arrow Up"
+                  >
+                    <svg
+                      class="dpad-glyph"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7 3.2C7 2.26 7.76 1.5 8.7 1.5H11.3C12.24 1.5 13 2.26 13 3.2V7H16.8C17.74 7 18.5 7.76 18.5 8.7V11.3C18.5 12.24 17.74 13 16.8 13H13V16.8C13 17.74 12.24 18.5 11.3 18.5H8.7C7.76 18.5 7 17.74 7 16.8V13H3.2C2.26 13 1.5 12.24 1.5 11.3V8.7C1.5 7.76 2.26 7 3.2 7H7V3.2Z"
+                        fill="currentColor"
+                        fill-opacity="0.18"
+                        stroke="currentColor"
+                        stroke-opacity="0.45"
+                        stroke-width="1.1"
+                      />
+                      <path
+                        d="M7 3.2C7 2.26 7.76 1.5 8.7 1.5H11.3C12.24 1.5 13 2.26 13 3.2V8.2H7V3.2Z"
+                        fill="currentColor"
+                      />
+                      <path d="M10 3.3L11.7 6H8.3L10 3.3Z" class="dpad-pip" />
+                    </svg>
+                    <span>Up</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="tab-btn text-high border-decorative"
+                    id="explore-step-btn"
+                    aria-label="D-pad Down (next option)"
+                    title="D-pad Down / Arrow Down"
+                  >
+                    <svg
+                      class="dpad-glyph"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7 3.2C7 2.26 7.76 1.5 8.7 1.5H11.3C12.24 1.5 13 2.26 13 3.2V7H16.8C17.74 7 18.5 7.76 18.5 8.7V11.3C18.5 12.24 17.74 13 16.8 13H13V16.8C13 17.74 12.24 18.5 11.3 18.5H8.7C7.76 18.5 7 17.74 7 16.8V13H3.2C2.26 13 1.5 12.24 1.5 11.3V8.7C1.5 7.76 2.26 7 3.2 7H7V3.2Z"
+                        fill="currentColor"
+                        fill-opacity="0.18"
+                        stroke="currentColor"
+                        stroke-opacity="0.45"
+                        stroke-width="1.1"
+                      />
+                      <path
+                        d="M7 11.8H13V16.8C13 17.74 12.24 18.5 11.3 18.5H8.7C7.76 18.5 7 17.74 7 16.8V11.8Z"
+                        fill="currentColor"
+                      />
+                      <path
+                        d="M10 16.7L8.3 14H11.7L10 16.7Z"
+                        class="dpad-pip"
+                      />
+                    </svg>
+                    <span>Down</span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="hw-btn hw-keycap surface-action text-high border-interactive"
+                  id="explore-commit-btn"
+                >
+                  <span class="xbox-a-cap" aria-hidden="true">A</span>
+                  <span>Commit</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  id="explore-reset-btn"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="compare-grid">
+              <article
+                class="compare-card surface-workspace text-high border-decorative"
+                aria-labelledby="exp-prob-title"
+              >
+                <div class="compare-head">
+                  <h4 id="exp-prob-title" class="card-subhead">
+                    Problem: switches on <code>focus</code>
+                  </h4>
+                  <span class="badge" id="exp-prob-badge">Same on mouse</span>
+                </div>
+                <div
+                  class="investigation surface-card text-high border-decorative"
+                  style="padding: 0.95rem"
+                >
+                  <div class="compare-head" style="margin-block-end: 0.65rem">
+                    <span class="eyebrow text-subtle">Query target</span>
+                    <span class="mono" id="exp-prob-active"
+                      >Active: Production</span
+                    >
+                  </div>
+                  <div
+                    class="env-list"
+                    id="exp-prob-list"
+                    role="group"
+                    aria-label="Problem environment switcher"
+                  >
+                    <button
+                      type="button"
+                      class="env-opt surface-workspace text-high border-interactive"
+                      data-env="Production"
+                      aria-pressed="true"
+                    >
+                      <span>Production</span>
+                      <span class="mono text-subtle">iad1 &middot; live</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="env-opt surface-workspace text-high border-interactive"
+                      data-env="Staging"
+                      aria-pressed="false"
+                    >
+                      <span>Staging</span>
+                      <span class="mono text-subtle"
+                        >iad1 &middot; pre-release</span
+                      >
+                    </button>
+                    <button
+                      type="button"
+                      class="env-opt surface-workspace text-high border-interactive"
+                      data-env="Preview"
+                      aria-pressed="false"
+                    >
+                      <span>Preview</span>
+                      <span class="mono text-subtle"
+                        >pr-412 &middot; branch</span
+                      >
+                    </button>
+                  </div>
+                </div>
+                <p class="text-strong mod-caption" id="exp-prob-caption"></p>
+              </article>
+
+              <article
+                class="compare-card surface-workspace text-high border-decorative"
+                aria-labelledby="exp-sol-title"
+              >
+                <div class="compare-head">
+                  <h4 id="exp-sol-title" class="card-subhead">
+                    Solution: switches on activation
+                  </h4>
+                  <span class="badge badge-pass" id="exp-sol-badge"
+                    >Same on mouse</span
+                  >
+                </div>
+                <div
+                  class="investigation surface-card text-high border-decorative"
+                  style="padding: 0.95rem"
+                >
+                  <div class="compare-head" style="margin-block-end: 0.65rem">
+                    <span class="eyebrow text-subtle">Query target</span>
+                    <span class="mono" id="exp-sol-active"
+                      >Active: Production</span
+                    >
+                  </div>
+                  <div
+                    class="env-list"
+                    id="exp-sol-list"
+                    role="group"
+                    aria-label="Solution environment switcher"
+                  >
+                    <button
+                      type="button"
+                      class="env-opt surface-workspace text-high border-interactive"
+                      data-env="Production"
+                      aria-pressed="true"
+                    >
+                      <span>Production</span>
+                      <span class="mono text-subtle">iad1 &middot; live</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="env-opt surface-workspace text-high border-interactive"
+                      data-env="Staging"
+                      aria-pressed="false"
+                    >
+                      <span>Staging</span>
+                      <span class="mono text-subtle"
+                        >iad1 &middot; pre-release</span
+                      >
+                    </button>
+                    <button
+                      type="button"
+                      class="env-opt surface-workspace text-high border-interactive"
+                      data-env="Preview"
+                      aria-pressed="false"
+                    >
+                      <span>Preview</span>
+                      <span class="mono text-subtle"
+                        >pr-412 &middot; branch</span
+                      >
+                    </button>
+                  </div>
+                </div>
+                <p class="text-strong mod-caption" id="exp-sol-caption"></p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Example 3.4: Focus continuity when the UI changes under your feet -->
+          <div class="sub-example">
+            <h3 class="sub-example-title">When the UI changes under focus</h3>
+            <p
+              class="text-strong"
+              style="
+                font-size: 0.9rem;
+                max-inline-size: 64ch;
+                margin-block-start: 0.3rem;
+              "
+            >
+              Native HTML gets you most of the way, but focus can still fall to
+              <code>document.body</code> when a layout change hides a trigger or
+              a reorder disables the button you just activated. Try both pairs
+              below.
+            </p>
+
+            <div class="conditions" style="margin-block: 0.95rem 0.9rem">
+              <div
+                class="segmented"
+                role="group"
+                aria-label="Focus continuity scenario"
+              >
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-focus-scene="trigger"
+                  aria-pressed="true"
+                >
+                  Trigger disappears on resize
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-focus-scene="boundary"
+                  aria-pressed="false"
+                >
+                  Button disables at list boundary
+                </button>
+              </div>
+            </div>
+
+            <!-- Scenario 1: Trigger disappears while popover is open -->
+            <div class="compare-grid" id="scene-trigger">
+              <article
+                class="compare-card surface-workspace text-high border-decorative anchored-card"
+                aria-labelledby="trig-prob-title"
+              >
+                <div class="compare-head">
+                  <h4 id="trig-prob-title" class="card-subhead">
+                    Problem: invoker-only restore
+                  </h4>
+                  <span class="badge" id="trig-prob-badge"
+                    >Open More, then close</span
+                  >
+                </div>
+                <p class="text-strong" style="font-size: 0.86rem">
+                  Open <strong>More</strong>, click
+                  <em>Widen row (hide More)</em>, then press
+                  <kbd
+                    class="inline-kbd surface-card text-high border-interactive"
+                    >Esc</kbd
+                  >
+                  or click <strong>Close</strong>. Restoring focus to the hidden
+                  trigger drops focus to <code>document.body</code>.
+                </p>
+                <div
+                  class="demo-anchor-row"
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.65rem;
+                    align-items: center;
+                  "
+                >
+                  <button
+                    type="button"
+                    id="trig-prob-session"
+                    class="mini-btn surface-card text-high border-interactive"
+                    aria-pressed="true"
+                  >
+                    Session (active)
+                  </button>
+                  <button
+                    type="button"
+                    id="trig-prob-more"
+                    class="mini-btn surface-card text-high border-interactive"
+                    popovertarget="trig-prob-popover"
+                  >
+                    More
+                  </button>
+                  <button
+                    type="button"
+                    id="trig-prob-widen"
+                    class="mini-btn surface-card text-high border-interactive"
+                  >
+                    Widen row (hide More)
+                  </button>
+                </div>
+                <div
+                  id="trig-prob-popover"
+                  class="picker-popover surface-card text-high border-interactive"
+                  popover="auto"
+                  role="region"
+                  aria-label="Problem overflow menu"
+                >
+                  <p style="font-size: 0.82rem; margin-block-end: 0.55rem">
+                    Hide <strong>More</strong>, then press
+                    <kbd
+                      class="inline-kbd surface-card text-high border-interactive"
+                      >Esc</kbd
+                    >
+                    or click Close:
+                  </p>
+                  <button
+                    type="button"
+                    class="mini-btn surface-workspace text-high border-interactive"
+                    id="trig-prob-close"
+                  >
+                    Close
+                  </button>
+                </div>
+                <p class="mono text-subtle" id="trig-prob-focus">
+                  activeElement: (waiting)
+                </p>
+              </article>
+
+              <article
+                class="compare-card surface-workspace text-high border-decorative anchored-card"
+                aria-labelledby="trig-sol-title"
+              >
+                <div class="compare-head">
+                  <h4 id="trig-sol-title" class="card-subhead">
+                    Solution:
+                    <code data-token="createReturnPolicy"
+                      >createReturnPolicy</code
+                    >
+                  </h4>
+                  <span class="badge badge-pass" id="trig-sol-badge"
+                    >Fallback chain ready</span
+                  >
+                </div>
+                <p class="text-strong" style="font-size: 0.86rem">
+                  Same steps. When <strong>More</strong> is hidden on close,
+                  <code data-token="createReturnPolicy"
+                    >createReturnPolicy</code
+                  >
+                  walks the fallback list and lands focus on
+                  <strong>Session</strong>.
+                </p>
+                <div
+                  class="demo-anchor-row"
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.65rem;
+                    align-items: center;
+                  "
+                >
+                  <button
+                    type="button"
+                    id="trig-sol-session"
+                    class="mini-btn surface-card text-high border-interactive"
+                    aria-pressed="true"
+                  >
+                    Session (active)
+                  </button>
+                  <button
+                    type="button"
+                    id="trig-sol-more"
+                    class="mini-btn surface-action text-high border-interactive"
+                    popovertarget="trig-sol-popover"
+                  >
+                    More
+                  </button>
+                  <button
+                    type="button"
+                    id="trig-sol-widen"
+                    class="mini-btn surface-card text-high border-interactive"
+                  >
+                    Widen row (hide More)
+                  </button>
+                </div>
+                <div
+                  id="trig-sol-popover"
+                  class="picker-popover surface-card text-high border-interactive"
+                  popover="auto"
+                  role="region"
+                  aria-label="Solution overflow menu"
+                >
+                  <p style="font-size: 0.82rem; margin-block-end: 0.55rem">
+                    Hide <strong>More</strong>, then press
+                    <kbd
+                      class="inline-kbd surface-card text-high border-interactive"
+                      >Esc</kbd
+                    >
+                    or click Close:
+                  </p>
+                  <button
+                    type="button"
+                    class="mini-btn surface-action text-high border-interactive"
+                    id="trig-sol-close"
+                  >
+                    Close
+                  </button>
+                </div>
+                <p class="mono text-subtle" id="trig-sol-focus">
+                  activeElement: (waiting)
+                </p>
+              </article>
+            </div>
+
+            <!-- Scenario 2: Button disables when reaching list boundary -->
+            <div class="compare-grid" id="scene-boundary" hidden>
+              <article
+                class="compare-card surface-workspace text-high border-decorative"
+                aria-labelledby="bnd-prob-title"
+              >
+                <div class="compare-head">
+                  <h4 id="bnd-prob-title" class="card-subhead">
+                    Problem: naive reorder
+                  </h4>
+                  <span class="badge" id="bnd-prob-badge"
+                    >Click Move Up on row 2</span
+                  >
+                </div>
+                <p class="text-strong" style="font-size: 0.86rem">
+                  Click <strong>Move Up</strong> on the second step. Moving to
+                  position 1 disables that button, which drops focus straight to
+                  <code>document.body</code>.
+                </p>
+                <div
+                  class="queue-list"
+                  role="list"
+                  id="naive-reorder-list"
+                  aria-label="Naive remediation steps"
+                >
+                  <div
+                    role="listitem"
+                    class="queue-item surface-card text-high border-decorative"
+                    data-naive-item="bound"
+                  >
+                    <span>Bound query window to 15m</span>
+                    <div class="queue-actions">
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-naive-up
+                        disabled
+                        aria-label="Move Up: Bound query window (naive)"
+                      >
+                        Move Up
+                      </button>
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-naive-down
+                        aria-label="Move Down: Bound query window (naive)"
+                      >
+                        Move Down
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    role="listitem"
+                    class="queue-item surface-card text-high border-decorative"
+                    data-naive-item="index"
+                  >
+                    <span>Verify index scan on iad1</span>
+                    <div class="queue-actions">
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-naive-up
+                        aria-label="Move Up: Verify index scan (naive)"
+                      >
+                        Move Up
+                      </button>
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-naive-down
+                        disabled
+                        aria-label="Move Down: Verify index scan (naive)"
+                      >
+                        Move Down
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p class="mono text-subtle" id="bnd-prob-focus">
+                  activeElement: (waiting)
+                </p>
+              </article>
+
+              <article
+                class="compare-card surface-workspace text-high border-decorative"
+                aria-labelledby="bnd-sol-title"
+              >
+                <div class="compare-head">
+                  <h4 id="bnd-sol-title" class="card-subhead">
+                    Solution:
+                    <code data-token="installReorder">installReorder</code>
+                  </h4>
+                  <span class="badge badge-pass" id="reorder-audit-badge"
+                    >Boundary handoff ready</span
+                  >
+                </div>
+                <p class="text-strong" style="font-size: 0.86rem">
+                  Click <strong>Move Up</strong> on the second step. Once it
+                  reaches position 1,
+                  <code data-token="installReorder">installReorder</code> hands
+                  focus to <strong>Move Down</strong> and announces the move.
+                </p>
+                <div
+                  class="queue-list"
+                  role="list"
+                  id="why-reorder-list"
+                  aria-label="Axiomatic remediation steps"
+                >
+                  <div
+                    role="listitem"
+                    class="queue-item surface-card text-high border-decorative"
+                    data-reorder-item
+                    data-reorder-id="bound"
+                    data-reorder-label="Bound query window to 15m"
+                  >
+                    <span>Bound query window to 15m</span>
+                    <div class="queue-actions">
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-reorder-up
+                        aria-label="Move Up: Bound query window"
+                      >
+                        Move Up
+                      </button>
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-reorder-down
+                        aria-label="Move Down: Bound query window"
+                      >
+                        Move Down
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    role="listitem"
+                    class="queue-item surface-card text-high border-decorative"
+                    data-reorder-item
+                    data-reorder-id="index"
+                    data-reorder-label="Verify index scan on iad1"
+                  >
+                    <span>Verify index scan on iad1</span>
+                    <div class="queue-actions">
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-reorder-up
+                        aria-label="Move Up: Verify index scan"
+                      >
+                        Move Up
+                      </button>
+                      <button
+                        type="button"
+                        class="mini-btn surface-workspace text-high border-interactive"
+                        data-reorder-down
+                        aria-label="Move Down: Verify index scan"
+                      >
+                        Move Down
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p
+                  class="mono text-subtle"
+                  id="why-reorder-status"
+                  role="status"
+                  aria-live="polite"
+                >
+                  Move an item with keyboard or mouse to see focus stay
+                  connected.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div
+            class="callout-box surface-workspace text-high border-decorative"
+          >
+            <h3
+              style="
+                font:
+                  500 1.15rem/1.25 Georgia,
+                  serif;
+              "
+            >
+              Running alongside existing checks
+            </h3>
+            <p
+              class="text-strong"
+              style="margin-block-start: 0.45rem; font-size: 0.92rem"
+            >
+              <code>axe-core</code> checks static ARIA and HTML rules.
+              <code data-token="auditSnapshot">auditSnapshot()</code> runs
+              beside it in Playwright to check the cross-modality seams above —
+              target overlap, toggle identity, and focus recovery — without
+              mutating the page or requiring a framework wrapper.
+            </p>
+            <pre
+              class="projection-pre surface-page text-high border-decorative"
+              id="why-axe-snippet"
+            ></pre>
+          </div>
+        </section>
+
+        <!-- SYNTHESIS: LADDER UP INTO ONE STORY -->
+        <section
+          class="essay-section border-decorative"
+          id="together"
+          aria-labelledby="together-title"
+        >
+          <h2 id="together-title">Why all three belong together</h2>
+          <p class="text-strong">
+            Each pillar holds one boundary, and they reinforce each other. Color
+            keeps text, borders, and focus indicators legible on any surface or
+            contrast preference. Layout adapts nested groups to their own slot
+            without cloning DOM nodes or losing state. Interaction keeps every
+            control reachable, distinct, and recoverable as that layout changes.
+          </p>
+          <p class="text-strong">
+            You cannot manually test every combination of theme, column width,
+            language, assistive technology, and input device. When an interface
+            states its surfaces, groups, and controls instead of hardcoding
+            recipes for one screen, it behaves properly by construction —
+            including on devices you have never tested, or that do not exist
+            yet.
+          </p>
+          <div class="card-links" style="margin-block-start: 1rem">
+            <a
+              href="/architecture/"
+              class="action primary surface-action text-high border-interactive"
+            >
+              Architecture &amp; contract &#8594;
+            </a>
+            <a href="/">Back to overview</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="border-decorative">
+        <a href="https://github.com/design-axioms">Axiomatic on GitHub</a>
+        <nav class="site-nav" aria-label="Footer navigation">
+          <a href="/">Overview</a>
+          <a href="/architecture/">Architecture</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

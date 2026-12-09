@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="The authoring contract across Axiomatic Color, Layout, and Interaction: independent packages, overflow disclosure, four helpers, ten checks, and what is verified today."
+    />
+    <title>Architecture &amp; Contract — Axiomatic</title>
+    <link rel="stylesheet" href="/assets/color.css" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script type="module" src="/assets/architecture.js"></script>
+  </head>
+  <body class="surface-page text-high">
+    <div class="page">
+      <header class="masthead border-decorative">
+        <a href="/" class="wordmark text-high" aria-label="Axiomatic home"
+          >Axiomatic</a
+        >
+        <div class="masthead-end">
+          <nav class="site-nav" aria-label="Site navigation">
+            <a href="/">Overview</a>
+            <a href="/why/">Why Axiomatic</a>
+            <a href="/architecture/" aria-current="page">Architecture</a>
+            <span class="nav-sep" aria-hidden="true">|</span>
+            <a href="https://color.axioms.design/">Color guide</a>
+            <a href="https://layout.axioms.design/getting-started/index.html"
+              >Layout guide</a
+            >
+          </nav>
+          <div data-theme-mount></div>
+        </div>
+      </header>
+
+      <main>
+        <header class="intro">
+          <p class="intro-kicker text-subtle">Architecture &amp; Contract</p>
+          <h1>Three independent packages, one model.</h1>
+          <p class="text-strong">
+            Color, Layout, and Interaction share one boundary: your HTML and CSS
+            state the relationships, and the solver or browser handles the
+            projection. None of the packages depend on each other at runtime, so
+            you can use one on its own or combine all three.
+          </p>
+        </header>
+
+        <section
+          class="arch-section border-decorative"
+          id="packages"
+          aria-labelledby="packages-heading"
+        >
+          <h2 id="packages-heading">
+            What you write, and what the system computes
+          </h2>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>What you write</th>
+                  <th>What the solver or browser handles</th>
+                  <th>Runtime</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Color</strong><br /><code class="nowrap"
+                      >@design-axioms/color</code
+                    >
+                  </td>
+                  <td>
+                    Surfaces (<code data-token=".surface-card"
+                      >.surface-card</code
+                    >,
+                    <code data-token=".surface-action">.surface-action</code>),
+                    text emphasis (<code data-token=".text-high"
+                      >.text-high</code
+                    >), hue (<code data-token=".hue-brand">.hue-brand</code>)
+                  </td>
+                  <td>
+                    APCA contrast solving, <code>light-dark()</code>,
+                    <code class="nowrap">prefers-contrast: more</code>,
+                    <code class="nowrap">forced-colors</code>
+                  </td>
+                  <td>Generated CSS (0 KB JS)</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Layout</strong><br /><code class="nowrap"
+                      >@design-axioms/layout</code
+                    >
+                  </td>
+                  <td>
+                    Groups (<code data-token="data-axm=Switcher">Switcher</code
+                    >, <code data-token="data-axm=Stack">Stack</code>,
+                    <code data-token="data-axm=Shelf">Shelf</code>),
+                    <code data-token="data-axm-atom">data-axm-atom</code>,
+                    optional <code>More</code> overflow
+                  </td>
+                  <td>
+                    Per-group inline-size measurement and DOM-preserving
+                    overflow reparenting
+                  </td>
+                  <td>Zero dependencies</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Interaction</strong><br /><code class="nowrap"
+                      >@design-axioms/interaction</code
+                    >
+                  </td>
+                  <td>
+                    Native HTML controls (<code>&lt;a&gt;</code>,
+                    <code>&lt;button&gt;</code>, <code>&lt;dialog&gt;</code>,
+                    <code data-token="popover=auto">popover="auto"</code>,
+                    <code data-token="aria-pressed">aria-pressed</code>)
+                  </td>
+                  <td>
+                    Read-only DOM/geometry auditor plus four helpers for
+                    platform gaps
+                  </td>
+                  <td>Zero dependencies</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Layout <-> Interaction seam: panel vs parking -->
+        <section
+          class="arch-section border-decorative"
+          id="overflow-seam"
+          aria-labelledby="seam-heading"
+        >
+          <h2 id="seam-heading">
+            Where Layout meets Interaction: row overflow
+          </h2>
+          <p class="text-strong">
+            When a row of actions runs out of room,
+            <code>@design-axioms/layout/more</code>
+            supports two disclosure modes. Narrow the shared row below and open
+            <strong>More</strong> in both cards to compare who owns the menu and
+            focus return.
+          </p>
+
+          <div class="conditions" style="margin-block: 1rem">
+            <label
+              for="arch-seam-width"
+              class="text-strong"
+              style="font-size: 0.88rem"
+            >
+              Shared row width
+            </label>
+            <input
+              type="range"
+              id="arch-seam-width"
+              min="180"
+              max="480"
+              step="10"
+              value="290"
+              style="inline-size: min(16rem, 100%)"
+            />
+            <label
+              class="width-field text-subtle"
+              title="Edit shared row width in pixels"
+            >
+              <input
+                id="arch-seam-width-num"
+                type="number"
+                min="180"
+                max="480"
+                step="10"
+                value="290"
+                aria-label="Shared row width in pixels"
+              />
+              <span aria-hidden="true">px</span>
+            </label>
+          </div>
+
+          <div class="compare-grid">
+            <article
+              class="compare-card surface-workspace text-high hue-brand border-decorative"
+              aria-labelledby="panel-mode-title"
+            >
+              <div class="compare-head">
+                <h3 id="panel-mode-title">Layout-owned popover menu</h3>
+                <span class="badge"><code>panel</code></span>
+              </div>
+              <p class="text-strong" style="font-size: 0.86rem">
+                Overflowing items move directly into a native popover menu. If
+                the row widens while focus is inside the menu, the focused item
+                stays put until focus leaves, then the menu closes on its own.
+              </p>
+              <div
+                class="seam-box surface-card text-high border-interactive"
+                id="panel-seam-frame"
+                style="inline-size: 290px"
+              >
+                <div id="panel-seam-mount"></div>
+              </div>
+              <p class="mono text-subtle" id="panel-seam-caption"></p>
+            </article>
+
+            <article
+              class="compare-card surface-workspace text-high hue-brand border-decorative"
+              aria-labelledby="parking-mode-title"
+            >
+              <div class="compare-head">
+                <h3 id="parking-mode-title">App-owned picker</h3>
+                <span class="badge"><code>parking</code></span>
+              </div>
+              <p class="text-strong" style="font-size: 0.86rem">
+                Overflowing items wait in an inert hidden container while
+                <strong>More</strong> opens your app’s own picker. If widening
+                hides <strong>More</strong> while the picker is open,
+                <code data-token="createReturnPolicy">createReturnPolicy</code>
+                returns focus to the active inline item on close.
+              </p>
+              <div
+                class="seam-box surface-card text-high border-interactive"
+                id="parking-seam-frame"
+                style="inline-size: 290px"
+              >
+                <div id="parking-seam-mount"></div>
+              </div>
+              <p class="mono text-subtle" id="parking-seam-caption"></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Four helpers -->
+        <section
+          class="arch-section border-decorative"
+          id="helpers"
+          aria-labelledby="helpers-heading"
+        >
+          <h2 id="helpers-heading">Four helpers for platform gaps</h2>
+          <p class="text-strong">
+            Plain HTML covers links, buttons, dialogs, and popovers. Import a
+            helper only where the platform still leaves a gap:
+          </p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Helper</th>
+                  <th>Gap it closes</th>
+                  <th>Where it applies</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code data-token="createReturnPolicy"
+                      >createReturnPolicy()</code
+                    >
+                  </td>
+                  <td>
+                    Walks an ordered fallback list and verifies focus landed
+                    when an overlay’s trigger disappears or becomes disabled
+                  </td>
+                  <td>
+                    Overflow pickers, responsive drawers, dialogs whose trigger
+                    can unmount
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code data-token="watchCloseRequest"
+                      >watchCloseRequest()</code
+                    >
+                  </td>
+                  <td>
+                    Binds dialog <code>cancel</code>, popover close,
+                    <code>CloseWatcher</code> where supported, and
+                    composition-safe <code>Escape</code>
+                  </td>
+                  <td>
+                    Overlays that must close cleanly without breaking CJK IME
+                    composition
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code data-token="installAdjust">installAdjust()</code>
+                  </td>
+                  <td>
+                    Pairs pointer capture, dynamic bounds, and RTL direction
+                    with keyboard stepping on a slider handle
+                  </td>
+                  <td>
+                    Resizable panes and splitters (alongside an editable width
+                    field or step buttons)
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code data-token="installReorder">installReorder()</code>
+                  </td>
+                  <td>
+                    Pairs <em>Move Up / Move Down</em> buttons with pointer
+                    drag, DOM-preserving moves, boundary focus handoff, and
+                    status updates
+                  </td>
+                  <td>Sortable lists, queues, and checklists</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Auditor checks -->
+        <section
+          class="arch-section border-decorative"
+          id="checks"
+          aria-labelledby="checks-heading"
+        >
+          <h2 id="checks-heading">What the interaction auditor checks</h2>
+          <p class="text-strong">
+            <code data-token="auditSnapshot">auditSnapshot()</code> inspects the
+            rendered DOM without mutating it. Checks that require live
+            interaction report <code>NOT-PROBED</code> until a scripted browser
+            probe runs them.
+          </p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Check</th>
+                  <th>Contract</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>No nested interactive targets</strong>
+                    <span class="mono text-subtle">(I1)</span>
+                  </td>
+                  <td>
+                    Buttons and links do not wrap other interactive controls.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Native activation and stable toggle names</strong>
+                    <span class="mono text-subtle">(I2)</span>
+                  </td>
+                  <td>
+                    Controls use native elements, avoid double-negative toggles,
+                    and warn when a binary button renames itself on click.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Platform dismissal</strong>
+                    <span class="mono text-subtle">(I3)</span>
+                  </td>
+                  <td>
+                    Open overlays use native dialog, popover, or
+                    <code>CloseWatcher</code> channels rather than raw
+                    <code>Escape</code> listeners alone.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Exploration does not commit</strong>
+                    <span class="mono text-subtle">(I4)</span>
+                  </td>
+                  <td>
+                    Moving focus through an overlay does not change external
+                    selection before explicit activation.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>State survives resizing</strong>
+                    <span class="mono text-subtle">(I5)</span>
+                  </td>
+                  <td>
+                    Active selection and controls remain reachable when a
+                    container or viewport narrows.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Containment and focus return</strong>
+                    <span class="mono text-subtle">(I6)</span>
+                  </td>
+                  <td>
+                    Modals keep background content inert, and closing an overlay
+                    or reaching a list boundary never drops focus to
+                    <code>document.body</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Non-pointer input parity</strong>
+                    <span class="mono text-subtle">(I7)</span>
+                  </td>
+                  <td>
+                    Flags <code>role="application"</code> traps, drag-only
+                    lists, pointer-only resize handles, and hover-only actions.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Visible focus on in-page jumps</strong>
+                    <span class="mono text-subtle">(I8)</span>
+                  </td>
+                  <td>
+                    Local <code>#hash</code> targets exist, accept focus, and
+                    declare visible <code>:focus</code> styling rather than
+                    <code>:focus-visible</code> alone.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Target size and separation</strong>
+                    <span class="mono text-subtle">(I9)</span>
+                  </td>
+                  <td>
+                    Checks WCAG 2.5.8 24px target clearances and rejects
+                    overlapping interactive border boxes, including inset icons
+                    inside tab padding.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Read-only observation</strong>
+                    <span class="mono text-subtle">(I10)</span>
+                  </td>
+                  <td>
+                    Confirms the auditor leaves the inspected DOM byte-for-byte
+                    unchanged.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Verification status -->
+        <section
+          class="arch-section border-decorative"
+          aria-labelledby="verification"
+        >
+          <h2 id="verification" tabindex="-1">What is verified today</h2>
+          <p class="text-strong">
+            Automated browser suites can check DOM structure, computed geometry,
+            and scripted focus paths. They cannot hear screen-reader cadence or
+            test console firmware gestures. We track those layers separately:
+          </p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>How it runs</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Static DOM &amp; geometry</strong></td>
+                  <td>
+                    <code>auditSnapshot()</code> in Chromium, Firefox, and
+                    WebKit
+                  </td>
+                  <td>
+                    <strong>Automated</strong> (passing; runtime-only checks
+                    report <code>NOT-PROBED</code>)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Scripted browser probes</strong></td>
+                  <td>Playwright resize, dismissal, and focus-return probes</td>
+                  <td>
+                    <strong>Automated</strong> (passing in Chromium, Firefox,
+                    and WebKit)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Physical hardware &amp; live AT</strong></td>
+                  <td>
+                    6-station rig for macOS VoiceOver, iOS, Android, Xbox Edge,
+                    and Windows NVDA
+                  </td>
+                  <td>
+                    <strong>Not yet run (0 of 5 recorded);</strong> Apple Vision
+                    Pro hardware pending
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="border-decorative">
+        <a href="https://github.com/design-axioms">Axiomatic on GitHub</a>
+        <nav class="site-nav" aria-label="Footer navigation">
+          <a href="/">Overview</a>
+          <a href="/why/">Why Axiomatic</a>
+          <a href="https://www.axioms.design/">Color v1 archive</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

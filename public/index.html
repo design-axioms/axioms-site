@@ -5,179 +5,317 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Explore how Axiomatic Color and Layout carry a design through changes in light, color, and available space."
+      content="Axiomatic replaces fixed colors, viewport breakpoints, and mouse-first event handlers with relationships the browser can project across surfaces, widths, and input devices."
     />
-    <title>Axiomatic — Color &amp; Layout</title>
+    <title>Axiomatic — Design from relationships</title>
     <link rel="canonical" href="https://axioms.design/" />
     <link rel="stylesheet" href="/assets/color.css" />
     <link rel="stylesheet" href="/assets/site.css" />
-    <script type="module" src="/assets/site.js"></script>
+    <script type="module" src="/assets/home.js"></script>
   </head>
   <body class="surface-page text-high">
     <div class="page">
-      <header class="masthead">
-        <a href="/" class="wordmark" aria-label="Axiomatic home">Axiomatic</a>
-        <nav aria-label="Project guides">
-          <a href="https://layout.axioms.design/getting-started/index.html"
-            >Layout</a
-          >
-          <a href="https://color.axioms.design/">Color</a>
-        </nav>
+      <header class="masthead border-decorative">
+        <a href="/" class="wordmark text-high" aria-label="Axiomatic home"
+          >Axiomatic</a
+        >
+        <div class="masthead-end">
+          <nav class="site-nav" aria-label="Site navigation">
+            <a href="/" aria-current="page">Overview</a>
+            <a href="/why/">Why Axiomatic</a>
+            <a href="/architecture/">Architecture</a>
+            <span class="nav-sep" aria-hidden="true">|</span>
+            <a href="https://color.axioms.design/">Color guide</a>
+            <a href="https://layout.axioms.design/getting-started/index.html"
+              >Layout guide</a
+            >
+          </nav>
+          <div data-theme-mount></div>
+        </div>
       </header>
+
       <main>
         <header class="intro">
+          <p class="intro-kicker text-subtle">
+            Color &middot; Layout &middot; Interaction
+          </p>
           <h1>Design from relationships.</h1>
           <p class="text-strong">
-            Group actions by what belongs together. Choose text colors by the
-            surface they sit on. Try those relationships on one investigation.
+            Interfaces break when they land somewhere you did not test: a darker
+            surface, a narrower column, a screen reader, a game controller, or a
+            device that does not exist yet. Axiomatic states the relationships
+            instead of fixed outputs, so the browser can project them on its
+            own. Try all three on one investigation below.
           </p>
         </header>
 
         <figure
-          class="specimen surface-workspace text-high hue-brand"
+          class="specimen surface-workspace text-high hue-brand border-decorative"
           id="specimen"
-          aria-label="Interactive investigation"
+          aria-label="Interactive investigation across color, layout, and interaction"
         >
-          <figcaption class="toolbar" hidden>
-            <span id="resize-hint"
-              >Drag the card’s edge to change its space.</span
-            >
-            <div class="conditions">
-              <label
-                >Mode
-                <select id="mode">
-                  <option value="system">System</option>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
-                </select></label
+          <figcaption class="toolbar border-decorative">
+            <div class="toolbar-left">
+              <button
+                type="button"
+                id="specimen-dark-toggle"
+                class="pill-toggle surface-card text-high border-interactive"
+                aria-pressed="false"
               >
-              <label
-                >Atmosphere
-                <select id="atmosphere">
-                  <option value="hue-brand">Violet</option>
-                  <option value="hue-accent">Teal</option>
-                  <option value="">Neutral</option>
-                </select></label
+                <span class="pill-toggle-icon" aria-hidden="true">&#9728;</span>
+                <span id="specimen-dark-label">Light</span>
+              </button>
+              <button
+                type="button"
+                id="specimen-theme-btn"
+                class="theme-pill surface-card text-high border-interactive"
+                popovertarget="site-theme-popover"
+                title="Adjust Brand hue, Accent hue, and contrast regime"
+              >
+                <span
+                  class="theme-pill-dot"
+                  id="specimen-theme-dot"
+                  aria-hidden="true"
+                ></span>
+                <span class="theme-pill-label">Hue &amp; contrast</span>
+              </button>
+              <span class="dial-hint text-subtle"
+                >Drag the edge or edit px</span
               >
             </div>
+
+            <div
+              class="inspect-switch"
+              role="group"
+              aria-label="Inspection lens"
+            >
+              <button
+                type="button"
+                class="seg-btn"
+                data-inspect="normal"
+                aria-pressed="true"
+              >
+                As seen
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                data-inspect="structure"
+                aria-pressed="false"
+              >
+                Structure
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                data-inspect="focus"
+                aria-pressed="false"
+              >
+                Focus
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                data-inspect="tree"
+                aria-pressed="false"
+              >
+                Agent
+              </button>
+            </div>
           </figcaption>
-          <div class="stage">
+
+          <div
+            class="lens-legend border-decorative text-strong"
+            id="lens-legend"
+            hidden
+          >
+            <span class="lens-legend-item">
+              <span
+                class="legend-hatch"
+                id="legend-swatch"
+                aria-hidden="true"
+              ></span>
+              <span id="lens-legend-copy"></span>
+            </span>
+            <span class="mono text-subtle" id="lens-status-readout"></span>
+          </div>
+
+          <div class="stage" id="specimen-stage">
             <div id="track">
               <div id="track-width" aria-hidden="true"></div>
               <div id="frame">
-                <article
-                  class="investigation surface-card text-high"
-                  aria-labelledby="case-title"
-                >
-                  <header class="card-header">
-                    <span class="eyebrow">Current investigation</span>
-                    <span id="width-label" aria-hidden="true"></span>
-                  </header>
-                  <h2 id="case-title">Bound the request-log query</h2>
-                  <p class="context text-strong">
-                    Request-log queries exceed the 30-second runtime budget.
-                  </p>
-                  <div class="action-slot">
-                    <axiomatic-layout>
-                      <nav
-                        id="actions"
-                        aria-label="Investigation actions"
-                        data-axm="Switcher"
-                      >
-                        <a
-                          data-axm-atom
-                          class="action primary surface-action text-high border-interactive"
-                          href="#session"
-                          >Open investigation session</a
+                <div class="frame-bar">
+                  <span class="eyebrow text-subtle">Current investigation</span>
+                  <label
+                    class="width-field text-subtle"
+                    title="Edit card width in pixels"
+                  >
+                    <input
+                      id="width-input"
+                      type="number"
+                      min="160"
+                      max="880"
+                      step="8"
+                      value="880"
+                      aria-label="Investigation card width in pixels"
+                    />
+                    <span aria-hidden="true">px</span>
+                  </label>
+                </div>
+
+                <div class="card-shell">
+                  <article
+                    class="investigation surface-card text-high border-decorative"
+                    id="investigation-card"
+                    aria-labelledby="case-title"
+                  >
+                    <h2 id="case-title" data-source-ref="card">
+                      Bound the request-log query
+                    </h2>
+                    <p class="context text-strong">
+                      Request-log queries exceed the 30-second runtime budget.
+                    </p>
+                    <div class="action-slot border-decorative">
+                      <axiomatic-layout>
+                        <nav
+                          id="actions"
+                          aria-label="Investigation actions"
+                          data-axm="Switcher"
+                          data-source-ref="outer"
                         >
-                        <div data-axm="Switcher">
-                          <a data-axm-atom class="text-link" href="#runs"
-                            >Other runs</a
-                          >
-                          <a data-axm-atom class="text-link" href="#alert"
-                            >Alert in Vercel</a
-                          >
-                          <button
+                          <a
                             data-axm-atom
-                            id="follow"
-                            class="action surface-action text-strong border-interactive"
-                            type="button"
-                            disabled
+                            data-source-ref="primary"
+                            class="action primary surface-action text-high border-interactive"
+                            href="#session"
                           >
-                            Follow investigation
-                          </button>
-                        </div>
-                      </nav>
-                    </axiomatic-layout>
-                  </div>
-                </article>
-                <button
-                  hidden
-                  id="grip"
-                  type="button"
-                  role="slider"
-                  aria-label="Investigation card width"
-                  aria-describedby="grip-help"
-                  aria-controls="frame"
-                  aria-valuemin="160"
-                  aria-valuemax="880"
-                  aria-valuenow="880"
-                  aria-orientation="horizontal"
-                ></button>
+                            Open investigation session
+                          </a>
+                          <div
+                            id="secondary-actions"
+                            data-axm="Switcher"
+                            data-source-ref="inner"
+                          >
+                            <a
+                              data-axm-atom
+                              data-source-ref="secondary"
+                              class="text-link"
+                              href="#runs"
+                              >Other runs</a
+                            >
+                            <a
+                              data-axm-atom
+                              data-source-ref="secondary"
+                              class="text-link"
+                              href="#alert"
+                              >Alert in Vercel</a
+                            >
+                            <button
+                              data-axm-atom
+                              data-source-ref="toggle"
+                              id="follow"
+                              class="action surface-action text-strong border-interactive"
+                              type="button"
+                              aria-pressed="false"
+                            >
+                              Follow investigation
+                            </button>
+                          </div>
+                        </nav>
+                      </axiomatic-layout>
+                    </div>
+                  </article>
+
+                  <button
+                    id="grip"
+                    type="button"
+                    role="slider"
+                    aria-label="Investigation card width"
+                    aria-describedby="grip-help"
+                    aria-controls="frame"
+                    aria-valuemin="160"
+                    aria-valuemax="880"
+                    aria-valuenow="880"
+                    aria-orientation="horizontal"
+                  ></button>
+                </div>
               </div>
             </div>
+            <div
+              class="lens-overlay"
+              id="lens-overlay"
+              aria-hidden="true"
+            ></div>
           </div>
+
           <p class="sr-only" id="grip-help">
-            Use Left and Right to resize, Shift for larger steps, or Home and
-            End for the limits.
+            Use Left and Right arrow keys to resize, Shift for larger steps, or
+            Home and End for the limits.
           </p>
+          <p
+            class="sr-only"
+            id="live-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+
           <section
-            class="destination"
+            class="destination border-decorative"
             id="session"
             aria-labelledby="session-title"
             tabindex="-1"
           >
             <h3 id="session-title">Investigation session</h3>
-            <p>The remediation plan is to bound the request-log query.</p>
+            <p class="text-strong">
+              The remediation plan is to bound the request-log query.
+            </p>
             <button
               type="button"
               id="open-notes"
               class="action surface-action text-high border-interactive"
-              disabled
             >
               Open investigation notes
             </button>
           </section>
+
           <section
-            class="destination"
+            class="destination border-decorative"
             id="runs"
             aria-labelledby="runs-title"
             tabindex="-1"
           >
             <h3 id="runs-title">Other runs</h3>
-            <p>Three checks passed in the latest run.</p>
+            <p class="text-strong">Three checks passed in the latest run.</p>
           </section>
+
           <section
-            class="destination"
+            class="destination border-decorative"
             id="alert"
             aria-labelledby="alert-title"
             tabindex="-1"
           >
             <h3 id="alert-title">Alert in Vercel</h3>
-            <p>
-              The request-log query exceeded its runtime budget. This is the
-              example alert for this investigation.
+            <p class="text-strong">
+              The request-log query exceeded its 30-second runtime budget. This
+              is the example alert for this investigation.
             </p>
           </section>
+
           <dialog
             id="notes-dialog"
             aria-labelledby="notes-title"
-            class="surface-card text-high"
+            class="surface-card text-high border-interactive"
           >
             <form method="dialog">
               <h3 id="notes-title">Investigation notes</h3>
-              <label for="notes">Your working note</label>
-              <textarea id="notes" rows="4" autofocus></textarea>
+              <label for="notes" class="text-strong">Your working note</label>
+              <textarea
+                id="notes"
+                rows="4"
+                class="surface-page text-high border-interactive"
+                autofocus
+              >
+Bound the query window to 15 minutes.</textarea>
               <button
                 class="action surface-action text-high border-interactive"
               >
@@ -185,47 +323,154 @@
               </button>
             </form>
           </dialog>
-        </figure>
-        <noscript
-          ><p>
-            Enable JavaScript to resize the example, change its colors, follow
-            the investigation, or write a note.
-          </p></noscript
-        >
 
-        <div class="projects">
-          <section aria-labelledby="layout-title">
-            <h2 id="layout-title">Layout</h2>
-            <p class="text-strong">
-              The secondary actions can stay in a row after the group around
-              them breaks. Each group responds to the space its own members
-              need.
-            </p>
-            <nav aria-label="Axiomatic Layout">
-              <a href="https://layout.axioms.design/getting-started/index.html"
-                >Read the guide</a
-              ><a
-                href="https://layout.axioms.design/_media/documentation/playground/index.html"
-                >Open the playground</a
+          <div
+            class="projection-drawer border-decorative"
+            id="tree-drawer"
+            hidden
+          >
+            <div class="compare-head">
+              <strong style="font-size: 0.88rem"
+                >Accessibility tree (screen readers and browser agents)</strong
               >
-            </nav>
-          </section>
-          <section aria-labelledby="color-title">
+              <span class="mono text-subtle" id="tree-summary"></span>
+            </div>
+            <pre
+              class="projection-pre surface-page text-high border-decorative"
+              id="agent-yaml-pre"
+            ></pre>
+          </div>
+        </figure>
+
+        <noscript>
+          <p style="margin-block-start: 0.75rem">
+            Enable JavaScript to resize the card, adjust theme hue and contrast,
+            follow the investigation, or open notes.
+          </p>
+        </noscript>
+
+        <section
+          class="authored-section surface-workspace text-high border-decorative"
+          aria-labelledby="authored-title"
+        >
+          <div class="authored-head">
+            <h2
+              id="authored-title"
+              style="
+                font:
+                  500 1.2rem/1.25 Georgia,
+                  serif;
+              "
+            >
+              What the author wrote
+            </h2>
+            <div
+              class="authored-tabs"
+              role="group"
+              aria-label="Authored code views"
+            >
+              <button
+                type="button"
+                class="mini-btn surface-card text-high border-interactive"
+                data-code-tab="html"
+                aria-pressed="true"
+              >
+                Markup
+              </button>
+              <button
+                type="button"
+                class="mini-btn surface-card text-high border-interactive"
+                data-code-tab="interaction"
+                aria-pressed="false"
+              >
+                Helpers
+              </button>
+              <button
+                type="button"
+                class="mini-btn surface-card text-high border-interactive"
+                data-code-tab="audit"
+                aria-pressed="false"
+              >
+                Checks
+              </button>
+            </div>
+          </div>
+          <pre
+            class="projection-pre authored-code surface-page text-high border-decorative"
+            id="authored-code-pre"
+          ></pre>
+          <p class="install-bar text-subtle" id="authored-install-note"></p>
+        </section>
+
+        <section
+          class="pillars-grid"
+          aria-label="Color, Layout, and Interaction"
+        >
+          <article aria-labelledby="color-title">
             <h2 id="color-title">Color</h2>
             <p class="text-strong">
-              The title, links, and controls each draw their color from the
-              surface beneath them. Their roles carry across changes in mode and
-              hue.
+              Declare surfaces like
+              <code data-token=".surface-card">.surface-card</code>, text grades
+              like <code data-token=".text-high">.text-high</code>, and borders
+              like
+              <code data-token=".border-interactive">.border-interactive</code>.
+              Contrast is solved from the surface beneath each element across
+              light mode, dark mode, brand tints, high contrast, and forced
+              colors.
             </p>
-            <nav aria-label="Axiomatic Color">
-              <a href="https://color.axioms.design/">Explore Axiomatic Color</a>
-            </nav>
-          </section>
-        </div>
+            <div class="card-links">
+              <a href="/why/#color-proof">Why palettes break</a>
+              <a href="https://color.axioms.design/">Color guide &rarr;</a>
+            </div>
+          </article>
+
+          <article aria-labelledby="layout-title">
+            <h2 id="layout-title">Layout</h2>
+            <p class="text-strong">
+              Group related items with nested
+              <code data-token="data-axm=Switcher">Switcher</code> blocks and
+              mark leaves with
+              <code data-token="data-axm-atom">data-axm-atom</code>. Each group
+              measures its own children against its own slot, so the outer row
+              can stack while inner actions stay paired.
+            </p>
+            <div class="card-links">
+              <a href="/why/#layout-proof">Why breakpoints break</a>
+              <a href="https://layout.axioms.design/getting-started/index.html"
+                >Layout guide &rarr;</a
+              >
+              <a
+                href="https://layout.axioms.design/_media/documentation/playground/index.html"
+                >Playground &rarr;</a
+              >
+            </div>
+          </article>
+
+          <article aria-labelledby="interaction-title">
+            <h2 id="interaction-title">Interaction</h2>
+            <p class="text-strong">
+              Write native HTML controls — links, buttons,
+              <code data-token="aria-pressed">aria-pressed</code> toggles,
+              dialogs, and popovers — so every browser projects them to its own
+              input model. Small helpers like
+              <code data-token="createReturnPolicy">createReturnPolicy</code>
+              cover the remaining focus and input gaps.
+            </p>
+            <div class="card-links">
+              <a href="/why/#interaction-proof">Where input breaks</a>
+              <a href="/architecture/">Architecture &rarr;</a>
+            </div>
+          </article>
+        </section>
       </main>
-      <footer>
-        <a href="https://github.com/design-axioms">Axiomatic on GitHub</a
-        ><a href="https://www.axioms.design/">Color v1 archive</a>
+
+      <footer class="border-decorative">
+        <a href="https://github.com/design-axioms">Axiomatic on GitHub</a>
+        <nav class="site-nav" aria-label="Footer navigation">
+          <a href="/why/">Why Axiomatic</a>
+          <a href="/architecture/">Architecture</a>
+          <a href="https://www.axioms.design/">Color v1 archive</a>
+        </nav>
       </footer>
     </div>
   </body>

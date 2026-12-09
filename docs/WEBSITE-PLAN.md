@@ -23,9 +23,10 @@ manual tokens and breakpoints break, with live inline proofs).
 
 | Surface | Repository | Vercel project | Role |
 | --- | --- | --- | --- |
-| `https://axioms.design/` | `design-axioms/axioms-site` | `axioms-site` | Shared front door, live combined Color + Layout showcase, and shared interactive essay(s) |
+| `https://axioms.design/` | `design-axioms/axioms-site` | `axioms-site` | Shared front door (`/`), guided Problem vs. Solution essay (`/why/`), and three-pillar architecture & contract (`/architecture/`) |
 | `https://layout.axioms.design/` (+ `axiomatic-layout.vercel.app`) | `design-axioms/axiomatic-layout` | `axiomatic-layout` | Interactive Layout guide (`ts-docs` + custom elements) and standalone playground |
 | `https://color.axioms.design/` | `design-axioms/axiomatic-color` (v2, planned cutover) | Color v2 deployment | Axiomatic Color v2 guide, interactive demos, and reference |
+| `@design-axioms/interaction` | `design-axioms/axiomatic-interaction` | — (package + Layer 2 rig) | Read-only interaction auditor (`I1`–`I10`), four Baseline-gap shims, CLI probe, and hardware qualification rig |
 | `https://www.axioms.design/` (legacy archive) | `design-axioms/color` (v1) | `color-site` | Preserves legacy v1 Color links until deliberately archived/retired |
 
 Local multi-repo workspace layout:
@@ -33,9 +34,10 @@ Local multi-repo workspace layout:
 ```text
 ~/Code/Axiomatic/
 ├── axiomatic.code-workspace
-├── site/    (design-axioms/axioms-site)
-├── color/   (design-axioms/axiomatic-color)
-└── layout/  (design-axioms/axiomatic-layout)
+├── site/        (design-axioms/axioms-site)
+├── color/       (design-axioms/axiomatic-color)
+├── layout/      (design-axioms/axiomatic-layout)
+└── interaction/ (design-axioms/axiomatic-interaction)
 ```
 
 ## Site-by-Site Plan
@@ -49,8 +51,11 @@ Local multi-repo workspace layout:
   grades, light/dark, atmosphere) and featuring 1–2 live, hands-on specimens
   running Layout's bare primitive runtime so visitors can toggle
   mode/atmosphere, drag width, or edit text and watch relationships hold.
-- **Secondary essay page(s)**: Add room for a guided interactive visual essay
-  making the shared case for relationship-first color and layout.
+- **Secondary pages (`/why/` and `/architecture/`)**: `/why/` walks through
+  live Problem vs. Solution proofs across Color, Layout, and Interaction;
+  `/architecture/` documents the package contract, Layout ↔ Interaction
+  overflow seam (`panel` vs. `parking`), four shims, ten auditor checks, and
+  current Layer 1 / Layer 2 verification status.
 - **Self-contained dependency boundary**: Keep `axioms-site` as a separate
   repository that consumes Color and Layout via pinned artifacts/tarballs (or
   published `@design-axioms/color` plus a vendored, provenance-tracked Layout

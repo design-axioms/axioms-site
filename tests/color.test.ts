@@ -11,8 +11,15 @@ const defines = (selector: string) =>
 
 test("the stylesheet is for an ordinary document, not a shadow root", () => {
   assert.ok(defines(":root"));
-  assert.ok(!css.includes(":host"), "no shadow-root selector");
-  assert.ok(!css.includes("-simulate"), "no demo simulation classes");
+  assert.ok(!defines(":host"), "root tokens target :root, not :host");
+  assert.ok(
+    css.includes(".hc-simulate"),
+    "includes solver high-contrast simulation",
+  );
+  assert.ok(
+    css.includes(".fc-simulate"),
+    "includes solver forced-colors simulation",
+  );
 });
 
 test("atmosphere classes are generated for every key color", () => {
