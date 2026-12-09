@@ -6,7 +6,9 @@ linking to Axiomatic Color (<https://color.axioms.design>) and Axiomatic Layout
 (<https://layout.axioms.design>).
 
 Read [the website architecture plan](docs/WEBSITE-PLAN.md) for the roadmap
-across `axioms.design`, Color, Layout, and the sequenced `ts-docs` follow-up.
+across `axioms.design`, Color, Layout, and the sequenced `ts-docs` follow-up,
+and [the Web-Native Architecture](docs/WEB-NATIVE-ARCHITECTURE.md) for the
+cross-pillar platform ownership boundaries and code gate.
 
 ## Local preview & validation
 

@@ -56,42 +56,48 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       "Color and Layout: `pnpm add @design-axioms/color @design-axioms/layout`",
   },
   "home-interaction": {
-    lang: "ts",
+    lang: "html",
     lines: [
       {
-        text: 'import { createReturnPolicy, installAdjust } from "@design-axioms/interaction/shims";',
+        text: "<!-- Modal task: native <dialog> owns top layer, Escape / Back / B, and focus return -->",
       },
+      {
+        text: '<button type="button" id="open-notes">Open investigation notes</button>',
+      },
+      { text: '<dialog id="notes-dialog" aria-labelledby="notes-title">' },
+      { text: '  <form method="dialog">' },
+      { text: '    <h3 id="notes-title">Investigation notes</h3>' },
+      { text: '    <label for="notes">Your working note</label>' },
+      { text: '    <textarea id="notes" rows="4" autofocus></textarea>' },
+      { text: "    <button>Done</button>" },
+      { text: "  </form>" },
+      { text: "</dialog>" },
       { text: "" },
       {
-        text: "// Recover focus if a dialog or popover trigger disappears while open",
+        text: '<!-- Non-modal controls: <dialog popover="auto"> + light-DOM range + native radios -->',
       },
-      { text: "const returnFocus = createReturnPolicy([" },
-      { text: '  { kind: "invokerIfConnected", element: openNotes },' },
-      { text: '  { kind: "element", element: sessionLink },' },
-      { text: "]);" },
-      { text: 'notesDialog.addEventListener("close", () => returnFocus());' },
-      { text: "" },
       {
-        text: "// Pointer capture, bounds, RTL, and keyboard stepping on one handle",
+        text: '<button type="button" popovertarget="site-theme-popover">Theme</button>',
       },
-      { text: "installAdjust(grip, {" },
-      { text: "  min: lower, max: upper, step: 8, coarseStep: 32," },
-      { text: "  directionElement: frame, preserveFocusOnPointerDown: true," },
       {
-        text: "  getValue: () => actual, onChange: (next) => applyWidth(next),",
+        text: '<dialog id="site-theme-popover" popover="auto" aria-labelledby="site-theme-title">',
       },
-      { text: "});" },
+      { text: '  <h2 id="site-theme-title">Theme &amp; contrast</h2>' },
+      { text: '  <label for="brand-hue">Brand hue</label>' },
+      {
+        text: '  <input id="brand-hue" type="range" class="axm-color-slider" min="0" max="360" />',
+      },
+      { text: "</dialog>" },
     ],
     install:
-      "Interaction helpers (zero dependencies): `pnpm add @design-axioms/interaction`",
+      "Interaction patterns ship zero runtime JS into production bundles — write standard Baseline HTML directly.",
   },
   "home-audit": {
     lang: "ts",
     lines: [
+      { text: 'import { expect, test } from "@playwright/test";' },
       { text: 'import AxeBuilder from "@axe-core/playwright";' },
-      {
-        text: 'import { auditSnapshot } from "@design-axioms/interaction/auditor";',
-      },
+      { text: 'import { audit } from "@design-axioms/interaction";' },
       { text: "" },
       {
         text: 'test("passes axe-core and Axiomatic interaction checks", async ({ page }) => {',
@@ -102,29 +108,32 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       },
       { text: "" },
       {
-        text: '  const report = await page.evaluate(() => auditSnapshot(document.querySelector("main")!));',
+        text: "  const report = await audit(page, { probe: true });",
       },
       {
-        text: '  expect(report.results.filter((r) => r.status === "fail")).toEqual([]);',
+        text: "  expect(report.passed).toBe(true);",
+      },
+      {
+        text: "  expect(report.domUnchanged).toBe(true);",
       },
       { text: "});" },
     ],
     install:
-      "Read-only DOM audit. Checks that require live interaction report `NOT-PROBED` until a browser probe runs them.",
+      "Install as a devDependency: `pnpm add -D @design-axioms/interaction`. Without `{ probe: true }`, behavioral checks report `not-probed`.",
   },
   "why-axe": {
     lang: "ts",
     lines: [
+      { text: 'import { expect, test } from "@playwright/test";' },
+      { text: 'import { audit } from "@design-axioms/interaction";' },
+      { text: "" },
       {
-        text: 'import { auditSnapshot } from "@design-axioms/interaction/auditor";',
+        text: 'test("verifies web-native interaction rules", async ({ page }) => {',
       },
-      { text: "// Run beside @axe-core/playwright on any page:" },
-      {
-        text: 'const report = await page.evaluate(() => auditSnapshot(document.querySelector("main")!));',
-      },
-      {
-        text: 'expect(report.results.filter((r) => r.status === "fail")).toEqual([]);',
-      },
+      { text: '  await page.goto("/");' },
+      { text: "  const report = await audit(page, { probe: true });" },
+      { text: "  expect(report.passed).toBe(true);" },
+      { text: "});" },
     ],
   },
 };

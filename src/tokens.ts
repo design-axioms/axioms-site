@@ -121,9 +121,7 @@ function classifyToken(raw: string): {
     return { kind: "layout", bareClass: null };
   }
   if (
-    /^(popover|aria-|createReturnPolicy|watchCloseRequest|installAdjust|installReorder|auditSnapshot)/.test(
-      clean,
-    )
+    /^(popover|dialog|aria-|audit|CloseWatcher|moveBefore|target)/.test(clean)
   ) {
     return { kind: "interaction", bareClass: null };
   }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="The authoring contract across Axiomatic Color, Layout, and Interaction: independent packages, overflow disclosure, four helpers, ten checks, and what is verified today."
+      content="The web-native contract across Axiomatic Color, Layout, and Interaction: independent packages, panel-mode overflow, copyable HTML/CSS patterns, ten auditor checks, and what is verified today."
     />
     <title>Architecture &amp; Contract — Axiomatic</title>
     <link rel="stylesheet" href="/assets/color.css" />
@@ -29,7 +29,449 @@
               >Layout guide</a
             >
           </nav>
-          <div data-theme-mount></div>
+          <div class="theme-control">
+            <button
+              type="button"
+              id="site-theme-trigger"
+              class="theme-pill surface-card text-high border-interactive"
+              popovertarget="site-theme-popover"
+              aria-label="Theme and contrast controls"
+            >
+              <span
+                class="theme-pill-dot"
+                id="site-theme-dot"
+                aria-hidden="true"
+              ></span>
+              <span>Theme</span>
+              <span class="theme-pill-tag" id="site-theme-tag" hidden></span>
+            </button>
+
+            <dialog
+              id="site-theme-popover"
+              class="theme-popover surface-card text-high border-interactive"
+              popover="auto"
+              aria-labelledby="site-theme-title"
+            >
+              <div class="theme-popover-head border-decorative">
+                <h2 id="site-theme-title" class="theme-popover-title">
+                  Theme &amp; contrast
+                </h2>
+                <button
+                  type="button"
+                  id="site-theme-reset"
+                  class="theme-reset-btn text-subtle"
+                  aria-disabled="true"
+                >
+                  Reset
+                </button>
+              </div>
+              <p
+                id="site-theme-reset-status"
+                class="sr-only"
+                role="status"
+                aria-live="polite"
+              ></p>
+
+              <datalist id="site-hue-landmarks">
+                <option value="29" label="Red"></option>
+                <option value="86" label="Amber"></option>
+                <option value="142" label="Green"></option>
+                <option value="221" label="Teal"></option>
+                <option value="288" label="Violet"></option>
+              </datalist>
+
+              <details class="theme-channel border-decorative" open>
+                <summary class="theme-channel-summary" autofocus>
+                  <span
+                    class="theme-channel-dot"
+                    id="site-brand-dot"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Brand</span>
+                  <span
+                    class="mono text-subtle theme-channel-hex"
+                    id="site-brand-hex"
+                    >#6e56cf</span
+                  >
+                </summary>
+                <div class="theme-channel-body">
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-brand-hue"
+                      class="theme-slider-caption text-subtle"
+                      >Hue</label
+                    >
+                    <input
+                      id="site-brand-hue"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="hue"
+                      min="0"
+                      max="360"
+                      step="1"
+                      value="288"
+                      list="site-hue-landmarks"
+                      aria-label="Brand hue"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-brand-hue-val"
+                      >288&deg;</span
+                    >
+                  </div>
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-brand-chroma"
+                      class="theme-slider-caption text-subtle"
+                      >Chroma</label
+                    >
+                    <input
+                      id="site-brand-chroma"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="chroma"
+                      min="0"
+                      max="0.3"
+                      step="0.005"
+                      value="0.180"
+                      aria-label="Brand chroma"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-brand-chroma-val"
+                      >0.18</span
+                    >
+                  </div>
+                  <div
+                    class="theme-presets"
+                    role="group"
+                    aria-label="Brand presets"
+                  >
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#808080"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #808080"
+                        aria-hidden="true"
+                      ></span
+                      >Neutral
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#6e56cf"
+                      aria-pressed="true"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #6e56cf"
+                        aria-hidden="true"
+                      ></span
+                      >Violet
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#0891b2"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #0891b2"
+                        aria-hidden="true"
+                      ></span
+                      >Teal
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#22c55e"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #22c55e"
+                        aria-hidden="true"
+                      ></span
+                      >Green
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#eab308"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #eab308"
+                        aria-hidden="true"
+                      ></span
+                      >Amber
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#ef4444"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #ef4444"
+                        aria-hidden="true"
+                      ></span
+                      >Red
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="theme-channel border-decorative">
+                <summary class="theme-channel-summary">
+                  <span
+                    class="theme-channel-dot"
+                    id="site-accent-dot"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Accent</span>
+                  <span
+                    class="mono text-subtle theme-channel-hex"
+                    id="site-accent-hex"
+                    >#0891b2</span
+                  >
+                </summary>
+                <div class="theme-channel-body">
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-accent-hue"
+                      class="theme-slider-caption text-subtle"
+                      >Hue</label
+                    >
+                    <input
+                      id="site-accent-hue"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="hue"
+                      min="0"
+                      max="360"
+                      step="1"
+                      value="221"
+                      list="site-hue-landmarks"
+                      aria-label="Accent hue"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-accent-hue-val"
+                      >221&deg;</span
+                    >
+                  </div>
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-accent-chroma"
+                      class="theme-slider-caption text-subtle"
+                      >Chroma</label
+                    >
+                    <input
+                      id="site-accent-chroma"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="chroma"
+                      min="0"
+                      max="0.3"
+                      step="0.005"
+                      value="0.110"
+                      aria-label="Accent chroma"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-accent-chroma-val"
+                      >0.11</span
+                    >
+                  </div>
+                  <div
+                    class="theme-presets"
+                    role="group"
+                    aria-label="Accent presets"
+                  >
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#808080"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #808080"
+                        aria-hidden="true"
+                      ></span
+                      >Neutral
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#6e56cf"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #6e56cf"
+                        aria-hidden="true"
+                      ></span
+                      >Violet
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#0891b2"
+                      aria-pressed="true"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #0891b2"
+                        aria-hidden="true"
+                      ></span
+                      >Teal
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#22c55e"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #22c55e"
+                        aria-hidden="true"
+                      ></span
+                      >Green
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#eab308"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #eab308"
+                        aria-hidden="true"
+                      ></span
+                      >Amber
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#ef4444"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #ef4444"
+                        aria-hidden="true"
+                      ></span
+                      >Red
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <div class="theme-modes">
+                <div class="theme-mode-group">
+                  <span class="theme-mode-label text-subtle" aria-hidden="true"
+                    >Appearance</span
+                  >
+                  <fieldset class="segmented radio-segmented">
+                    <legend class="sr-only">Appearance</legend>
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-scheme"
+                        value="system"
+                        checked
+                        autocomplete="off"
+                      /><span>System</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-scheme"
+                        value="light"
+                        autocomplete="off"
+                      /><span>Light</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-scheme"
+                        value="dark"
+                        autocomplete="off"
+                      /><span>Dark</span></label
+                    >
+                  </fieldset>
+                </div>
+
+                <div class="theme-mode-group">
+                  <span class="theme-mode-label text-subtle" aria-hidden="true"
+                    >Contrast</span
+                  >
+                  <fieldset class="segmented radio-segmented">
+                    <legend class="sr-only">Contrast regime</legend>
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-regime"
+                        value="default"
+                        checked
+                        autocomplete="off"
+                      /><span>Default</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-regime"
+                        value="hc"
+                        autocomplete="off"
+                      /><span>High</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-regime"
+                        value="forced"
+                        autocomplete="off"
+                      /><span>Forced</span></label
+                    >
+                  </fieldset>
+                </div>
+
+                <p class="theme-regime-note text-subtle">
+                  <strong>High</strong> and <strong>Forced</strong> preview
+                  Axiomatic Color’s solver-generated
+                  <code>hc-simulate</code> and <code>fc-simulate</code> classes
+                  alongside native OS media queries.
+                </p>
+              </div>
+            </dialog>
+          </div>
         </div>
       </header>
 
@@ -41,7 +483,12 @@
             Color, Layout, and Interaction share one boundary: your HTML and CSS
             state the relationships, and the solver or browser handles the
             projection. None of the packages depend on each other at runtime, so
-            you can use one on its own or combine all three.
+            you can use one on its own or combine all three. Read the full
+            <a
+              href="https://github.com/design-axioms/axioms-site/blob/main/docs/WEB-NATIVE-ARCHITECTURE.md"
+              >Web-Native Architecture doctrine</a
+            >
+            for the platform principles behind each boundary.
           </p>
         </header>
 
@@ -113,22 +560,25 @@
                   </td>
                   <td>
                     Native HTML controls (<code>&lt;a&gt;</code>,
-                    <code>&lt;button&gt;</code>, <code>&lt;dialog&gt;</code>,
+                    <code>&lt;button&gt;</code>,
+                    <code data-token="<dialog>">&lt;dialog&gt;</code>,
                     <code data-token="popover=auto">popover="auto"</code>,
-                    <code data-token="aria-pressed">aria-pressed</code>)
+                    <code>&lt;input type="range"&gt;</code>,
+                    <code>&lt;input type="radio"&gt;</code>)
                   </td>
                   <td>
-                    Read-only DOM/geometry auditor plus four helpers for
-                    platform gaps
+                    Dev-time Playwright auditor (<code data-token="audit()"
+                      >audit(page)</code
+                    >) plus documented HTML/CSS patterns
                   </td>
-                  <td>Zero dependencies</td>
+                  <td>0 KB client runtime (devDependency)</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Layout <-> Interaction seam: panel vs parking -->
+        <!-- Layout <-> Interaction seam: panel-only More overflow -->
         <section
           class="arch-section border-decorative"
           id="overflow-seam"
@@ -139,10 +589,13 @@
           </h2>
           <p class="text-strong">
             When a row of actions runs out of room,
-            <code>@design-axioms/layout/more</code>
-            supports two disclosure modes. Narrow the shared row below and open
-            <strong>More</strong> in both cards to compare who owns the menu and
-            focus return.
+            <code>@design-axioms/layout/more</code> moves overflowing items
+            directly into a native <code>popover="auto"</code> panel — using
+            <code data-token="moveBefore">ParentNode.moveBefore()</code> where
+            available so focus and DOM state stay intact, and keeping the closed
+            panel <code>inert</code> so off-row items never trap focus or leak
+            into the accessibility tree. Narrow the row below and open
+            <strong>More</strong> to try it.
           </p>
 
           <div class="conditions" style="margin-block: 1rem">
@@ -151,7 +604,7 @@
               class="text-strong"
               style="font-size: 0.88rem"
             >
-              Shared row width
+              Row width
             </label>
             <input
               type="range"
@@ -164,7 +617,7 @@
             />
             <label
               class="width-field text-subtle"
-              title="Edit shared row width in pixels"
+              title="Edit row width in pixels"
             >
               <input
                 id="arch-seam-width-num"
@@ -173,138 +626,182 @@
                 max="480"
                 step="10"
                 value="290"
-                aria-label="Shared row width in pixels"
+                aria-label="Row width in pixels"
               />
               <span aria-hidden="true">px</span>
             </label>
           </div>
 
-          <div class="compare-grid">
-            <article
-              class="compare-card surface-workspace text-high hue-brand border-decorative"
-              aria-labelledby="panel-mode-title"
+          <article
+            class="compare-card surface-workspace text-high hue-brand border-decorative"
+            aria-labelledby="panel-mode-title"
+          >
+            <div class="compare-head">
+              <h3 id="panel-mode-title">
+                Native <code>popover="auto"</code> overflow panel
+              </h3>
+              <span class="badge"><code>panel</code></span>
+            </div>
+            <p class="text-strong" style="font-size: 0.86rem">
+              The items below are authored directly in HTML inside
+              <code>#arch-more-row</code>. If the row widens while focus is
+              inside the open popover, the focused item stays put until focus
+              leaves, then the menu closes cleanly.
+            </p>
+            <div
+              class="seam-box surface-card text-high border-interactive"
+              id="panel-seam-frame"
+              style="inline-size: 290px"
             >
-              <div class="compare-head">
-                <h3 id="panel-mode-title">Layout-owned popover menu</h3>
-                <span class="badge"><code>panel</code></span>
-              </div>
-              <p class="text-strong" style="font-size: 0.86rem">
-                Overflowing items move directly into a native popover menu. If
-                the row widens while focus is inside the menu, the focused item
-                stays put until focus leaves, then the menu closes on its own.
-              </p>
-              <div
-                class="seam-box surface-card text-high border-interactive"
-                id="panel-seam-frame"
-                style="inline-size: 290px"
+              <nav
+                id="arch-more-row"
+                class="overflow-row border-decorative"
+                aria-label="Section overflow example"
+                tabindex="-1"
               >
-                <div id="panel-seam-mount"></div>
-              </div>
-              <p class="mono text-subtle" id="panel-seam-caption"></p>
-            </article>
-
-            <article
-              class="compare-card surface-workspace text-high hue-brand border-decorative"
-              aria-labelledby="parking-mode-title"
-            >
-              <div class="compare-head">
-                <h3 id="parking-mode-title">App-owned picker</h3>
-                <span class="badge"><code>parking</code></span>
-              </div>
-              <p class="text-strong" style="font-size: 0.86rem">
-                Overflowing items wait in an inert hidden container while
-                <strong>More</strong> opens your app’s own picker. If widening
-                hides <strong>More</strong> while the picker is open,
-                <code data-token="createReturnPolicy">createReturnPolicy</code>
-                returns focus to the active inline item on close.
-              </p>
-              <div
-                class="seam-box surface-card text-high border-interactive"
-                id="parking-seam-frame"
-                style="inline-size: 290px"
-              >
-                <div id="parking-seam-mount"></div>
-              </div>
-              <p class="mono text-subtle" id="parking-seam-caption"></p>
-            </article>
-          </div>
+                <button
+                  type="button"
+                  data-more-member
+                  data-section="Overview"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  aria-pressed="true"
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  data-more-member
+                  data-section="Color"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  aria-pressed="false"
+                >
+                  Color
+                </button>
+                <button
+                  type="button"
+                  data-more-member
+                  data-section="Layout"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  aria-pressed="false"
+                >
+                  Layout
+                </button>
+                <button
+                  type="button"
+                  data-more-member
+                  data-section="Interaction"
+                  class="mini-btn surface-workspace text-high border-interactive"
+                  aria-pressed="false"
+                >
+                  Interaction
+                </button>
+                <button
+                  type="button"
+                  id="arch-more-trigger"
+                  class="mini-btn surface-action text-high border-interactive"
+                  popovertarget="arch-side-panel"
+                >
+                  More
+                </button>
+                <div
+                  id="arch-side-panel"
+                  class="more-panel surface-card text-high border-interactive"
+                  popover="auto"
+                  aria-label="Overflow sections"
+                ></div>
+              </nav>
+            </div>
+            <p class="mono text-subtle" id="panel-seam-caption"></p>
+          </article>
         </section>
 
-        <!-- Four helpers -->
+        <!-- Web-native patterns instead of runtime shims -->
         <section
           class="arch-section border-decorative"
-          id="helpers"
-          aria-labelledby="helpers-heading"
+          id="patterns"
+          aria-labelledby="patterns-heading"
         >
-          <h2 id="helpers-heading">Four helpers for platform gaps</h2>
+          <h2 id="patterns-heading">
+            Web-native patterns instead of runtime shims
+          </h2>
           <p class="text-strong">
-            Plain HTML covers links, buttons, dialogs, and popovers. Import a
-            helper only where the platform still leaves a gap:
+            <code>@design-axioms/interaction</code> ships zero client runtime
+            shims. Author native HTML elements so the browser projects every
+            input modality itself, and copy small, local patterns only for the
+            specific edge cases the platform still leaves open:
           </p>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Helper</th>
-                  <th>Gap it closes</th>
-                  <th>Where it applies</th>
+                  <th>Pattern</th>
+                  <th>Native primitive</th>
+                  <th>When to use</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
+                  <td><strong>Modal dialogs</strong></td>
                   <td>
-                    <code data-token="createReturnPolicy"
-                      >createReturnPolicy()</code
-                    >
+                    <code data-token="<dialog>">&lt;dialog&gt;</code> +
+                    <code>showModal()</code> +
+                    <code>&lt;form method="dialog"&gt;</code>
                   </td>
                   <td>
-                    Walks an ordered fallback list and verifies focus landed
-                    when an overlay’s trigger disappears or becomes disabled
+                    Inert backdrop, IME-safe close requests, and native focus
+                    restoration without custom Escape listeners
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Light-dismiss popovers</strong></td>
+                  <td>
+                    <code>&lt;dialog popover="auto"&gt;</code> +
+                    <code>popovertarget</code>
                   </td>
                   <td>
-                    Overflow pickers, responsive drawers, dialogs whose trigger
-                    can unmount
+                    Theme panels, menus, and disclosure sheets that dismiss on
+                    Escape, Android Back, or clicking away without stealing
+                    focus
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Ranges &amp; mode groups</strong></td>
+                  <td>
+                    <code>&lt;input type="range"&gt;</code> + light-DOM CSS, and
+                    <code>&lt;fieldset&gt;</code> +
+                    <code>&lt;input type="radio"&gt;</code>
+                  </td>
+                  <td>
+                    Sliders and mutually exclusive selectors — native keyboard,
+                    touch, screen reader, and Forced Colors support without
+                    Shadow DOM wrappers
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Focusable list reordering</strong></td>
+                  <td>
+                    Move the neighbour with
+                    <code data-token="moveBefore">moveBefore()</code> +
+                    <code data-token="aria-disabled">aria-disabled="true"</code>
+                  </td>
+                  <td>
+                    Sortable rows and checklists so the activated button stays
+                    mounted and focusable at list boundaries with a spoken no-op
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    <code data-token="watchCloseRequest"
-                      >watchCloseRequest()</code
-                    >
+                    <strong>Operation-specific focus continuation</strong>
                   </td>
                   <td>
-                    Binds dialog <code>cancel</code>, popover close,
-                    <code>CloseWatcher</code> where supported, and
-                    composition-safe <code>Escape</code>
+                    5–10 lines in the <code>close</code> / <code>toggle</code> /
+                    <code>hashchange</code> handler
                   </td>
                   <td>
-                    Overlays that must close cleanly without breaking CJK IME
-                    composition
+                    Only when the operation itself hides or removes the trigger
+                    that opened an overlay (never a generic global focus
+                    manager)
                   </td>
-                </tr>
-                <tr>
-                  <td>
-                    <code data-token="installAdjust">installAdjust()</code>
-                  </td>
-                  <td>
-                    Pairs pointer capture, dynamic bounds, and RTL direction
-                    with keyboard stepping on a slider handle
-                  </td>
-                  <td>
-                    Resizable panes and splitters (alongside an editable width
-                    field or step buttons)
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <code data-token="installReorder">installReorder()</code>
-                  </td>
-                  <td>
-                    Pairs <em>Move Up / Move Down</em> buttons with pointer
-                    drag, DOM-preserving moves, boundary focus handoff, and
-                    status updates
-                  </td>
-                  <td>Sortable lists, queues, and checklists</td>
                 </tr>
               </tbody>
             </table>
@@ -319,44 +816,40 @@
         >
           <h2 id="checks-heading">What the interaction auditor checks</h2>
           <p class="text-strong">
-            <code data-token="auditSnapshot">auditSnapshot()</code> inspects the
-            rendered DOM without mutating it. Checks that require live
-            interaction report <code>NOT-PROBED</code> until a scripted browser
-            probe runs them.
+            <code data-token="audit()">audit(page)</code> runs in Playwright
+            (over read-only browser DOM/geometry snapshots plus optional live
+            probes) without mutating the page. Each rule carries an explicit
+            authority category, and live checks report
+            <code>not-probed</code> until probed.
           </p>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Check</th>
+                  <th>Rule ID</th>
+                  <th>Category</th>
                   <th>Contract</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>
-                    <strong>No nested interactive targets</strong>
-                    <span class="mono text-subtle">(I1)</span>
-                  </td>
+                  <td><code>no-nested-interactive</code></td>
+                  <td><code>normative-spec</code></td>
                   <td>
                     Buttons and links do not wrap other interactive controls.
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Native activation and stable toggle names</strong>
-                    <span class="mono text-subtle">(I2)</span>
-                  </td>
+                  <td><code>semantic-controls-and-toggles</code></td>
+                  <td><code>normative-spec</code></td>
                   <td>
                     Controls use native elements, avoid double-negative toggles,
                     and warn when a binary button renames itself on click.
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Platform dismissal</strong>
-                    <span class="mono text-subtle">(I3)</span>
-                  </td>
+                  <td><code>native-close-request</code></td>
+                  <td><code>normative-spec</code></td>
                   <td>
                     Open overlays use native dialog, popover, or
                     <code>CloseWatcher</code> channels rather than raw
@@ -364,30 +857,24 @@
                   </td>
                 </tr>
                 <tr>
+                  <td><code>explore-without-commit</code></td>
+                  <td><code>axiomatic-policy</code></td>
                   <td>
-                    <strong>Exploration does not commit</strong>
-                    <span class="mono text-subtle">(I4)</span>
-                  </td>
-                  <td>
-                    Moving focus through an overlay does not change external
-                    selection before explicit activation.
+                    Moving focus through a list or overlay does not change
+                    external selection before explicit activation.
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>State survives resizing</strong>
-                    <span class="mono text-subtle">(I5)</span>
-                  </td>
+                  <td><code>state-survives-resize</code></td>
+                  <td><code>axiomatic-policy</code></td>
                   <td>
                     Active selection and controls remain reachable when a
                     container or viewport narrows.
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Containment and focus return</strong>
-                    <span class="mono text-subtle">(I6)</span>
-                  </td>
+                  <td><code>focus-survives-close</code></td>
+                  <td><code>normative-spec</code></td>
                   <td>
                     Modals keep background content inert, and closing an overlay
                     or reaching a list boundary never drops focus to
@@ -395,31 +882,26 @@
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Non-pointer input parity</strong>
-                    <span class="mono text-subtle">(I7)</span>
-                  </td>
+                  <td><code>pointer-drag-parity</code></td>
+                  <td><code>normative-spec</code></td>
                   <td>
                     Flags <code>role="application"</code> traps, drag-only
                     lists, pointer-only resize handles, and hover-only actions.
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Visible focus on in-page jumps</strong>
-                    <span class="mono text-subtle">(I8)</span>
-                  </td>
+                  <td><code>hash-target-visible</code></td>
+                  <td><code>axiomatic-policy</code></td>
                   <td>
                     Local <code>#hash</code> targets exist, accept focus, and
-                    declare visible <code>:focus</code> styling rather than
-                    <code>:focus-visible</code> alone.
+                    declare visible arrival styling (<code>:target</code>,
+                    <code>:target:focus</code>, or <code>:focus-visible</code>)
+                    plus scroll-margin clearance.
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Target size and separation</strong>
-                    <span class="mono text-subtle">(I9)</span>
-                  </td>
+                  <td><code>target-size-minimum</code></td>
+                  <td><code>normative-spec</code></td>
                   <td>
                     Checks WCAG 2.5.8 24px target clearances and rejects
                     overlapping interactive border boxes, including inset icons
@@ -427,10 +909,8 @@
                   </td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Read-only observation</strong>
-                    <span class="mono text-subtle">(I10)</span>
-                  </td>
+                  <td><code>read-only-audit</code></td>
+                  <td><code>model-advisory</code></td>
                   <td>
                     Confirms the auditor is read-only and leaves the inspected
                     DOM tree unchanged.
@@ -449,8 +929,10 @@
           <h2 id="verification" tabindex="-1">What is verified today</h2>
           <p class="text-strong">
             Automated browser suites can check DOM structure, computed geometry,
-            and scripted focus paths. They cannot hear screen-reader cadence or
-            test console firmware gestures. We track those layers separately:
+            and scripted focus paths. Automated screen-reader and emulator runs
+            cover core desktop AT and Android Back regressions, while physical
+            devices verify live cadence, touch feel, and console firmware. We
+            track each layer separately:
           </p>
           <div class="data-table-wrap">
             <table class="data-table">
@@ -463,32 +945,51 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Static DOM &amp; geometry</strong></td>
+                  <td><strong>Layer 1a · Static DOM &amp; geometry</strong></td>
                   <td>
-                    <code>auditSnapshot()</code> in Chromium, Firefox, and
-                    WebKit
+                    <code>audit(page)</code> / <code>auditSnapshot()</code> in
+                    Chromium, Firefox, and WebKit
                   </td>
                   <td>
                     <strong>Automated</strong> (passing; runtime-only checks
-                    report <code>NOT-PROBED</code>)
+                    report <code>not-probed</code>)
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>Scripted browser probes</strong></td>
+                  <td><strong>Layer 1b · Scripted browser probes</strong></td>
                   <td>
-                    Site Playwright suite (Chromium, Firefox, WebKit) plus
-                    <code>audit-url.ts --probe</code> (Chromium)
+                    Playwright suites across Chromium, Firefox, and WebKit plus
+                    <code>audit-url.ts --probe --browser=all</code>
                   </td>
                   <td>
-                    <strong>Automated</strong> (passing; see Layer 2 for real AT
-                    and hardware gestures)
+                    <strong>Automated</strong> (passing across all three
+                    engines)
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>Physical hardware &amp; live AT</strong></td>
+                  <td>
+                    <strong>Layer 2 CI · Automated AT &amp; emulator</strong>
+                  </td>
+                  <td>
+                    GitHub Actions: Guidepup NVDA (<code>windows-latest</code>),
+                    nightly Guidepup VoiceOver (<code>macos-latest</code>), and
+                    Android Emulator API 34 <code>KEYCODE_BACK</code>
+                  </td>
+                  <td>
+                    <strong>Automated smoke workflows</strong> (covers NVDA,
+                    VoiceOver, and Android Back; not a substitute for human
+                    listening or physical hardware)
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong
+                      >Layer 2 Manual · Physical hardware &amp; live AT</strong
+                    >
+                  </td>
                   <td>
                     6-station rig for macOS VoiceOver, iOS, Android, Xbox Edge,
-                    and Windows NVDA
+                    Windows NVDA, and Apple Vision Pro
                   </td>
                   <td>
                     <strong>Not yet run (0 of 5 recorded);</strong> Apple Vision

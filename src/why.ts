@@ -8,19 +8,8 @@ import {
   auditSnapshot,
   buildAgentYaml,
 } from "@design-axioms/interaction/auditor";
-import {
-  createReturnPolicy,
-  installReorder,
-  watchCloseRequest,
-} from "@design-axioms/interaction/shims";
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
-import {
-  LANDMARKS_JSON,
-  bindPopoverFallbackReturn,
-  enhanceColorSliderA11y,
-  initSiteTheme,
-  isFocusRedirectedOutside,
-} from "./theme.ts";
+import { initSiteTheme } from "./theme.ts";
 import {
   enhanceTokenPills,
   renderApcaBadge,
@@ -39,6 +28,14 @@ function req<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
+function readAuditStops(audit: ReturnType<typeof auditSnapshot>) {
+  const anyAudit = audit as unknown as {
+    surface?: { stops: typeof audit.kernel.stops };
+    kernel?: { stops: typeof audit.kernel.stops };
+  };
+  return anyAudit.surface?.stops ?? anyAudit.kernel?.stops ?? [];
+}
+
 const disposables: Array<() => void> = [];
 
 // ============================================================================
@@ -47,8 +44,10 @@ const disposables: Array<() => void> = [];
 type SurfaceChoice = "light" | "dark" | "tinted";
 let surfaceChoice: SurfaceChoice = "light";
 
-const surfaceButtons = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-color-surface]"),
+const surfaceRadios = [
+  ...document.querySelectorAll<HTMLInputElement>(
+    'input[name="why-color-surface"]',
+  ),
 ];
 const fixedCard = req<HTMLDivElement>("fixed-token-card");
 const hexApcaBadge = req<HTMLSpanElement>("hex-apca-badge");
@@ -56,11 +55,8 @@ const axmApcaBadge = req<HTMLSpanElement>("axm-apca-badge");
 const axmShell = req<HTMLDivElement>("why-axm-color-shell");
 const axmActionBtn = req<HTMLButtonElement>("why-axm-action-btn");
 const brandSliderWrap = req<HTMLDivElement>("why-brand-slider-wrap");
-const brandHueSlider = req<HTMLElement>("why-brand-hue-slider");
+const brandHueSlider = req<HTMLInputElement>("why-brand-hue-slider");
 const brandHueVal = req<HTMLSpanElement>("why-brand-hue-val");
-
-brandHueSlider.setAttribute("landmarks", LANDMARKS_JSON);
-queueMicrotask(() => enhanceColorSliderA11y(brandHueSlider, "Brand hue"));
 
 function applyBrandHue(hue: number) {
   const parsed = parseKeyColor(siteTheme.getState().brandHex) ?? {
@@ -71,13 +67,8 @@ function applyBrandHue(hue: number) {
   siteTheme.setKeyColor("brand", formatOklchHex(0.6, chroma, hue));
 }
 
-brandHueSlider.addEventListener("input", (e) => {
-  const detail = (e as unknown as CustomEvent<{ value: number }>).detail;
-  if (detail) applyBrandHue(detail.value);
-});
-brandHueSlider.addEventListener("landmark-click", (e) => {
-  const detail = (e as unknown as CustomEvent<{ value: number }>).detail;
-  if (detail) applyBrandHue(detail.value);
+brandHueSlider.addEventListener("input", () => {
+  applyBrandHue(Number(brandHueSlider.value));
 });
 
 const FIXED_TEXT_L = 0.446;
@@ -88,11 +79,8 @@ const FIXED_SURFACE_L: Record<SurfaceChoice, { l: number; note: string }> = {
 };
 
 function syncColorProof() {
-  for (const btn of surfaceButtons) {
-    btn.setAttribute(
-      "aria-pressed",
-      String(btn.dataset.colorSurface === surfaceChoice),
-    );
+  for (const radio of surfaceRadios) {
+    radio.checked = radio.value === surfaceChoice;
   }
   fixedCard.dataset.surface = surfaceChoice;
 
@@ -102,9 +90,9 @@ function syncColorProof() {
 
   brandSliderWrap.hidden = !isTinted;
   const displayChroma = parsedBrand.chroma > 0.005 ? parsedBrand.chroma : 0.16;
-  brandHueSlider.setAttribute("value", String(Math.round(parsedBrand.hue)));
-  brandHueSlider.setAttribute("hue", String(parsedBrand.hue));
-  brandHueSlider.setAttribute("chroma", String(displayChroma));
+  brandHueSlider.value = String(Math.round(parsedBrand.hue));
+  brandHueSlider.style.setProperty("--hue", String(parsedBrand.hue));
+  brandHueSlider.style.setProperty("--chroma", String(displayChroma));
   brandHueVal.textContent = `${Math.round(parsedBrand.hue)}\u00b0`;
 
   if (isTinted) {
@@ -155,11 +143,10 @@ function syncColorProof() {
   }
 }
 
-for (const btn of surfaceButtons) {
-  btn.addEventListener("click", () => {
-    const next = btn.dataset.colorSurface as SurfaceChoice | undefined;
-    if (next) {
-      surfaceChoice = next;
+for (const radio of surfaceRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) {
+      surfaceChoice = radio.value as SurfaceChoice;
       syncColorProof();
     }
   });
@@ -202,7 +189,6 @@ function swatchCss(l: number, tinted: boolean): string {
 const bgSwatchBtns: HTMLButtonElement[] = [];
 const fgSwatchBtns: HTMLButtonElement[] = [];
 
-// Create swatch buttons once so activating a chip updates state in place without dropping focus.
 SWATCH_STEPS.forEach((step, idx) => {
   const bgBtn = document.createElement("button");
   bgBtn.type = "button";
@@ -397,8 +383,8 @@ applyWhyWidth(680, true);
 type Modality = "mouse" | "keyboard" | "agent" | "touch";
 let activeModality: Modality = "mouse";
 
-const modalityBtns = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-modality]"),
+const modalityRadios = [
+  ...document.querySelectorAll<HTMLInputElement>('input[name="why-modality"]'),
 ];
 const modTabControls = req<HTMLDivElement>("mod-tab-controls");
 const modTabPrevBtn = req<HTMLButtonElement>("mod-tab-prev");
@@ -406,8 +392,6 @@ const modTabNextBtn = req<HTMLButtonElement>("mod-tab-next");
 const modalityHint = req<HTMLSpanElement>("modality-hint");
 const modProbBadge = req<HTMLSpanElement>("mod-prob-badge");
 const modSolBadge = req<HTMLSpanElement>("mod-sol-badge");
-const modProbStage = req<HTMLDivElement>("mod-prob-stage");
-const modSolStage = req<HTMLDivElement>("mod-sol-stage");
 const modProbCard = req<HTMLDivElement>("mod-prob-card");
 const modSolCard = req<HTMLDivElement>("mod-sol-card");
 const modProbOverlay = req<HTMLDivElement>("mod-prob-overlay");
@@ -423,7 +407,7 @@ const modProbSheetClose = req<HTMLButtonElement>("mod-prob-sheet-close");
 const modProbFollow = req<HTMLButtonElement>("mod-prob-follow");
 
 const modSolNotesBtn = req<HTMLButtonElement>("mod-sol-notes-btn");
-const modSolSheet = req<HTMLDivElement>("mod-sol-sheet");
+const modSolSheet = req<HTMLElement>("mod-sol-sheet");
 const modSolFollow = req<HTMLButtonElement>("mod-sol-follow");
 
 let probFollowing = false;
@@ -461,25 +445,23 @@ const onProbEsc = (e: KeyboardEvent) => {
 document.addEventListener("keydown", onProbEsc);
 disposables.push(() => document.removeEventListener("keydown", onProbEsc));
 
-// Solution card: stable-name aria-pressed toggle + native popover with focus return
+// Solution card: stable-name aria-pressed toggle + native <dialog popover="auto">
 modSolFollow.addEventListener("click", () => {
   const next = modSolFollow.getAttribute("aria-pressed") !== "true";
   modSolFollow.setAttribute("aria-pressed", String(next));
   renderModalityExample();
 });
 
-const returnSolNotes = createReturnPolicy(
-  [{ kind: "invokerIfConnected", element: modSolNotesBtn }],
-  {
-    yieldIfRedirected: () => isFocusRedirectedOutside(modSolSheet),
-  },
-);
-disposables.push(
-  bindPopoverFallbackReturn(modSolSheet, returnSolNotes, () => {
+modSolNotesBtn.addEventListener("click", () => {
+  modSolNotesBtn.focus({ preventScroll: true });
+});
+modSolSheet.addEventListener("toggle", (ev) => {
+  const tEv = ev as ToggleEvent;
+  if (tEv.newState === "closed") {
     solNotesReturnedFocus = document.activeElement === modSolNotesBtn;
     renderModalityExample();
-  }),
-);
+  }
+});
 
 function drawFocusOverlay(
   stage: HTMLElement,
@@ -490,10 +472,11 @@ function drawFocusOverlay(
 ) {
   overlay.replaceChildren();
   const audit = auditSnapshot(stage);
+  const stops = readAuditStops(audit);
   const overlayRect = overlay.getBoundingClientRect();
   let seqIndex = 0;
 
-  for (const stop of audit.kernel.stops) {
+  for (const stop of stops) {
     if (!stop.sequentiallyFocusable) continue;
     const stopZeroIdx = seqIndex;
     seqIndex += 1;
@@ -529,10 +512,9 @@ function drawTargetOverlay(
 ) {
   overlay.replaceChildren();
   const audit = auditSnapshot(stage);
+  const stops = readAuditStops(audit);
   const overlayRect = overlay.getBoundingClientRect();
-  const rects = audit.kernel.stops
-    .filter((s) => s.sequentiallyFocusable)
-    .map((s) => s.rect);
+  const rects = stops.filter((s) => s.sequentiallyFocusable).map((s) => s.rect);
 
   for (const r of rects) {
     const box = document.createElement("div");
@@ -569,11 +551,8 @@ function drawTargetOverlay(
 }
 
 function renderModalityExample() {
-  for (const btn of modalityBtns) {
-    btn.setAttribute(
-      "aria-pressed",
-      String(btn.dataset.modality === activeModality),
-    );
+  for (const radio of modalityRadios) {
+    radio.checked = radio.value === activeModality;
   }
   modProbOverlay.replaceChildren();
   modSolOverlay.replaceChildren();
@@ -581,28 +560,24 @@ function renderModalityExample() {
   modProbTree.hidden = activeModality !== "agent";
   modSolTree.hidden = activeModality !== "agent";
 
-  // Simulate modality conditions cleanly on the Solution card:
-  // - Keyboard lens shows real :focus-within progressive reveal
-  // - Touch/D-pad/gaze lens simulates @media (hover: none) surfacing secondary actions
-  modSolCard.dataset.simFocusWithin = String(activeModality === "keyboard");
   modSolCard.dataset.simHoverNone = String(activeModality === "touch");
 
   if (activeModality === "mouse") {
     setRichText(
       modalityHint,
-      "Hover both cards — both keep Alert quiet at rest and group `↗` with Open notes.",
+      "Hover the left card — Alert only appears on hover there, while the right keeps every action visible and disjoint.",
     );
     modProbBadge.className = "badge";
     modProbBadge.textContent = "Looks fine with a mouse";
     modSolBadge.className = "badge badge-pass";
-    modSolBadge.textContent = "Grouped, disjoint siblings";
+    modSolBadge.textContent = "Visible, disjoint siblings";
     setRichText(
       modProbCaption,
-      "`↗` is pinned inside Open notes’ padding, Alert reveals only on `:hover`, and Follow clicks fine. A mouse check misses every cross-modality break.",
+      "`↗` is pinned inside Open notes’ padding, Alert hides behind `:hover`, and Follow clicks fine. A mouse check misses every cross-modality break.",
     );
     setRichText(
       modSolCaption,
-      "One shared frame visually groups Open notes and `↗` as two disjoint siblings (zero hit-box overlap), while Alert reveals on `:hover`, `:focus-within`, and `@media (hover: none)`.",
+      "One shared frame visually groups Open notes and `↗` as two disjoint siblings (zero hit-box overlap), and Alert stays quiet yet visible at rest — never gated behind `:hover`.",
     );
     return;
   }
@@ -612,7 +587,6 @@ function renderModalityExample() {
       modalityHint,
       "Step forward or back — watch stop 4 skip Alert on the left.",
     );
-    // On step 3 (4th stop), left card has only 3 stops so focus exits the card (-1)
     const probActive = kbdStepIdx < 3 ? kbdStepIdx : -1;
     const prob = drawFocusOverlay(
       modProbCard,
@@ -666,7 +640,7 @@ function renderModalityExample() {
       );
       setRichText(
         modSolCaption,
-        'Stop 1 lands on Open notes, `:focus-within` reveals Alert as stop 4, and closing native `popover="auto"` Notes returns focus to Open notes.',
+        'Stop 1 lands on Open notes, Alert stays in the natural Tab order as stop 4, and closing native `<dialog popover="auto">` Notes returns focus natively to Open notes.',
       );
     } else if (kbdStepIdx === 1) {
       setRichText(
@@ -693,7 +667,7 @@ function renderModalityExample() {
       );
       setRichText(
         modSolCaption,
-        "Stop 4 lands directly on Alert in Vercel — surfaced via `:focus-within`, reachable by [[Tab]] and [[Shift+Tab]] with no mouse.",
+        "Stop 4 lands directly on Alert in Vercel — visible at rest and reachable by [[Tab]] and [[Shift+Tab]] with no mouse.",
       );
     }
     return;
@@ -731,20 +705,26 @@ function renderModalityExample() {
     "Coarse pointer & no hover — watch the split capsule adapt while staying grouped.";
   const probAudit = drawTargetOverlay(modProbCard, modProbOverlay, true);
   const solAudit = drawTargetOverlay(modSolCard, modSolOverlay, false);
-  const probI9 = probAudit.results.find((r) => r.id === "I9");
-  const solI9 = solAudit.results.find((r) => r.id === "I9");
+  const probSpacing = probAudit.results.find(
+    (r) =>
+      (r.id as string) === "target-size-minimum" || (r.id as string) === "I9",
+  );
+  const solSpacing = solAudit.results.find(
+    (r) =>
+      (r.id as string) === "target-size-minimum" || (r.id as string) === "I9",
+  );
 
   modProbBadge.className = "badge badge-fail";
-  modProbBadge.textContent = `I9 ${probI9?.status.toUpperCase() ?? "FAIL"}: overlap · Alert trapped`;
+  modProbBadge.textContent = `target-size ${probSpacing?.status.toUpperCase() ?? "FAIL"}: overlap · Alert trapped`;
   modSolBadge.className = "badge badge-pass";
-  modSolBadge.textContent = `I9 ${solI9?.status.toUpperCase() ?? "PASS"}: coarse-safe · Alert visible`;
+  modSolBadge.textContent = `target-size ${solSpacing?.status.toUpperCase() ?? "PASS"}: coarse-safe · Alert visible`;
   setRichText(
     modProbCaption,
     "Without mouse hover, Alert stays trapped; meanwhile the inset `↗` stays a `28px` overlapping target inside Open notes (red hatch).",
   );
   setRichText(
     modSolCaption,
-    "Under `@media (pointer: coarse)`, the split capsule expands targets and inner spacing with a wider gap to Follow; `@media (hover: none)` surfaces Alert.",
+    "Under `@media (pointer: coarse)`, the split capsule expands targets and inner spacing with a wider gap to Follow, while Alert stays visible without hover.",
   );
 }
 
@@ -758,7 +738,6 @@ function stepModalityTab(delta: number) {
 modTabPrevBtn.addEventListener("click", () => stepModalityTab(-1));
 modTabNextBtn.addEventListener("click", () => stepModalityTab(1));
 
-// Sync simulated stop indicator when the user also tabs directly inside either card
 const probFocusOrder = [
   ...modProbCard.querySelectorAll<HTMLElement>("button, a[href]"),
 ].filter((el) => el.tabIndex >= 0);
@@ -780,12 +759,11 @@ solFocusOrder.forEach((el, idx) => {
   });
 });
 
-for (const btn of modalityBtns) {
-  btn.addEventListener("click", () => {
-    const next = btn.dataset.modality as Modality | undefined;
-    if (next) {
-      activeModality = next;
-      if (next === "keyboard") kbdStepIdx = 0;
+for (const radio of modalityRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) {
+      activeModality = radio.value as Modality;
+      if (activeModality === "keyboard") kbdStepIdx = 0;
       renderModalityExample();
     }
   });
@@ -806,8 +784,10 @@ let disSolOpen = true;
 let disSolComposing = false;
 let lastPlatformChannel = "Android Back";
 
-const dismissModeBtns = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-dismiss-mode]"),
+const dismissModeRadios = [
+  ...document.querySelectorAll<HTMLInputElement>(
+    'input[name="why-dismiss-mode"]',
+  ),
 ];
 const dismissEscBtn = req<HTMLButtonElement>("dismiss-esc-btn");
 const dismissEscLabel = req<HTMLSpanElement>("dismiss-esc-label");
@@ -840,11 +820,8 @@ function resetDismissState(mode: DismissMode) {
 }
 
 function renderDismissExample(phase: "initial" | "fired") {
-  for (const btn of dismissModeBtns) {
-    btn.setAttribute(
-      "aria-pressed",
-      String(btn.dataset.dismissMode === dismissMode),
-    );
+  for (const radio of dismissModeRadios) {
+    radio.checked = radio.value === dismissMode;
   }
 
   dismissEscBtn.hidden = dismissMode === "platform";
@@ -871,7 +848,7 @@ function renderDismissExample(phase: "initial" | "fired") {
       );
       setRichText(
         disSolCaption,
-        "Native `<dialog>` and `watchCloseRequest()` also close cleanly when you press [[Esc]].",
+        'Native `<dialog>` and `popover="auto"` also close cleanly when you press [[Esc]] — with zero custom `Escape` listener.',
       );
     } else {
       disProbBadge.className = "badge";
@@ -903,7 +880,7 @@ function renderDismissExample(phase: "initial" | "fired") {
       );
       setRichText(
         disSolCaption,
-        "`watchCloseRequest()` ignores [[Esc]] while `e.isComposing` is `true`, so only the IME menu closes first.",
+        "Native `<dialog>` (and any handler checking `e.isComposing`) lets the browser cancel the IME candidate menu first without closing the dialog.",
       );
     } else {
       if (!disProbOpen) {
@@ -963,10 +940,9 @@ function renderDismissExample(phase: "initial" | "fired") {
   }
 }
 
-for (const btn of dismissModeBtns) {
-  btn.addEventListener("click", () => {
-    const next = btn.dataset.dismissMode as DismissMode | undefined;
-    if (next) resetDismissState(next);
+for (const radio of dismissModeRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) resetDismissState(radio.value as DismissMode);
   });
 }
 
@@ -988,7 +964,6 @@ dismissEscBtn.addEventListener("click", () => {
 for (const btn of dismissPlatformBtns) {
   btn.addEventListener("click", () => {
     lastPlatformChannel = btn.dataset.closeChannel ?? "Platform Back";
-    // Platform CloseRequest does not fire keydown Escape on custom <div>
     disSolOpen = false;
     renderDismissExample("fired");
   });
@@ -1005,8 +980,10 @@ let exploreMode: ExploreMode = "mouse";
 const ENV_NAMES = ["Production", "Staging", "Preview"] as const;
 type EnvName = (typeof ENV_NAMES)[number];
 
-const exploreModeBtns = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-explore-mode]"),
+const exploreModeRadios = [
+  ...document.querySelectorAll<HTMLInputElement>(
+    'input[name="why-explore-mode"]',
+  ),
 ];
 const exploreHint = req<HTMLSpanElement>("explore-hint");
 const exploreKbdControls = req<HTMLDivElement>("explore-kbd-controls");
@@ -1044,11 +1021,8 @@ let probUnintendedCount = 0;
 let solCommittedExplicit = false;
 
 function renderExploreExample() {
-  for (const btn of exploreModeBtns) {
-    btn.setAttribute(
-      "aria-pressed",
-      String(btn.dataset.exploreMode === exploreMode),
-    );
+  for (const radio of exploreModeRadios) {
+    radio.checked = radio.value === exploreMode;
   }
   exploreHint.hidden = exploreMode !== "mouse";
   exploreKbdControls.hidden = exploreMode !== "keyboard";
@@ -1093,7 +1067,6 @@ function renderExploreExample() {
     return;
   }
 
-  // keyboard or controller scan mode
   const focusedName = ENV_NAMES[scanFocusIdx]!;
   const commitKey = exploreMode === "keyboard" ? "[[Enter]]" : "[[A]]";
   const moveHint =
@@ -1137,11 +1110,10 @@ function resetExplore() {
   renderExploreExample();
 }
 
-for (const btn of exploreModeBtns) {
-  btn.addEventListener("click", () => {
-    const next = btn.dataset.exploreMode as ExploreMode | undefined;
-    if (next) {
-      exploreMode = next;
+for (const radio of exploreModeRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) {
+      exploreMode = radio.value as ExploreMode;
       resetExplore();
     }
   });
@@ -1176,7 +1148,6 @@ exploreStepBtn.addEventListener("click", () => stepExplore(1));
 exploreCommitBtn.addEventListener("click", commitExplore);
 exploreResetBtn.addEventListener("click", resetExplore);
 
-// Direct real keyboard/pointer interaction inside both lists too!
 probEnvBtns.forEach((btn, idx) => {
   btn.addEventListener("focus", () => {
     if (exploreMode === "mouse") return;
@@ -1216,24 +1187,25 @@ resetExplore();
 // Proof 3.4: Dynamic Focus Continuity (2 true Problem vs. Solution scenarios)
 // ============================================================================
 type FocusScene = "trigger" | "boundary";
-const focusSceneBtns = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-focus-scene]"),
+const focusSceneRadios = [
+  ...document.querySelectorAll<HTMLInputElement>(
+    'input[name="why-focus-scene"]',
+  ),
 ];
 const sceneTrigger = req<HTMLDivElement>("scene-trigger");
 const sceneBoundary = req<HTMLDivElement>("scene-boundary");
 
 function setFocusScene(scene: FocusScene) {
-  for (const btn of focusSceneBtns) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.focusScene === scene));
+  for (const radio of focusSceneRadios) {
+    radio.checked = radio.value === scene;
   }
   sceneTrigger.hidden = scene !== "trigger";
   sceneBoundary.hidden = scene !== "boundary";
 }
 
-for (const btn of focusSceneBtns) {
-  btn.addEventListener("click", () => {
-    const next = btn.dataset.focusScene as FocusScene | undefined;
-    if (next) setFocusScene(next);
+for (const radio of focusSceneRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) setFocusScene(radio.value as FocusScene);
   });
 }
 
@@ -1256,7 +1228,7 @@ function describeFocusTarget(el: Element | null, scope?: HTMLElement): string {
   return el.id ? `<${tag}#${el.id}>` : `<${tag}>`;
 }
 
-// Scenario 3.2A — Problem: invoker-only restore drops focus to body
+// Scenario 3.4A — Problem: invoker-only restore drops focus to body
 const trigProbMore = req<HTMLButtonElement>("trig-prob-more");
 const trigProbWiden = req<HTMLButtonElement>("trig-prob-widen");
 const trigProbPopover = req<HTMLDivElement>("trig-prob-popover");
@@ -1276,11 +1248,9 @@ trigProbWiden.addEventListener("click", () => {
 trigProbClose.addEventListener("click", () => trigProbPopover.hidePopover?.());
 trigProbPopover.addEventListener("toggle", (ev) => {
   const e = ev as ToggleEvent;
-  if (e.newState === "open") trigProbClose.focus({ preventScroll: true });
-});
-const trigProbWatcher = watchCloseRequest(
-  trigProbPopover,
-  () => {
+  if (e.newState === "open") {
+    trigProbClose.focus({ preventScroll: true });
+  } else if (e.newState === "closed") {
     trigProbMore.focus({ preventScroll: true });
     if (trigProbMore.hidden || document.activeElement !== trigProbMore) {
       (document.activeElement as HTMLElement | null)?.blur?.();
@@ -1293,12 +1263,10 @@ const trigProbWatcher = watchCloseRequest(
     trigProbBadge.textContent = lost
       ? "Focus dropped to body"
       : "Returned to More (still visible)";
-  },
-  { listenEscapeFallback: false },
-);
-disposables.push(() => trigProbWatcher.dispose());
+  }
+});
 
-// Scenario 3.2A — Solution: createReturnPolicy falls back to active Session button
+// Scenario 3.4A — Solution: operation-specific continuation (6 lines, no shim)
 const trigSolSession = req<HTMLButtonElement>("trig-sol-session");
 const trigSolMore = req<HTMLButtonElement>("trig-sol-more");
 const trigSolWiden = req<HTMLButtonElement>("trig-sol-widen");
@@ -1313,29 +1281,34 @@ trigSolWiden.addEventListener("click", () => {
   trigSolMore.hidden = solMoreHidden;
   trigSolWiden.setAttribute("aria-pressed", String(solMoreHidden));
 });
-const runSolReturnPolicy = createReturnPolicy(
-  [
-    { kind: "invokerIfConnected", element: trigSolMore },
-    { kind: "element", element: trigSolSession },
-  ],
-  {
-    yieldIfRedirected: () => isFocusRedirectedOutside(trigSolPopover),
-  },
-);
-disposables.push(
-  bindPopoverFallbackReturn(trigSolPopover, runSolReturnPolicy, () => {
-    const act = document.activeElement;
-    const label = describeFocusTarget(
-      act,
-      trigSolSession.parentElement ?? undefined,
-    );
-    trigSolFocus.textContent = `activeElement: ${label}`;
-    trigSolBadge.className = "badge badge-pass";
-    trigSolBadge.textContent = `Focus -> ${label}`;
-  }),
-);
+trigSolMore.addEventListener("click", () => {
+  trigSolMore.focus({ preventScroll: true });
+});
+trigSolPopover.addEventListener("toggle", (ev) => {
+  const e = ev as ToggleEvent;
+  if (e.newState !== "closed") return;
+  const active = document.activeElement;
+  const stranded =
+    !active ||
+    active === document.body ||
+    active === document.documentElement ||
+    trigSolPopover.contains(active);
+  if (stranded) {
+    (trigSolMore.hidden ? trigSolSession : trigSolMore).focus({
+      preventScroll: true,
+    });
+  }
+  const landed = document.activeElement;
+  const label = describeFocusTarget(
+    landed,
+    trigSolSession.parentElement ?? undefined,
+  );
+  trigSolFocus.textContent = `activeElement: ${label}`;
+  trigSolBadge.className = "badge badge-pass";
+  trigSolBadge.textContent = `Focus -> ${label}`;
+});
 
-// Scenario 3.2B — Problem: naive reorder disables focused button and drops focus to body
+// Scenario 3.4B — Problem: naive reorder disables focused button and drops focus to body
 const naiveList = req<HTMLOListElement>("naive-reorder-list");
 const bndProbFocus = req<HTMLParagraphElement>("bnd-prob-focus");
 const bndProbBadge = req<HTMLSpanElement>("bnd-prob-badge");
@@ -1365,7 +1338,6 @@ naiveList.addEventListener("click", (e) => {
     naiveList.insertBefore(item.nextElementSibling, item);
   }
   syncNaiveButtons();
-  // Observe actual browser focus fixup after insertBefore + disabling the button (no synthetic blur).
   requestAnimationFrame(() => {
     const act = document.activeElement;
     const lost = !act || act === document.body;
@@ -1375,25 +1347,111 @@ naiveList.addEventListener("click", (e) => {
   });
 });
 
-// Scenario 3.2B — Solution: installReorder boundary focus handoff
+// Scenario 3.4B — Solution: move-the-neighbour + aria-disabled="true" + spoken boundary no-op
 const reorderList = req<HTMLOListElement>("why-reorder-list");
 const reorderStatus = req<HTMLParagraphElement>("why-reorder-status");
 const reorderBadge = req<HTMLSpanElement>("reorder-audit-badge");
 
-const reorder = installReorder(reorderList, {
-  statusEl: reorderStatus,
-  onReorder: () => {
-    const act = document.activeElement;
-    if (act && reorderList.contains(act)) {
-      reorderBadge.className = "badge badge-pass";
-      reorderBadge.textContent = `Focus -> ${describeFocusTarget(act, reorderList)}`;
-    } else {
-      reorderBadge.className = "badge badge-fail";
-      reorderBadge.textContent = `Focus -> ${describeFocusTarget(act)}`;
+function moveNeighbour(
+  parent: HTMLElement,
+  node: Element,
+  before: Node | null,
+) {
+  const maybeParent = parent as HTMLElement & {
+    moveBefore?: (moved: Node, child: Node | null) => void;
+  };
+  if (typeof maybeParent.moveBefore === "function") {
+    try {
+      maybeParent.moveBefore(node, before);
+      return;
+    } catch {
+      // Fall back to insertBefore
     }
-  },
+  }
+  parent.insertBefore(node, before);
+}
+
+function syncReorderBoundaries() {
+  const items = [
+    ...reorderList.querySelectorAll<HTMLElement>("[data-reorder-item]"),
+  ];
+  items.forEach((item, idx) => {
+    item
+      .querySelector<HTMLButtonElement>("[data-reorder-up]")
+      ?.setAttribute("aria-disabled", String(idx === 0));
+    item
+      .querySelector<HTMLButtonElement>("[data-reorder-down]")
+      ?.setAttribute("aria-disabled", String(idx === items.length - 1));
+  });
+}
+
+reorderList.addEventListener("click", (event) => {
+  const btn = (event.target as Element | null)?.closest<HTMLButtonElement>(
+    "[data-reorder-up], [data-reorder-down]",
+  );
+  const item = btn?.closest<HTMLElement>("[data-reorder-item]");
+  if (!btn || !item || item.parentElement !== reorderList) return;
+  // Ensure clicked button holds focus on macOS WebKit too
+  btn.focus({ preventScroll: true });
+
+  const label = item.dataset.reorderLabel ?? "Step";
+  if (btn.hasAttribute("data-reorder-up")) {
+    const prev = item.previousElementSibling;
+    if (!prev) {
+      reorderStatus.textContent = `${label} is already first.`;
+      reorderBadge.className = "badge badge-pass";
+      reorderBadge.textContent = "Already first · focus kept";
+      return;
+    }
+    // Move the neighbour around the focused item so the focused button never detaches.
+    moveNeighbour(reorderList, prev, item.nextElementSibling);
+  } else {
+    const next = item.nextElementSibling;
+    if (!next) {
+      reorderStatus.textContent = `${label} is already last.`;
+      reorderBadge.className = "badge badge-pass";
+      reorderBadge.textContent = "Already last · focus kept";
+      return;
+    }
+    moveNeighbour(reorderList, next, item);
+  }
+
+  syncReorderBoundaries();
+  const items = [
+    ...reorderList.querySelectorAll<HTMLElement>("[data-reorder-item]"),
+  ];
+  const pos = items.indexOf(item) + 1;
+  reorderStatus.textContent = `Moved "${label}" to position ${pos} of ${items.length}.`;
+  const act = document.activeElement;
+  const kept = Boolean(act && reorderList.contains(act));
+  reorderBadge.className = kept ? "badge badge-pass" : "badge badge-fail";
+  reorderBadge.textContent = kept
+    ? `Focus kept on ${describeFocusTarget(act, reorderList)}`
+    : `Focus -> ${describeFocusTarget(act)}`;
 });
-disposables.push(() => reorder.dispose());
+
+// Sync all native radio groups cleanly on bfcache restoration
+window.addEventListener("pageshow", () => {
+  const s = surfaceRadios.find((r) => r.checked);
+  if (s) {
+    surfaceChoice = s.value as SurfaceChoice;
+    syncColorProof();
+  }
+  const m = modalityRadios.find((r) => r.checked);
+  if (m) {
+    activeModality = m.value as Modality;
+    renderModalityExample();
+  }
+  const d = dismissModeRadios.find((r) => r.checked);
+  if (d) resetDismissState(d.value as DismissMode);
+  const ex = exploreModeRadios.find((r) => r.checked);
+  if (ex) {
+    exploreMode = ex.value as ExploreMode;
+    resetExplore();
+  }
+  const fs = focusSceneRadios.find((r) => r.checked);
+  if (fs) setFocusScene(fs.value as FocusScene);
+});
 
 // Build-time Shiki highlighted snippet in callout box
 const whyAxeSnippet = req<HTMLPreElement>("why-axe-snippet");

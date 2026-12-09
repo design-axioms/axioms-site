@@ -52,8 +52,14 @@ test("the surfaces, text grades and border tiers the page composes exist", () =>
 
 test("hover and active states belong to the actions inside the card", () => {
   for (const state of ["hover", "active"]) {
-    assert.ok(!defines(`.surface-card:${state}`));
-    assert.ok(defines(`.surface-action:${state}`));
+    assert.ok(
+      !defines(`.surface-card:${state}`) &&
+        !defines(`.surface-card:where(:${state})`),
+    );
+    assert.ok(
+      defines(`.surface-action:${state}`) ||
+        defines(`.surface-action:where(:${state})`),
+    );
   }
 });
 

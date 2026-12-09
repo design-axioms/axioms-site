@@ -44,7 +44,8 @@ select {
   cursor: pointer;
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.46;
   cursor: not-allowed;
 }
@@ -242,6 +243,12 @@ footer,
   font-size: 0.84rem;
 }
 
+.theme-popover-title {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 .theme-reset-btn {
   border: 1px solid transparent;
   background: transparent;
@@ -310,11 +317,90 @@ footer,
   font-size: 0.75rem;
 }
 
-.theme-slider-row color-slider {
-  display: flex;
+/* Light-DOM OKLCH color slider stylesheet (from @design-axioms/color/slider.css;
+   switch to `@import "@design-axioms/color/slider.css";` once Color PR #24 publishes). */
+input[type="range"].axm-color-slider {
+  display: block;
   inline-size: 100%;
-  min-block-size: 28px;
-  align-items: center;
+  block-size: 2rem;
+  min-block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+input[type="range"].axm-color-slider:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+@media (forced-colors: none) {
+  input[type="range"].axm-color-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    --_axm-hue: var(--hue, var(--axm-hue, 0));
+    --_axm-chroma: var(--chroma, var(--axm-chroma, 0.15));
+    --_axm-track: linear-gradient(
+      to right,
+      oklch(0.7 0.15 0),
+      oklch(0.7 0.15 60),
+      oklch(0.7 0.15 120),
+      oklch(0.7 0.15 180),
+      oklch(0.7 0.15 240),
+      oklch(0.7 0.15 300),
+      oklch(0.7 0.15 360)
+    );
+    --_axm-thumb: oklch(0.6 var(--_axm-chroma) var(--_axm-hue));
+  }
+
+  input[type="range"].axm-color-slider[data-channel="chroma"] {
+    --_axm-track: linear-gradient(
+      to right,
+      oklch(0.6 0 var(--_axm-hue)),
+      oklch(0.6 0.15 var(--_axm-hue)),
+      oklch(0.6 0.3 var(--_axm-hue))
+    );
+  }
+
+  input[type="range"].axm-color-slider::-webkit-slider-runnable-track {
+    block-size: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--_axm-track);
+  }
+
+  input[type="range"].axm-color-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: -0.25rem;
+    border-radius: 50%;
+    background: var(--_axm-thumb);
+    border: 2px solid white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+  }
+
+  input[type="range"].axm-color-slider::-moz-range-track {
+    block-size: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--_axm-track);
+  }
+
+  input[type="range"].axm-color-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    background: var(--_axm-thumb);
+    border: 2px solid white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+  }
 }
 
 .theme-slider-val {
@@ -378,7 +464,7 @@ footer,
   line-height: 1.4;
 }
 
-/* Segmented controls (toolbar & theme popover) */
+/* Segmented controls & native full-hit-area <input type="radio"> fieldsets */
 .segmented,
 .inspect-switch {
   display: inline-flex;
@@ -387,7 +473,16 @@ footer,
   align-items: center;
 }
 
-.seg-btn {
+fieldset.radio-segmented {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.seg-btn,
+.seg-radio {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -400,16 +495,34 @@ footer,
   font-size: 0.78rem;
   font-weight: 500;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.seg-btn:hover {
+.seg-radio input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.seg-btn:hover,
+.seg-radio:hover {
   border-color: currentColor;
 }
 
-.seg-btn[aria-pressed="true"] {
+.seg-btn[aria-pressed="true"],
+.seg-radio:has(input:checked) {
   border: 2px solid currentColor;
   font-weight: 650;
   background: color-mix(in oklch, currentColor 9%, transparent);
+}
+
+.seg-radio input[type="radio"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 /* --------------------------------------------------------------------------
@@ -678,18 +791,46 @@ footer,
   font-weight: 650;
 }
 
-/* Pointer-pinned floating resize grip (works identically in Chromium, Firefox, and WebKit) */
+/* Native <input type="range"> right-edge resize handle (keyboard & AT native;
+   touch-action: pan-y keeps vertical touch scrolling intact while horizontal drag resizes) */
 #grip {
   position: absolute;
   inset-inline-start: calc(100% + 0.35rem);
   inset-block: 0;
   inline-size: 36px;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: ew-resize;
   border-radius: 0.35rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#grip::-webkit-slider-runnable-track,
+#grip::-moz-range-track {
+  background: transparent;
+  border: 0;
+}
+
+#grip::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 0;
+  block-size: 0;
+  border: 0;
+  background: transparent;
+}
+
+#grip::-moz-range-thumb {
+  inline-size: 0;
+  block-size: 0;
+  border: 0;
+  background: transparent;
 }
 
 #grip::after {
@@ -719,12 +860,13 @@ footer,
   outline-offset: 2px;
 }
 
-/* #hash destinations with explicit :focus */
+/* #hash destinations with :target + :target:focus + :focus-visible + scroll-margin */
 .destination {
   display: none;
   border-block-start-width: 1px;
   border-block-start-style: solid;
   padding: 1.2rem clamp(1rem, 3vw, 2rem);
+  scroll-margin-block-start: 2rem;
 }
 
 .destination:target {
@@ -735,7 +877,9 @@ footer,
   margin-block: 0.3rem 0.75rem;
 }
 
-.destination:focus {
+.destination:target,
+.destination:focus,
+.destination:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -6px;
 }
@@ -745,8 +889,12 @@ footer,
   scroll-margin-block-start: 2rem;
 }
 
-.essay-section > h2[tabindex="-1"]:focus,
-.arch-section > h2[tabindex="-1"]:focus {
+.essay-section > h2[tabindex="-1"]:target,
+.essay-section > h2[tabindex="-1"]:target:focus,
+.essay-section > h2[tabindex="-1"]:focus-visible,
+.arch-section > h2[tabindex="-1"]:target,
+.arch-section > h2[tabindex="-1"]:target:focus,
+.arch-section > h2[tabindex="-1"]:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 6px;
   border-radius: 0.3rem;
@@ -756,7 +904,7 @@ input[type="range"] {
   min-block-size: 32px;
 }
 
-dialog {
+dialog:not([popover]) {
   box-shadow: 0 18px 40px rgb(0 0 0 / 24%);
   inline-size: min(28rem, calc(100% - 2rem));
   border-width: 1px;
@@ -765,8 +913,12 @@ dialog {
   padding: 1.5rem;
 }
 
-dialog::backdrop {
+dialog:not([popover])::backdrop {
   background: rgb(0 0 0 / 45%);
+}
+
+dialog[popover]::backdrop {
+  background: transparent;
 }
 
 dialog form {
@@ -783,7 +935,7 @@ dialog textarea {
   padding: 0.65rem;
 }
 
-dialog button {
+dialog form button {
   justify-self: end;
 }
 
@@ -1342,12 +1494,9 @@ dialog button {
   max-inline-size: 22rem;
 }
 
-.inline-hue-control color-slider {
-  display: flex;
+.inline-hue-control .axm-color-slider {
   flex: 1;
   min-inline-size: 8rem;
-  min-block-size: 28px;
-  align-items: center;
 }
 
 .fixed-token-card {
@@ -1437,13 +1586,7 @@ dialog button {
   flex: 0 0 auto;
 }
 
-.source-parking {
-  display: flex;
-  gap: 0.65rem;
-}
-
-.picker-popover,
-.more-panel {
+.picker-popover {
   margin: 0;
   inset: auto;
   position: fixed;
@@ -1461,6 +1604,15 @@ dialog button {
   min-inline-size: min(17rem, calc(100vw - 2rem));
   max-block-size: min(19rem, 55vh);
   overflow-y: auto;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
+}
+
+.more-panel:popover-open {
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 0.5rem;
   box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
 }
 
@@ -1529,24 +1681,9 @@ dialog button {
   pointer-events: auto;
 }
 
-/* Progressive disclosure across modalities: quiet at rest on hover-capable pointers,
-   revealed on :hover, :focus-within, AND automatically on @media (hover: none) / coarse input */
-.progressive-action {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.mod-card:hover .progressive-action,
-.mod-card:focus-within .progressive-action,
-.mod-card[data-sim-focus-within="true"] .progressive-action,
-.mod-card[data-sim-hover-none="true"] .progressive-action {
+/* Always visible at rest (quiet link styling — never hidden behind :hover) */
+.quiet-action {
   opacity: 1;
-}
-
-@media (hover: none), (pointer: coarse), (any-pointer: coarse) {
-  .progressive-action {
-    opacity: 1;
-  }
 }
 
 /* Web-native split-action capsule: one shared visual frame wrapping two
@@ -2063,6 +2200,18 @@ footer a:hover {
 
   .dpad-pip {
     fill: Canvas;
+  }
+
+  button[aria-disabled="true"] {
+    opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  .seg-radio:has(input:checked) {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 
   .specimen,

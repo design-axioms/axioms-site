@@ -30,7 +30,449 @@
               >Layout guide</a
             >
           </nav>
-          <div data-theme-mount></div>
+          <div class="theme-control">
+            <button
+              type="button"
+              id="site-theme-trigger"
+              class="theme-pill surface-card text-high border-interactive"
+              popovertarget="site-theme-popover"
+              aria-label="Theme and contrast controls"
+            >
+              <span
+                class="theme-pill-dot"
+                id="site-theme-dot"
+                aria-hidden="true"
+              ></span>
+              <span>Theme</span>
+              <span class="theme-pill-tag" id="site-theme-tag" hidden></span>
+            </button>
+
+            <dialog
+              id="site-theme-popover"
+              class="theme-popover surface-card text-high border-interactive"
+              popover="auto"
+              aria-labelledby="site-theme-title"
+            >
+              <div class="theme-popover-head border-decorative">
+                <h2 id="site-theme-title" class="theme-popover-title">
+                  Theme &amp; contrast
+                </h2>
+                <button
+                  type="button"
+                  id="site-theme-reset"
+                  class="theme-reset-btn text-subtle"
+                  aria-disabled="true"
+                >
+                  Reset
+                </button>
+              </div>
+              <p
+                id="site-theme-reset-status"
+                class="sr-only"
+                role="status"
+                aria-live="polite"
+              ></p>
+
+              <datalist id="site-hue-landmarks">
+                <option value="29" label="Red"></option>
+                <option value="86" label="Amber"></option>
+                <option value="142" label="Green"></option>
+                <option value="221" label="Teal"></option>
+                <option value="288" label="Violet"></option>
+              </datalist>
+
+              <details class="theme-channel border-decorative" open>
+                <summary class="theme-channel-summary" autofocus>
+                  <span
+                    class="theme-channel-dot"
+                    id="site-brand-dot"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Brand</span>
+                  <span
+                    class="mono text-subtle theme-channel-hex"
+                    id="site-brand-hex"
+                    >#6e56cf</span
+                  >
+                </summary>
+                <div class="theme-channel-body">
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-brand-hue"
+                      class="theme-slider-caption text-subtle"
+                      >Hue</label
+                    >
+                    <input
+                      id="site-brand-hue"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="hue"
+                      min="0"
+                      max="360"
+                      step="1"
+                      value="288"
+                      list="site-hue-landmarks"
+                      aria-label="Brand hue"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-brand-hue-val"
+                      >288&deg;</span
+                    >
+                  </div>
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-brand-chroma"
+                      class="theme-slider-caption text-subtle"
+                      >Chroma</label
+                    >
+                    <input
+                      id="site-brand-chroma"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="chroma"
+                      min="0"
+                      max="0.3"
+                      step="0.005"
+                      value="0.180"
+                      aria-label="Brand chroma"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-brand-chroma-val"
+                      >0.18</span
+                    >
+                  </div>
+                  <div
+                    class="theme-presets"
+                    role="group"
+                    aria-label="Brand presets"
+                  >
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#808080"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #808080"
+                        aria-hidden="true"
+                      ></span
+                      >Neutral
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#6e56cf"
+                      aria-pressed="true"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #6e56cf"
+                        aria-hidden="true"
+                      ></span
+                      >Violet
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#0891b2"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #0891b2"
+                        aria-hidden="true"
+                      ></span
+                      >Teal
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#22c55e"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #22c55e"
+                        aria-hidden="true"
+                      ></span
+                      >Green
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#eab308"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #eab308"
+                        aria-hidden="true"
+                      ></span
+                      >Amber
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="brand"
+                      data-preset-hex="#ef4444"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #ef4444"
+                        aria-hidden="true"
+                      ></span
+                      >Red
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="theme-channel border-decorative">
+                <summary class="theme-channel-summary">
+                  <span
+                    class="theme-channel-dot"
+                    id="site-accent-dot"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Accent</span>
+                  <span
+                    class="mono text-subtle theme-channel-hex"
+                    id="site-accent-hex"
+                    >#0891b2</span
+                  >
+                </summary>
+                <div class="theme-channel-body">
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-accent-hue"
+                      class="theme-slider-caption text-subtle"
+                      >Hue</label
+                    >
+                    <input
+                      id="site-accent-hue"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="hue"
+                      min="0"
+                      max="360"
+                      step="1"
+                      value="221"
+                      list="site-hue-landmarks"
+                      aria-label="Accent hue"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-accent-hue-val"
+                      >221&deg;</span
+                    >
+                  </div>
+                  <div class="theme-slider-row">
+                    <label
+                      for="site-accent-chroma"
+                      class="theme-slider-caption text-subtle"
+                      >Chroma</label
+                    >
+                    <input
+                      id="site-accent-chroma"
+                      type="range"
+                      class="axm-color-slider"
+                      data-channel="chroma"
+                      min="0"
+                      max="0.3"
+                      step="0.005"
+                      value="0.110"
+                      aria-label="Accent chroma"
+                      autocomplete="off"
+                    />
+                    <span
+                      class="mono text-subtle theme-slider-val"
+                      id="site-accent-chroma-val"
+                      >0.11</span
+                    >
+                  </div>
+                  <div
+                    class="theme-presets"
+                    role="group"
+                    aria-label="Accent presets"
+                  >
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#808080"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #808080"
+                        aria-hidden="true"
+                      ></span
+                      >Neutral
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#6e56cf"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #6e56cf"
+                        aria-hidden="true"
+                      ></span
+                      >Violet
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#0891b2"
+                      aria-pressed="true"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #0891b2"
+                        aria-hidden="true"
+                      ></span
+                      >Teal
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#22c55e"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #22c55e"
+                        aria-hidden="true"
+                      ></span
+                      >Green
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#eab308"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #eab308"
+                        aria-hidden="true"
+                      ></span
+                      >Amber
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-preset-btn surface-workspace text-high border-interactive"
+                      data-theme-preset="accent"
+                      data-preset-hex="#ef4444"
+                      aria-pressed="false"
+                    >
+                      <span
+                        class="theme-preset-dot"
+                        style="background: #ef4444"
+                        aria-hidden="true"
+                      ></span
+                      >Red
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <div class="theme-modes">
+                <div class="theme-mode-group">
+                  <span class="theme-mode-label text-subtle" aria-hidden="true"
+                    >Appearance</span
+                  >
+                  <fieldset class="segmented radio-segmented">
+                    <legend class="sr-only">Appearance</legend>
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-scheme"
+                        value="system"
+                        checked
+                        autocomplete="off"
+                      /><span>System</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-scheme"
+                        value="light"
+                        autocomplete="off"
+                      /><span>Light</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-scheme"
+                        value="dark"
+                        autocomplete="off"
+                      /><span>Dark</span></label
+                    >
+                  </fieldset>
+                </div>
+
+                <div class="theme-mode-group">
+                  <span class="theme-mode-label text-subtle" aria-hidden="true"
+                    >Contrast</span
+                  >
+                  <fieldset class="segmented radio-segmented">
+                    <legend class="sr-only">Contrast regime</legend>
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-regime"
+                        value="default"
+                        checked
+                        autocomplete="off"
+                      /><span>Default</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-regime"
+                        value="hc"
+                        autocomplete="off"
+                      /><span>High</span></label
+                    >
+                    <label class="seg-radio"
+                      ><input
+                        type="radio"
+                        name="site-regime"
+                        value="forced"
+                        autocomplete="off"
+                      /><span>Forced</span></label
+                    >
+                  </fieldset>
+                </div>
+
+                <p class="theme-regime-note text-subtle">
+                  <strong>High</strong> and <strong>Forced</strong> preview
+                  Axiomatic Color’s solver-generated
+                  <code>hc-simulate</code> and <code>fc-simulate</code> classes
+                  alongside native OS media queries.
+                </p>
+              </div>
+            </dialog>
+          </div>
         </div>
       </header>
 
@@ -65,63 +507,47 @@
                 <span class="pill-toggle-icon" aria-hidden="true">&#9789;</span>
                 <span id="specimen-dark-label">Dark mode</span>
               </button>
-              <button
-                type="button"
-                id="specimen-theme-btn"
-                class="theme-pill surface-card text-high border-interactive"
-                popovertarget="site-theme-popover"
-                title="Adjust Brand hue, Accent hue, and contrast regime"
-              >
-                <span
-                  class="theme-pill-dot"
-                  id="specimen-theme-dot"
-                  aria-hidden="true"
-                ></span>
-                <span class="theme-pill-label">Hue &amp; contrast</span>
-              </button>
               <span class="dial-hint text-subtle"
                 >Drag the edge or edit px</span
               >
             </div>
 
-            <div
-              class="inspect-switch"
-              role="group"
-              aria-label="Inspection lens"
-            >
-              <button
-                type="button"
-                class="seg-btn"
-                data-inspect="normal"
-                aria-pressed="true"
+            <fieldset class="inspect-switch radio-segmented">
+              <legend class="sr-only">Inspection lens</legend>
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="inspect-lens"
+                  value="normal"
+                  checked
+                  autocomplete="off"
+                /><span>As seen</span></label
               >
-                As seen
-              </button>
-              <button
-                type="button"
-                class="seg-btn"
-                data-inspect="structure"
-                aria-pressed="false"
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="inspect-lens"
+                  value="structure"
+                  autocomplete="off"
+                /><span>Structure</span></label
               >
-                Structure
-              </button>
-              <button
-                type="button"
-                class="seg-btn"
-                data-inspect="focus"
-                aria-pressed="false"
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="inspect-lens"
+                  value="focus"
+                  autocomplete="off"
+                /><span>Focus</span></label
               >
-                Focus
-              </button>
-              <button
-                type="button"
-                class="seg-btn"
-                data-inspect="tree"
-                aria-pressed="false"
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="inspect-lens"
+                  value="tree"
+                  autocomplete="off"
+                /><span>Agent</span></label
               >
-                Agent
-              </button>
-            </div>
+            </fieldset>
           </figcaption>
 
           <div
@@ -226,18 +652,18 @@
                     </div>
                   </article>
 
-                  <button
+                  <input
                     id="grip"
-                    type="button"
-                    role="slider"
+                    type="range"
+                    min="160"
+                    max="880"
+                    step="8"
+                    value="880"
                     aria-label="Investigation card width"
                     aria-describedby="grip-help"
                     aria-controls="frame"
-                    aria-valuemin="160"
-                    aria-valuemax="880"
-                    aria-valuenow="880"
-                    aria-orientation="horizontal"
-                  ></button>
+                    autocomplete="off"
+                  />
                 </div>
               </div>
             </div>
@@ -252,12 +678,6 @@
             Use Left and Right arrow keys to resize, Shift for larger steps, or
             Home and End for the limits.
           </p>
-          <p
-            class="sr-only"
-            id="live-status"
-            role="status"
-            aria-live="polite"
-          ></p>
 
           <section
             class="destination border-decorative"
@@ -364,36 +784,34 @@ Bound the query window to 15 minutes.</textarea>
             >
               What the author wrote
             </h2>
-            <div
-              class="authored-tabs"
-              role="group"
-              aria-label="Authored code views"
-            >
-              <button
-                type="button"
-                class="mini-btn surface-card text-high border-interactive"
-                data-code-tab="html"
-                aria-pressed="true"
+            <fieldset class="authored-tabs radio-segmented">
+              <legend class="sr-only">Authored code views</legend>
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="code-view"
+                  value="html"
+                  checked
+                  autocomplete="off"
+                /><span>Markup</span></label
               >
-                Markup
-              </button>
-              <button
-                type="button"
-                class="mini-btn surface-card text-high border-interactive"
-                data-code-tab="interaction"
-                aria-pressed="false"
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="code-view"
+                  value="interaction"
+                  autocomplete="off"
+                /><span>Patterns</span></label
               >
-                Helpers
-              </button>
-              <button
-                type="button"
-                class="mini-btn surface-card text-high border-interactive"
-                data-code-tab="audit"
-                aria-pressed="false"
+              <label class="seg-radio"
+                ><input
+                  type="radio"
+                  name="code-view"
+                  value="audit"
+                  autocomplete="off"
+                /><span>Checks</span></label
               >
-                Checks
-              </button>
-            </div>
+            </fieldset>
           </div>
           <pre
             class="projection-pre authored-code surface-page text-high border-decorative"
@@ -449,12 +867,13 @@ Bound the query window to 15 minutes.</textarea>
           <article aria-labelledby="interaction-title">
             <h2 id="interaction-title">Interaction</h2>
             <p class="text-strong">
-              Write native HTML controls — links, buttons,
+              Author native HTML controls — links, buttons,
               <code data-token="aria-pressed">aria-pressed</code> toggles,
-              dialogs, and popovers — so every browser projects them to its own
-              input model. Small helpers like
-              <code data-token="createReturnPolicy">createReturnPolicy</code>
-              cover the remaining focus and input gaps.
+              <code data-token="<dialog>">&lt;dialog&gt;</code>, and
+              <code data-token="popover=auto">popover="auto"</code> — so every
+              browser projects them to its own input model, then verify the live
+              DOM and focus paths in Playwright with
+              <code data-token="audit()">audit(page)</code>.
             </p>
             <div class="card-links">
               <a href="/why/#interaction-proof">Where input breaks</a>

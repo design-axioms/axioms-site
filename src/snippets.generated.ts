@@ -654,6 +654,838 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
     "install": "Color and Layout: `pnpm add @design-axioms/color @design-axioms/layout`"
   },
   "home-interaction": {
+    "lang": "html",
+    "lines": [
+      {
+        "tokens": [
+          {
+            "text": "<!-- Modal task: native <dialog> owns top layer, Escape / Back / B, and focus return -->",
+            "light": "#525B66",
+            "dark": "#98A4B3"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "<",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "button",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "type",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"button\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"open-notes\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">Open investigation notes</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "button",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "<",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "dialog",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"notes-dialog\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "aria-labelledby",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"notes-title\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "form",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "method",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"dialog\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "    <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "h3",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"notes-title\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">Investigation notes</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "h3",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "    <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "label",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "for",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"notes\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">Your working note</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "label",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "    <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "textarea",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"notes\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "rows",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"4\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "autofocus",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "></",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "textarea",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "    <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "button",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">Done</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "button",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  </",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "form",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "dialog",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": []
+      },
+      {
+        "tokens": [
+          {
+            "text": "<!-- Non-modal controls: <dialog popover=\"auto\"> + light-DOM range + native radios -->",
+            "light": "#525B66",
+            "dark": "#98A4B3"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "<",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "button",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "type",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"button\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "popovertarget",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"site-theme-popover\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">Theme</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "button",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "<",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "dialog",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"site-theme-popover\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "popover",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"auto\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "aria-labelledby",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"site-theme-title\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "h2",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"site-theme-title\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">Theme ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "&amp;",
+            "light": "#005CC5",
+            "dark": "#79B8FF"
+          },
+          {
+            "text": " contrast</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "h2",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "label",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "for",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"brand-hue\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ">Brand hue</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "label",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  <",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "input",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "id",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"brand-hue\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "type",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"range\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "class",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"axm-color-slider\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "min",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"0\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "max",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"360\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": " />",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "</",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "dialog",
+            "light": "#166534",
+            "dark": "#85E89D"
+          },
+          {
+            "text": ">",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      }
+    ],
+    "install": "Interaction patterns ship zero runtime JS into production bundles — write standard Baseline HTML directly."
+  },
+  "home-audit": {
     "lang": "ts",
     "lines": [
       {
@@ -664,7 +1496,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#F97583"
           },
           {
-            "text": " { createReturnPolicy, installAdjust } ",
+            "text": " { expect, test } ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
@@ -679,7 +1511,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#E1E4E8"
           },
           {
-            "text": "\"@design-axioms/interaction/shims\"",
+            "text": "\"@playwright/test\"",
             "light": "#032F62",
             "dark": "#9ECBFF"
           },
@@ -690,316 +1522,6 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
           }
         ]
       },
-      {
-        "tokens": []
-      },
-      {
-        "tokens": [
-          {
-            "text": "// Recover focus if a dialog or popover trigger disappears while open",
-            "light": "#525B66",
-            "dark": "#98A4B3"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "const",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "returnFocus",
-            "light": "#005CC5",
-            "dark": "#79B8FF"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "createReturnPolicy",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "([",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "  { kind: ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "\"invokerIfConnected\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
-          },
-          {
-            "text": ", element: openNotes },",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "  { kind: ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "\"element\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
-          },
-          {
-            "text": ", element: sessionLink },",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "]);",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "notesDialog.",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "addEventListener",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "(",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "\"close\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
-          },
-          {
-            "text": ", () ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "returnFocus",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "());",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": []
-      },
-      {
-        "tokens": [
-          {
-            "text": "// Pointer capture, bounds, RTL, and keyboard stepping on one handle",
-            "light": "#525B66",
-            "dark": "#98A4B3"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "installAdjust",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "(grip, {",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "  min: lower, max: upper, step: ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "8",
-            "light": "#005CC5",
-            "dark": "#79B8FF"
-          },
-          {
-            "text": ", coarseStep: ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "32",
-            "light": "#005CC5",
-            "dark": "#79B8FF"
-          },
-          {
-            "text": ",",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "  directionElement: frame, preserveFocusOnPointerDown: ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "true",
-            "light": "#005CC5",
-            "dark": "#79B8FF"
-          },
-          {
-            "text": ",",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "  ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "getValue",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": ": () ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " actual, ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "onChange",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": ": (",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "next",
-            "light": "#9A3412",
-            "dark": "#FFAB70"
-          },
-          {
-            "text": ") ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "applyWidth",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "(next),",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      },
-      {
-        "tokens": [
-          {
-            "text": "});",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          }
-        ]
-      }
-    ],
-    "install": "Interaction helpers (zero dependencies): `pnpm add @design-axioms/interaction`"
-  },
-  "home-audit": {
-    "lang": "ts",
-    "lines": [
       {
         "tokens": [
           {
@@ -1042,7 +1564,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#F97583"
           },
           {
-            "text": " { auditSnapshot } ",
+            "text": " { audit } ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
@@ -1057,7 +1579,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#E1E4E8"
           },
           {
-            "text": "\"@design-axioms/interaction/auditor\"",
+            "text": "\"@design-axioms/interaction\"",
             "light": "#032F62",
             "dark": "#9ECBFF"
           },
@@ -1279,67 +1801,27 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#F97583"
           },
           {
-            "text": " page.",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "evaluate",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "(() ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
             "text": " ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "auditSnapshot",
+            "text": "audit",
             "light": "#6F42C1",
             "dark": "#B392F0"
           },
           {
-            "text": "(document.",
+            "text": "(page, { probe: ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "querySelector",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
+            "text": "true",
+            "light": "#005CC5",
+            "dark": "#79B8FF"
           },
           {
-            "text": "(",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "\"main\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
-          },
-          {
-            "text": ")",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "!",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": "));",
+            "text": " });",
             "light": "#24292E",
             "dark": "#E1E4E8"
           }
@@ -1358,67 +1840,66 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#B392F0"
           },
           {
-            "text": "(report.results.",
+            "text": "(report.passed).",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "filter",
+            "text": "toBe",
             "light": "#6F42C1",
             "dark": "#B392F0"
           },
           {
-            "text": "((",
+            "text": "(",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "r",
-            "light": "#9A3412",
-            "dark": "#FFAB70"
+            "text": "true",
+            "light": "#005CC5",
+            "dark": "#79B8FF"
           },
           {
-            "text": ") ",
+            "text": ");",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " r.status ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "===",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "\"fail\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
-          },
-          {
-            "text": ")).",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "toEqual",
+            "text": "expect",
             "light": "#6F42C1",
             "dark": "#B392F0"
           },
           {
-            "text": "([]);",
+            "text": "(report.domUnchanged).",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "toBe",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "(",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "true",
+            "light": "#005CC5",
+            "dark": "#79B8FF"
+          },
+          {
+            "text": ");",
             "light": "#24292E",
             "dark": "#E1E4E8"
           }
@@ -1434,7 +1915,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
         ]
       }
     ],
-    "install": "Read-only DOM audit. Checks that require live interaction report `NOT-PROBED` until a browser probe runs them."
+    "install": "Install as a devDependency: `pnpm add -D @design-axioms/interaction`. Without `{ probe: true }`, behavioral checks report `not-probed`."
   },
   "why-axe": {
     "lang": "ts",
@@ -1447,7 +1928,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#F97583"
           },
           {
-            "text": " { auditSnapshot } ",
+            "text": " { expect, test } ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
@@ -1462,7 +1943,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#E1E4E8"
           },
           {
-            "text": "\"@design-axioms/interaction/auditor\"",
+            "text": "\"@playwright/test\"",
             "light": "#032F62",
             "dark": "#9ECBFF"
           },
@@ -1476,14 +1957,140 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
       {
         "tokens": [
           {
-            "text": "// Run beside @axe-core/playwright on any page:",
-            "light": "#525B66",
-            "dark": "#98A4B3"
+            "text": "import",
+            "light": "#B91C1C",
+            "dark": "#F97583"
+          },
+          {
+            "text": " { audit } ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "from",
+            "light": "#B91C1C",
+            "dark": "#F97583"
+          },
+          {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"@design-axioms/interaction\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ";",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": []
+      },
+      {
+        "tokens": [
+          {
+            "text": "test",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "(",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"verifies web-native interaction rules\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ", ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "async",
+            "light": "#B91C1C",
+            "dark": "#F97583"
+          },
+          {
+            "text": " ({ ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "page",
+            "light": "#9A3412",
+            "dark": "#FFAB70"
+          },
+          {
+            "text": " }) ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "=>",
+            "light": "#B91C1C",
+            "dark": "#F97583"
+          },
+          {
+            "text": " {",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
           }
         ]
       },
       {
         "tokens": [
+          {
+            "text": "  ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "await",
+            "light": "#B91C1C",
+            "dark": "#F97583"
+          },
+          {
+            "text": " page.",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "goto",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "(",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"/\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
+            "text": ");",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
           {
             "text": "const",
             "light": "#B91C1C",
@@ -1520,42 +2127,51 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#F97583"
           },
           {
-            "text": " page.",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "evaluate",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "(() ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
             "text": " ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "auditSnapshot",
+            "text": "audit",
             "light": "#6F42C1",
             "dark": "#B392F0"
           },
           {
-            "text": "(document.",
+            "text": "(page, { probe: ",
             "light": "#24292E",
             "dark": "#E1E4E8"
           },
           {
-            "text": "querySelector",
+            "text": "true",
+            "light": "#005CC5",
+            "dark": "#79B8FF"
+          },
+          {
+            "text": " });",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          }
+        ]
+      },
+      {
+        "tokens": [
+          {
+            "text": "  ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "expect",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "(report.passed).",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "toBe",
             "light": "#6F42C1",
             "dark": "#B392F0"
           },
@@ -1565,22 +2181,12 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#E1E4E8"
           },
           {
-            "text": "\"main\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
+            "text": "true",
+            "light": "#005CC5",
+            "dark": "#79B8FF"
           },
           {
-            "text": ")",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "!",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": "));",
+            "text": ");",
             "light": "#24292E",
             "dark": "#E1E4E8"
           }
@@ -1589,72 +2195,7 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
       {
         "tokens": [
           {
-            "text": "expect",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "(report.results.",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "filter",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "((",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "r",
-            "light": "#9A3412",
-            "dark": "#FFAB70"
-          },
-          {
-            "text": ") ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "=>",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " r.status ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "===",
-            "light": "#B91C1C",
-            "dark": "#F97583"
-          },
-          {
-            "text": " ",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "\"fail\"",
-            "light": "#032F62",
-            "dark": "#9ECBFF"
-          },
-          {
-            "text": ")).",
-            "light": "#24292E",
-            "dark": "#E1E4E8"
-          },
-          {
-            "text": "toEqual",
-            "light": "#6F42C1",
-            "dark": "#B392F0"
-          },
-          {
-            "text": "([]);",
+            "text": "});",
             "light": "#24292E",
             "dark": "#E1E4E8"
           }

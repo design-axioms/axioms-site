@@ -33,7 +33,8 @@ async function runSiteAudit(
             el: Element,
             observed?: Record<string, unknown>,
           ): {
-            kernel: { stops: readonly unknown[] };
+            kernel?: { stops: readonly unknown[] };
+            surface?: { stops: readonly unknown[] };
             hashAudit: {
               linksChecked: number;
               missingFocusStyle: readonly string[];
@@ -55,9 +56,10 @@ async function runSiteAudit(
     for (const r of audit.results) {
       byId[r.id] = { status: r.status, detail: r.detail };
     }
+    const stops = audit.surface?.stops ?? audit.kernel?.stops ?? [];
     return {
       domIntact: before === after,
-      stopCount: audit.kernel.stops.length,
+      stopCount: stops.length,
       hashLinksChecked: audit.hashAudit.linksChecked,
       missingFocusStyle: audit.hashAudit.missingFocusStyle,
       hardFailures: audit.spacing.hardFailures.map((x) => x.label),
@@ -65,6 +67,14 @@ async function runSiteAudit(
       byId,
     };
   }, observed);
+}
+
+function ruleStatus(
+  report: BrowserAuditOutput,
+  descriptiveId: string,
+  legacyId: string,
+): string | undefined {
+  return report.byId[descriptiveId]?.status ?? report.byId[legacyId]?.status;
 }
 
 test("homepage passes Pillar 3 Layer 1a static invariants with zero mutation and zero spacing violations", async ({
@@ -79,18 +89,20 @@ test("homepage passes Pillar 3 Layer 1a static invariants with zero mutation and
   expect(report.missingFocusStyle).toEqual([]);
   expect(report.hardFailures).toEqual([]);
 
-  expect(report.byId.I1?.status).toBe("pass");
-  expect(report.byId.I2?.status).toBe("pass");
-  expect(report.byId.I7?.status).toBe("pass");
-  expect(report.byId.I8?.status).toBe("pass");
-  expect(report.byId.I9?.status).not.toBe("fail");
-  expect(report.byId.I10?.status).toBe("pass");
+  expect(ruleStatus(report, "no-nested-interactive", "I1")).toBe("pass");
+  expect(ruleStatus(report, "semantic-controls-and-toggles", "I2")).toBe(
+    "pass",
+  );
+  expect(ruleStatus(report, "pointer-drag-parity", "I7")).toBe("pass");
+  expect(ruleStatus(report, "hash-target-visible", "I8")).toBe("pass");
+  expect(ruleStatus(report, "target-size-minimum", "I9")).not.toBe("fail");
+  expect(ruleStatus(report, "read-only-audit", "I10")).toBe("pass");
   // Static single-frame snapshot must not overclaim unprobed runtime invariants.
-  expect(report.byId.I3?.status).toBe("not-probed");
-  expect(report.byId.I5?.status).toBe("not-probed");
+  expect(ruleStatus(report, "native-close-request", "I3")).toBe("not-probed");
+  expect(ruleStatus(report, "state-survives-resize", "I5")).toBe("not-probed");
 });
 
-test("notes dialog passes Pillar 3 Layer 1b close-request and createReturnPolicy checks", async ({
+test("notes dialog passes Pillar 3 Layer 1b close-request and focus-return checks", async ({
   page,
 }) => {
   await page.goto("/#session");
@@ -109,9 +121,9 @@ test("notes dialog passes Pillar 3 Layer 1b close-request and createReturnPolicy
     focusReturnVerified: true,
   });
   expect(report.domIntact).toBe(true);
-  expect(report.byId.I3?.status).toBe("pass");
-  expect(report.byId.I6?.status).toBe("pass");
-  expect(report.byId.I9?.status).not.toBe("fail");
+  expect(ruleStatus(report, "native-close-request", "I3")).toBe("pass");
+  expect(ruleStatus(report, "focus-survives-close", "I6")).toBe("pass");
+  expect(ruleStatus(report, "target-size-minimum", "I9")).not.toBe("fail");
 });
 
 test("architecture page passes Pillar 3 Layer 1a static invariants with zero mutation and zero spacing violations", async ({
@@ -124,9 +136,11 @@ test("architecture page passes Pillar 3 Layer 1a static invariants with zero mut
   expect(report.stopCount).toBeGreaterThanOrEqual(6);
   expect(report.hardFailures).toEqual([]);
   expect(report.coarseWarnings).toEqual([]);
-  expect(report.byId.I1?.status).toBe("pass");
-  expect(report.byId.I2?.status).toBe("pass");
-  expect(report.byId.I7?.status).toBe("pass");
-  expect(report.byId.I9?.status).toBe("pass");
-  expect(report.byId.I10?.status).toBe("pass");
+  expect(ruleStatus(report, "no-nested-interactive", "I1")).toBe("pass");
+  expect(ruleStatus(report, "semantic-controls-and-toggles", "I2")).toBe(
+    "pass",
+  );
+  expect(ruleStatus(report, "pointer-drag-parity", "I7")).toBe("pass");
+  expect(ruleStatus(report, "target-size-minimum", "I9")).toBe("pass");
+  expect(ruleStatus(report, "read-only-audit", "I10")).toBe("pass");
 });

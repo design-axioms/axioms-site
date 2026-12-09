@@ -3,10 +3,6 @@ import {
   auditSnapshot,
   buildAgentYaml,
 } from "@design-axioms/interaction/auditor";
-import {
-  createReturnPolicy,
-  installAdjust,
-} from "@design-axioms/interaction/shims";
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
 import { initSiteTheme } from "./theme.ts";
 import {
@@ -34,16 +30,14 @@ const lensStatusReadout = req<HTMLSpanElement>("lens-status-readout");
 const legendSwatch = req<HTMLSpanElement>("legend-swatch");
 const darkToggleBtn = req<HTMLButtonElement>("specimen-dark-toggle");
 const darkLabel = req<HTMLSpanElement>("specimen-dark-label");
-const specimenThemeDot = req<HTMLSpanElement>("specimen-theme-dot");
 const track = req<HTMLDivElement>("track");
 const trackWidth = req<HTMLDivElement>("track-width");
 const frame = req<HTMLDivElement>("frame");
-const grip = req<HTMLButtonElement>("grip");
+const grip = req<HTMLInputElement>("grip");
 const widthInput = req<HTMLInputElement>("width-input");
 const followBtn = req<HTMLButtonElement>("follow");
 const openNotesBtn = req<HTMLButtonElement>("open-notes");
 const notesDialog = req<HTMLDialogElement>("notes-dialog");
-const liveStatus = req<HTMLParagraphElement>("live-status");
 const treeDrawer = req<HTMLDivElement>("tree-drawer");
 const treeSummary = req<HTMLSpanElement>("tree-summary");
 const agentYamlPre = req<HTMLPreElement>("agent-yaml-pre");
@@ -52,13 +46,11 @@ const innerSwitcher = req<HTMLElement>("secondary-actions");
 const sessionLink = document.querySelector<HTMLAnchorElement>(
   '#actions a[href="#session"]',
 )!;
-const inspectButtons = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-inspect]"),
+const inspectRadios = [
+  ...document.querySelectorAll<HTMLInputElement>('input[name="inspect-lens"]'),
 ];
 
-// 1. Light dial synced with site-wide Theme controller
-siteTheme.syncIndicator(specimenThemeDot);
-
+// 1. Dark mode toggle synced with site-wide Theme controller
 function syncDarkButton() {
   const dark = siteTheme.isDark();
   darkToggleBtn.setAttribute("aria-pressed", String(dark));
@@ -74,34 +66,35 @@ const unsubTheme = siteTheme.subscribe(() => {
   scheduleProjection();
 });
 
-// 2. Stable-name Toggle (Interaction)
+// 2. Stable-name Toggle (aria-pressed IS the AT announcement — no redundant live region)
 followBtn.addEventListener("click", () => {
   const next = followBtn.getAttribute("aria-pressed") !== "true";
   followBtn.setAttribute("aria-pressed", String(next));
-  liveStatus.textContent = next
-    ? "Following investigation."
-    : "Stopped following investigation.";
   scheduleProjection();
 });
 
-// 3. Native modal <dialog> Notes + createReturnPolicy (Interaction)
-// Modal dialogs render background inert (no outside light-dismiss), so explicit
-// invoker return also covers macOS WebKit where clicking <button> did not focus it first.
-const returnNotesFocus = createReturnPolicy([
-  { kind: "invokerIfConnected", element: openNotesBtn },
-  { kind: "element", element: sessionLink },
-]);
-openNotesBtn.addEventListener("click", () => notesDialog.showModal());
+// 3. Native modal <dialog> Notes: focus button before showModal so macOS WebKit
+// records #open-notes natively; only intervene when back-navigation hides #session.
+openNotesBtn.addEventListener("click", () => {
+  openNotesBtn.focus({ preventScroll: true });
+  notesDialog.showModal();
+});
 notesDialog.addEventListener("close", () => {
-  returnNotesFocus();
   scheduleProjection();
 });
 window.addEventListener("hashchange", () => {
-  if (notesDialog.open && !openNotesBtn.checkVisibility()) notesDialog.close();
+  if (notesDialog.open && !openNotesBtn.checkVisibility()) {
+    notesDialog.close();
+    sessionLink.focus({ preventScroll: true });
+  }
   scheduleProjection();
 });
 
-// 4. Space dial: pointer-anchored floating grip + inline editable px field
+// 4. Space dial: native <input type="range" id="grip"> + inline editable px field.
+// Native keyboard (Arrows / Home / End / PageUp / PageDown) and screen-reader swipe
+// adjustment stay 100% native on <input type="range">. Pointer dragging along the
+// narrow vertical right-edge handle translates horizontal delta into width changes
+// (deliberately overriding single-click track jump while keeping vertical touch scroll).
 const largest = 880;
 let requested = largest;
 let available = track.clientWidth || largest;
@@ -114,8 +107,13 @@ function syncFrameWidth(updateInput = true) {
   actual = clamp(requested);
   const whole = Math.round(actual);
   frame.style.setProperty("--card-width", `${actual}px`);
-  widthInput.max = String(Math.round(upper()));
-  widthInput.min = String(Math.round(lower()));
+  const minStr = String(Math.round(lower()));
+  const maxStr = String(Math.round(upper()));
+  widthInput.min = minStr;
+  widthInput.max = maxStr;
+  grip.min = minStr;
+  grip.max = maxStr;
+  grip.value = String(whole);
   if (updateInput && document.activeElement !== widthInput) {
     widthInput.value = String(whole);
   }
@@ -123,27 +121,38 @@ function syncFrameWidth(updateInput = true) {
   scheduleProjection();
 }
 
-const adjust = installAdjust(grip, {
-  min: lower,
-  max: upper,
-  endValue: largest,
-  step: 8,
-  coarseStep: 32,
-  directionElement: frame,
-  preserveFocusOnPointerDown: true,
-  rafCoalesce: true,
-  getValue: () => actual,
-  formatValueText: (val) => `${val} pixels`,
-  onChange: (next) => {
-    requested = next;
+// Native range keyboard / AT input
+grip.addEventListener("input", () => {
+  const val = grip.valueAsNumber;
+  if (Number.isFinite(val)) {
+    requested = val;
     syncFrameWidth(true);
-  },
+  }
 });
 
-// Track pointer Y on #grip so the visual grip bar stays pinned under the cursor
-// even while the card grows/shrinks vertically as actions stack.
+// Shift + Arrow coarse stepping on native range (optional ergonomic boost)
+grip.addEventListener("keydown", (event) => {
+  if (!event.shiftKey) return;
+  const dir = getComputedStyle(frame).direction === "rtl" ? -1 : 1;
+  if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+    event.preventDefault();
+    requested = clamp(actual + 32 * (event.key === "ArrowRight" ? dir : 1));
+    syncFrameWidth(true);
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+    event.preventDefault();
+    requested = clamp(actual - 32 * (event.key === "ArrowLeft" ? dir : 1));
+    syncFrameWidth(true);
+  }
+});
+
+// Relative horizontal pointer drag along the floating right-edge grip handle
 let activeGripPointer: number | null = null;
+let dragStartX = 0;
+let dragStartWidth = actual;
 let lastGripClientY: number | null = null;
+let dragRaf = 0;
+let pendingWidth: number | null = null;
+
 function syncGripY() {
   if (activeGripPointer === null || lastGripClientY === null) return;
   const rect = grip.getBoundingClientRect();
@@ -154,19 +163,54 @@ function syncGripY() {
   );
   grip.style.setProperty("--grip-y", `${relY}px`);
 }
+
+function flushDragWidth() {
+  dragRaf = 0;
+  if (pendingWidth === null) return;
+  requested = clamp(pendingWidth);
+  pendingWidth = null;
+  syncFrameWidth(true);
+}
+
 grip.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
+  // Preserve current document focus while pointer-dragging the edge handle
+  event.preventDefault();
   activeGripPointer = event.pointerId;
+  dragStartX = event.clientX;
+  dragStartWidth = actual;
   lastGripClientY = event.clientY;
   grip.dataset.dragging = "true";
+  try {
+    grip.setPointerCapture(event.pointerId);
+  } catch {
+    // Ignore synthetic PointerEvents without active pointer capture
+  }
   syncGripY();
 });
+
 grip.addEventListener("pointermove", (event) => {
   if (activeGripPointer !== event.pointerId) return;
   lastGripClientY = event.clientY;
+  const rtlSign = getComputedStyle(frame).direction === "rtl" ? -1 : 1;
+  pendingWidth = dragStartWidth + (event.clientX - dragStartX) * rtlSign;
+  if (!dragRaf) {
+    dragRaf = requestAnimationFrame(flushDragWidth);
+  }
   syncGripY();
 });
-const clearGripDrag = () => {
+
+const clearGripDrag = (event: PointerEvent) => {
+  if (activeGripPointer !== event.pointerId) return;
+  if (dragRaf) {
+    cancelAnimationFrame(dragRaf);
+    dragRaf = 0;
+  }
+  if (event.type === "pointerup" && pendingWidth !== null) {
+    requested = clamp(pendingWidth);
+    syncFrameWidth(true);
+  }
+  pendingWidth = null;
   activeGripPointer = null;
   lastGripClientY = null;
   delete grip.dataset.dragging;
@@ -181,7 +225,6 @@ widthInput.addEventListener("input", () => {
   if (Number.isFinite(widthInput.valueAsNumber)) {
     requested = widthInput.valueAsNumber;
     syncFrameWidth(false);
-    adjust.refresh();
   }
 });
 widthInput.addEventListener("change", () => {
@@ -189,7 +232,6 @@ widthInput.addEventListener("change", () => {
     requested = widthInput.valueAsNumber;
   }
   syncFrameWidth(true);
-  adjust.refresh();
 });
 widthInput.addEventListener("blur", () => {
   widthInput.value = String(Math.round(actual));
@@ -205,7 +247,6 @@ const trackResize = new ResizeObserver(([entry]) => {
   if (w !== undefined && w !== available) {
     available = w;
     syncFrameWidth(true);
-    adjust.refresh();
   }
 });
 trackResize.observe(trackWidth);
@@ -221,28 +262,24 @@ switcherAttrObserver.observe(innerSwitcher, {
 });
 
 syncFrameWidth(true);
-adjust.refresh();
 
-// 5. Unified Architectural Drafting Inspection Lens (Structure / Focus / Agent)
-// Chips are positioned via CSS Anchor Positioning (position-area + position-try-fallbacks: flip-inline)
-// so right-edge or crowded controls flip naturally inside their containing block without overlap.
+// 5. Unified Architectural Drafting Inspection Lens (native radio group)
 type InspectMode = "normal" | "structure" | "focus" | "tree";
 let inspectMode: InspectMode = "normal";
 let projTimer = 0;
 
 function setInspectMode(mode: InspectMode) {
   inspectMode = mode;
-  for (const btn of inspectButtons) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.inspect === mode));
+  for (const radio of inspectRadios) {
+    radio.checked = radio.value === mode;
   }
   specimenStage.dataset.inspect = mode;
   scheduleProjection();
 }
 
-for (const btn of inspectButtons) {
-  btn.addEventListener("click", () => {
-    const mode = btn.dataset.inspect as InspectMode | undefined;
-    if (mode) setInspectMode(mode);
+for (const radio of inspectRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) setInspectMode(radio.value as InspectMode);
   });
 }
 
@@ -292,6 +329,14 @@ function scheduleProjection() {
   projTimer = requestAnimationFrame(renderProjection);
 }
 
+function readAuditStops(audit: ReturnType<typeof auditSnapshot>) {
+  const anyAudit = audit as unknown as {
+    surface?: { stops: typeof audit.kernel.stops };
+    kernel?: { stops: typeof audit.kernel.stops };
+  };
+  return anyAudit.surface?.stops ?? anyAudit.kernel?.stops ?? [];
+}
+
 function renderProjection() {
   projTimer = 0;
   lensOverlay.replaceChildren();
@@ -304,7 +349,6 @@ function renderProjection() {
     const outerDir = switcherDirection(outerSwitcher);
     const innerDir = switcherDirection(innerSwitcher);
 
-    // Update legend text BEFORE measuring rects so stage geometry is already settled.
     legendSwatch.className = "legend-hatch";
     setRichText(
       lensLegendCopy,
@@ -365,20 +409,21 @@ function renderProjection() {
   }
 
   if (inspectMode === "focus") {
-    // Populate legend text BEFORE auditing/measuring so legend height never shifts boxes.
     legendSwatch.className = "legend-focus-frame";
     lensLegendCopy.textContent =
       "Dashed frames show focus stops and target boxes read directly from the DOM.";
     lensStatusReadout.textContent = "Measuring focus stops\u2026";
 
     const audit = auditSnapshot(specimenStage);
-    const i9 = audit.results.find((r) => r.id === "I9");
-    lensStatusReadout.textContent = `${audit.kernel.stops.length} focus stops \u00b7 target spacing (I9): ${i9?.status.toUpperCase() ?? "PASS"}`;
+    const stops = readAuditStops(audit);
+    const targetRule = audit.results.find(
+      (r) =>
+        (r.id as string) === "target-size-minimum" || (r.id as string) === "I9",
+    );
+    lensStatusReadout.textContent = `${stops.length} focus stops \u00b7 target spacing: ${targetRule?.status.toUpperCase() ?? "PASS"}`;
 
     const overlayRect = lensOverlay.getBoundingClientRect();
     const frameRect = frame.getBoundingClientRect();
-    // Scope chips inside the card width so right-aligned controls naturally flip
-    // inline-start via CSS position-try-fallbacks instead of crossing #grip.
     const cardBounds = document.createElement("div");
     cardBounds.className = "draft-bounds";
     cardBounds.style.left = `${frameRect.left - overlayRect.left}px`;
@@ -388,7 +433,7 @@ function renderProjection() {
     lensOverlay.append(cardBounds);
     const cardBoundsRect = cardBounds.getBoundingClientRect();
 
-    audit.kernel.stops.forEach((stop, idx) => {
+    stops.forEach((stop, idx) => {
       const anchor = `--draft-stop-${idx}`;
       const isOutsideCard = stop.role === "slider";
       const host = isOutsideCard ? lensOverlay : cardBounds;
@@ -419,16 +464,17 @@ function renderProjection() {
     });
   } else if (inspectMode === "tree") {
     const audit = auditSnapshot(specimenStage);
+    const stops = readAuditStops(audit);
     const { yaml } = buildAgentYaml(specimenStage);
     renderHighlightedYaml(agentYamlPre, yaml);
     const sw = audit.switchStats;
-    treeSummary.textContent = `${audit.kernel.stops.length} focusable controls \u00b7 ${sw.groupCount} named landmark region${sw.groupCount === 1 ? "" : "s"}`;
+    treeSummary.textContent = `${stops.length} focusable controls \u00b7 ${sw.groupCount} named landmark region${sw.groupCount === 1 ? "" : "s"}`;
   }
 }
 
 window.addEventListener("resize", scheduleProjection);
 
-// 6. Authored markup showcase with build-time Shiki syntax highlighting + token pills
+// 6. Authored markup showcase (native radio switcher)
 const TAB_SNIPPET_MAP: Record<string, string> = {
   html: "home-html",
   interaction: "home-interaction",
@@ -437,8 +483,8 @@ const TAB_SNIPPET_MAP: Record<string, string> = {
 
 const authoredCodePre = req<HTMLPreElement>("authored-code-pre");
 const authoredInstallNote = req<HTMLParagraphElement>("authored-install-note");
-const codeTabBtns = [
-  ...document.querySelectorAll<HTMLButtonElement>("[data-code-tab]"),
+const codeRadios = [
+  ...document.querySelectorAll<HTMLInputElement>('input[name="code-view"]'),
 ];
 let activeCodeTab = "html";
 
@@ -450,19 +496,27 @@ function selectCodeTab(key: string) {
     renderHighlightedSnippet(authoredCodePre, snippet);
     setRichText(authoredInstallNote, snippet.install ?? "");
   }
-  for (const btn of codeTabBtns) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.codeTab === key));
+  for (const radio of codeRadios) {
+    radio.checked = radio.value === key;
   }
 }
 
-for (const btn of codeTabBtns) {
-  btn.addEventListener("click", () => {
-    if (btn.dataset.codeTab) selectCodeTab(btn.dataset.codeTab);
+for (const radio of codeRadios) {
+  radio.addEventListener("change", () => {
+    if (radio.checked) selectCodeTab(radio.value);
   });
 }
 selectCodeTab("html");
 
-// Linked source highlighting (inspired by Layout guide's highlightSource)
+// Sync radios cleanly on bfcache restoration
+window.addEventListener("pageshow", () => {
+  const checkedInspect = inspectRadios.find((r) => r.checked);
+  if (checkedInspect) setInspectMode(checkedInspect.value as InspectMode);
+  const checkedCode = codeRadios.find((r) => r.checked);
+  if (checkedCode) selectCodeTab(checkedCode.value);
+});
+
+// Linked source highlighting
 function highlightSourceRef(ref: string | null) {
   if (activeCodeTab !== "html") return;
   for (const line of authoredCodePre.querySelectorAll<HTMLElement>(
@@ -494,6 +548,5 @@ window.addEventListener("pagehide", (event) => {
   unsubTheme();
   switcherAttrObserver.disconnect();
   trackResize.disconnect();
-  adjust.dispose();
   siteTheme.dispose();
 });
