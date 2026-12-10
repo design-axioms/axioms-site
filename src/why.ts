@@ -28,14 +28,6 @@ function req<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
-function readAuditStops(audit: ReturnType<typeof auditSnapshot>) {
-  const anyAudit = audit as unknown as {
-    surface?: { stops: typeof audit.kernel.stops };
-    kernel?: { stops: typeof audit.kernel.stops };
-  };
-  return anyAudit.surface?.stops ?? anyAudit.kernel?.stops ?? [];
-}
-
 const disposables: Array<() => void> = [];
 
 // ============================================================================
@@ -472,7 +464,7 @@ function drawFocusOverlay(
 ) {
   overlay.replaceChildren();
   const audit = auditSnapshot(stage);
-  const stops = readAuditStops(audit);
+  const stops = audit.surface.stops;
   const overlayRect = overlay.getBoundingClientRect();
   let seqIndex = 0;
 
@@ -512,7 +504,7 @@ function drawTargetOverlay(
 ) {
   overlay.replaceChildren();
   const audit = auditSnapshot(stage);
-  const stops = readAuditStops(audit);
+  const stops = audit.surface.stops;
   const overlayRect = overlay.getBoundingClientRect();
   const rects = stops.filter((s) => s.sequentiallyFocusable).map((s) => s.rect);
 

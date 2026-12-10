@@ -9,14 +9,14 @@ importers:
   .:
     devDependencies:
       '@design-axioms/color':
-        specifier: 0.1.0-alpha.1
-        version: 0.1.0-alpha.1
+        specifier: 0.1.0-alpha.2
+        version: 0.1.0-alpha.2
       '@design-axioms/interaction':
-        specifier: 0.1.0-alpha.1
-        version: 0.1.0-alpha.1
+        specifier: 0.1.0-alpha.2
+        version: 0.1.0-alpha.2
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.7
-        version: 0.1.0-alpha.7
+        specifier: 0.1.0-alpha.10
+        version: 0.1.0-alpha.10
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -41,15 +41,15 @@ importers:
 
 packages:
 
-  '@design-axioms/color@0.1.0-alpha.1':
-    resolution: {integrity: sha512-6LdbXMzSnKShqio8E4mT36ZHkVJO9MLZU0V89+I1pNQz/fm/US5jc/m1Jq54PYWiF6bL08Cxkgbk1tM80HJKPw==}
+  '@design-axioms/color@0.1.0-alpha.2':
+    resolution: {integrity: sha512-A1EWJEuU5nLc4l7sZewDYDnBCk2F6DbHm5lxNgTijFIa5cjbA8UtrRl0hJ0sND3mq/+8GFXIs+h+kE5cPJ/sTw==}
     engines: {node: '>=24'}
 
-  '@design-axioms/interaction@0.1.0-alpha.1':
-    resolution: {integrity: sha512-X7PBayOEELMEcgUYI9SA3FZmS1tJ0lYwUNI7KPPBHwyieLWacTAKQbuQxaAyGSubwO8y+G/wBLgNIixT5UeyYQ==}
+  '@design-axioms/interaction@0.1.0-alpha.2':
+    resolution: {integrity: sha512-pbIGMSPH5G9AUgBrd5I54R1dw9xThyozs6bEjMCMHvVQifrHuc/TwM9aETQtV8cEXAv5eeATB8QWbwKPAPLvcg==}
 
-  '@design-axioms/layout@0.1.0-alpha.7':
-    resolution: {integrity: sha512-d07DEeklNIvNuzvDemQ6L6pbpmQW357FB4olWqJisIN83ZMwKuzNIWw0g6iy6PGWsI66Ejj5+bsK0qgtnnI9dA==}
+  '@design-axioms/layout@0.1.0-alpha.10':
+    resolution: {integrity: sha512-farivkBTAl9dYmvveEhbFx3T0wHvk2EpmjjLx8eACsRXBol8p8vyM9Quc7sjiikzxr+UYhhdaFSRvR1+ivpPvg==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -413,6 +413,9 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
+  dom-accessibility-api@0.7.1:
+    resolution: {integrity: sha512-vdnCeZD+3wZ+8h8xXL/ZtBlvvoobOFyPzSiIfO6sGOZDqjFx4aLMAjZhl4rawj5xYz3UwP6Tgvyh0iH4IOCVnQ==}
+
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
     engines: {node: '>=18'}
@@ -547,14 +550,16 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color@0.1.0-alpha.1':
+  '@design-axioms/color@0.1.0-alpha.2':
     dependencies:
       apca-w3: 0.1.9
       culori: 4.0.2
 
-  '@design-axioms/interaction@0.1.0-alpha.1': {}
+  '@design-axioms/interaction@0.1.0-alpha.2':
+    dependencies:
+      dom-accessibility-api: 0.7.1
 
-  '@design-axioms/layout@0.1.0-alpha.7': {}
+  '@design-axioms/layout@0.1.0-alpha.10': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -790,6 +795,8 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
+
+  dom-accessibility-api@0.7.1: {}
 
   esbuild@0.28.2:
     optionalDependencies:

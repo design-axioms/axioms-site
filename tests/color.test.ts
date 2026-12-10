@@ -5,9 +5,9 @@ import { colorStylesheet } from "../scripts/build.ts";
 
 const css = colorStylesheet();
 const defines = (selector: string) =>
-  new RegExp(`(?:^|[\\s,}])${selector.replace(/[.:-]/g, "\\$&")}\\s*\\{`).test(
-    css,
-  );
+  new RegExp(
+    `(?:^|[\\s,}])${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{`,
+  ).test(css);
 
 test("the stylesheet is for an ordinary document, not a shadow root", () => {
   assert.ok(defines(":root"));
@@ -56,10 +56,7 @@ test("hover and active states belong to the actions inside the card", () => {
       !defines(`.surface-card:${state}`) &&
         !defines(`.surface-card:where(:${state})`),
     );
-    assert.ok(
-      defines(`.surface-action:${state}`) ||
-        defines(`.surface-action:where(:${state})`),
-    );
+    assert.ok(defines(`.surface-action:where(:${state})`));
   }
 });
 

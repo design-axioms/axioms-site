@@ -62,7 +62,7 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
         text: "<!-- Modal task: native <dialog> owns top layer, Escape / Back / B, and focus return -->",
       },
       {
-        text: '<button type="button" id="open-notes">Open investigation notes</button>',
+        text: '<button type="button" id="open-notes" aria-haspopup="dialog">Open investigation notes</button>',
       },
       { text: '<dialog id="notes-dialog" aria-labelledby="notes-title">' },
       { text: '  <form method="dialog">' },

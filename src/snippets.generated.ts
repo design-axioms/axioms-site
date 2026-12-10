@@ -718,6 +718,26 @@ export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = {
             "dark": "#9ECBFF"
           },
           {
+            "text": " ",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "aria-haspopup",
+            "light": "#6F42C1",
+            "dark": "#B392F0"
+          },
+          {
+            "text": "=",
+            "light": "#24292E",
+            "dark": "#E1E4E8"
+          },
+          {
+            "text": "\"dialog\"",
+            "light": "#032F62",
+            "dark": "#9ECBFF"
+          },
+          {
             "text": ">Open investigation notes</",
             "light": "#24292E",
             "dark": "#E1E4E8"
