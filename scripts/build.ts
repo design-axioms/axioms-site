@@ -183,7 +183,7 @@ function bundleOptions(): BuildOptions {
   const layout = installedPackage("@design-axioms/layout");
   const interaction = installedPackage("@design-axioms/interaction");
   const jsNote = `/* Includes ${color.name} ${color.version}${formatLicense(color.license)}, ${layout.name} ${layout.version}${formatLicense(layout.license)}, and ${interaction.name} ${interaction.version}${formatLicense(interaction.license)}. */`;
-  const cssNote = `/* Includes ${layout.name} ${layout.version}${formatLicense(layout.license)}. */`;
+  const cssNote = `/* Includes ${color.name} ${color.version}${formatLicense(color.license)} and ${layout.name} ${layout.version}${formatLicense(layout.license)}. */`;
   return {
     absWorkingDir: root,
     entryPoints: [

@@ -1,3 +1,4 @@
+@import "@design-axioms/color/slider.css";
 @import "@design-axioms/layout/style.css";
 @import "@design-axioms/layout/more.css";
 
@@ -317,90 +318,10 @@ footer,
   font-size: 0.75rem;
 }
 
-/* Light-DOM OKLCH color slider stylesheet (from @design-axioms/color/slider.css;
-   switch to `@import "@design-axioms/color/slider.css";` once Color PR #24 publishes). */
+/* Match the site's 32px touch-target height over @design-axioms/color/slider.css's 24px default. */
 input[type="range"].axm-color-slider {
-  display: block;
-  inline-size: 100%;
   block-size: 2rem;
   min-block-size: 2rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-}
-
-input[type="range"].axm-color-slider:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
-@media (forced-colors: none) {
-  input[type="range"].axm-color-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    --_axm-hue: var(--hue, var(--axm-hue, 0));
-    --_axm-chroma: var(--chroma, var(--axm-chroma, 0.15));
-    --_axm-track: linear-gradient(
-      to right,
-      oklch(0.7 0.15 0),
-      oklch(0.7 0.15 60),
-      oklch(0.7 0.15 120),
-      oklch(0.7 0.15 180),
-      oklch(0.7 0.15 240),
-      oklch(0.7 0.15 300),
-      oklch(0.7 0.15 360)
-    );
-    --_axm-thumb: oklch(0.6 var(--_axm-chroma) var(--_axm-hue));
-  }
-
-  input[type="range"].axm-color-slider[data-channel="chroma"] {
-    --_axm-track: linear-gradient(
-      to right,
-      oklch(0.6 0 var(--_axm-hue)),
-      oklch(0.6 0.15 var(--_axm-hue)),
-      oklch(0.6 0.3 var(--_axm-hue))
-    );
-  }
-
-  input[type="range"].axm-color-slider::-webkit-slider-runnable-track {
-    block-size: 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--_axm-track);
-  }
-
-  input[type="range"].axm-color-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    box-sizing: border-box;
-    inline-size: 1rem;
-    block-size: 1rem;
-    margin-block-start: -0.25rem;
-    border-radius: 50%;
-    background: var(--_axm-thumb);
-    border: 2px solid white;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-    cursor: pointer;
-  }
-
-  input[type="range"].axm-color-slider::-moz-range-track {
-    block-size: 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--_axm-track);
-  }
-
-  input[type="range"].axm-color-slider::-moz-range-thumb {
-    box-sizing: border-box;
-    inline-size: 1rem;
-    block-size: 1rem;
-    border-radius: 50%;
-    background: var(--_axm-thumb);
-    border: 2px solid white;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-    cursor: pointer;
-  }
 }
 
 .theme-slider-val {

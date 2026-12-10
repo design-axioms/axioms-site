@@ -329,14 +329,6 @@ function scheduleProjection() {
   projTimer = requestAnimationFrame(renderProjection);
 }
 
-function readAuditStops(audit: ReturnType<typeof auditSnapshot>) {
-  const anyAudit = audit as unknown as {
-    surface?: { stops: typeof audit.kernel.stops };
-    kernel?: { stops: typeof audit.kernel.stops };
-  };
-  return anyAudit.surface?.stops ?? anyAudit.kernel?.stops ?? [];
-}
-
 function renderProjection() {
   projTimer = 0;
   lensOverlay.replaceChildren();
@@ -415,10 +407,9 @@ function renderProjection() {
     lensStatusReadout.textContent = "Measuring focus stops\u2026";
 
     const audit = auditSnapshot(specimenStage);
-    const stops = readAuditStops(audit);
+    const stops = audit.surface.stops;
     const targetRule = audit.results.find(
-      (r) =>
-        (r.id as string) === "target-size-minimum" || (r.id as string) === "I9",
+      (r) => r.id === "target-size-minimum",
     );
     lensStatusReadout.textContent = `${stops.length} focus stops \u00b7 target spacing: ${targetRule?.status.toUpperCase() ?? "PASS"}`;
 
@@ -464,7 +455,7 @@ function renderProjection() {
     });
   } else if (inspectMode === "tree") {
     const audit = auditSnapshot(specimenStage);
-    const stops = readAuditStops(audit);
+    const stops = audit.surface.stops;
     const { yaml } = buildAgentYaml(specimenStage);
     renderHighlightedYaml(agentYamlPre, yaml);
     const sw = audit.switchStats;
