@@ -3,6 +3,7 @@
 **Status:** Working cross-pillar baseline (post-5-seat web-standards review)  
 **Date:** December 9, 2026  
 **Scope:** Unified philosophy, platform ownership boundaries, and code gate across [`@design-axioms/color`](https://github.com/design-axioms/axiomatic-color), [`@design-axioms/layout`](https://github.com/design-axioms/axiomatic-layout), [`@design-axioms/interaction`](https://github.com/design-axioms/axiomatic-interaction), and [`axioms.design`](https://github.com/design-axioms/axioms-site).  
+**Manifesto:** [Axiomatic: Building on the Web's Portable Semantics](MANIFESTO.md)  
 **Peer pillar baselines:** [Color Architecture](https://github.com/design-axioms/axiomatic-color/blob/main/docs/architecture.md), [Layout CSS-First Axioms](https://github.com/design-axioms/axiomatic-layout/blob/main/research/CSS-FIRST-AXIOMS.md).
 
 ---

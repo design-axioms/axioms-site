@@ -150,13 +150,26 @@ else {
   ] as const)
     if (!home.includes(text))
       problems.push(`The home page lost ${what}: ${text}`);
+  for (const [pagePath, canonical] of [
+    ["dist/why/index.html", "https://axioms.design/why/"],
+    ["dist/architecture/index.html", "https://axioms.design/architecture/"],
+  ] as const) {
+    const html = read(pagePath);
+    const canonicalTag = `<link rel="canonical" href="${canonical}" />`;
+    if (!html.includes(canonicalTag))
+      problems.push(`${pagePath} lost its canonical address: ${canonicalTag}`);
+    if (!html.includes("https://www.axioms.design/"))
+      problems.push(
+        `${pagePath} lost the Color archive: https://www.axioms.design/`,
+      );
+  }
 }
 
 // Repository documents and their local links.
 for (const document of [
   "README.md",
   "CONTRIBUTING.md",
-  "docs/WEBSITE-PLAN.md",
+  "docs/MANIFESTO.md",
   "docs/WEB-NATIVE-ARCHITECTURE.md",
 ]) {
   if (!fs.existsSync(path.join(root, document))) {

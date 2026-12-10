@@ -354,36 +354,6 @@ export function renderHighlightedYaml(pre: HTMLPreElement, yaml: string): void {
 }
 
 /**
- * Render live audit lines with semantic [PASS] / [FAIL] / [WARN] syntax color accents.
- */
-export function renderHighlightedAudit(
-  pre: HTMLPreElement,
-  lines: ReadonlyArray<string>,
-): void {
-  const codeEl = document.createElement("code");
-  for (const line of lines) {
-    const row = document.createElement("span");
-    row.className = "code-line";
-    const parts = line.split(/(\[(?:PASS|FAIL|WARN|NOT-PROBED)\])/g);
-    for (const part of parts) {
-      if (!part) continue;
-      if (part === "[FAIL]") {
-        row.append(makeSyntaxSpan(part, "#B91C1C", "#FCA5A5"));
-      } else if (part === "[PASS]") {
-        row.append(makeSyntaxSpan(part, "#166534", "#86EFAC"));
-      } else if (part === "[WARN]") {
-        row.append(makeSyntaxSpan(part, "#92400E", "#FCD34D"));
-      } else {
-        row.append(document.createTextNode(part));
-      }
-    }
-    row.append(document.createTextNode("\n"));
-    codeEl.append(row);
-  }
-  pre.replaceChildren(codeEl);
-}
-
-/**
  * Safely render inline prose containing backtick-wrapped code (`foo()`) and
  * double-bracketed keycaps ([[Esc]]) into real <code> / <kbd> DOM nodes.
  * Zero innerHTML — safe against injection and keeps code typography uniform.

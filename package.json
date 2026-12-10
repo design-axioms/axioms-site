@@ -8,11 +8,12 @@
   "packageManager": "pnpm@10.26.2",
   "scripts": {
     "build": "node scripts/build.ts",
-    "check": "tsc -p tsconfig.json",
+    "check": "pnpm snippets:gen && tsc -p tsconfig.json",
     "format": "prettier --write scripts tests browser playwright.config.ts src public package.json tsconfig.json vercel.json",
     "format:check": "prettier --check scripts tests browser playwright.config.ts src public package.json tsconfig.json vercel.json",
     "serve": "node scripts/serve.ts",
-    "test": "node --test \"tests/*.test.ts\"",
+    "snippets:gen": "node scripts/build.ts --snippets",
+    "test": "pnpm snippets:gen && node --test \"tests/*.test.ts\"",
     "validate": "node scripts/validate.ts",
     "verify": "pnpm check && pnpm format:check && pnpm test && pnpm build && pnpm validate",
     "test:browser": "playwright test"

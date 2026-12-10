@@ -60,6 +60,7 @@ test("architecture page passes Pillar 3 Layer 1a static invariants with zero mut
   page,
 }) => {
   await page.goto("/architecture/");
+  await expect(page.locator("#panel-seam-caption")).toContainText("inline");
   const before = await page.locator("main").innerHTML();
   const report = await audit(page, { root: "main" });
   const after = await page.locator("main").innerHTML();

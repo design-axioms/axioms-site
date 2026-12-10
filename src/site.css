@@ -401,7 +401,6 @@ fieldset.radio-segmented {
   min-inline-size: 0;
 }
 
-.seg-btn,
 .seg-radio {
   position: relative;
   display: inline-flex;
@@ -429,12 +428,10 @@ fieldset.radio-segmented {
   cursor: pointer;
 }
 
-.seg-btn:hover,
 .seg-radio:hover {
   border-color: currentColor;
 }
 
-.seg-btn[aria-pressed="true"],
 .seg-radio:has(input:checked) {
   border: 2px solid currentColor;
   font-weight: 650;
@@ -2011,14 +2008,6 @@ dialog form button {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.queue-drag-handle {
-  cursor: grab;
-  padding-inline: 0.25rem;
-  user-select: none;
-  font-weight: 700;
-  touch-action: none;
 }
 
 .callout-box {

@@ -5,9 +5,9 @@ the relationship-first design model across Color, Layout, and Interaction, and
 linking to Axiomatic Color (<https://color.axioms.design>) and Axiomatic Layout
 (<https://layout.axioms.design>).
 
-Read [the website architecture plan](docs/WEBSITE-PLAN.md) for the roadmap
-across `axioms.design`, Color, Layout, and the sequenced `ts-docs` follow-up,
-and [the Web-Native Architecture](docs/WEB-NATIVE-ARCHITECTURE.md) for the
+Read [the Axiomatic Manifesto](docs/MANIFESTO.md) for the philosophy behind
+building on the web's portable semantics, and
+[the Web-Native Architecture](docs/WEB-NATIVE-ARCHITECTURE.md) for the
 cross-pillar platform ownership boundaries and code gate.
 
 ## Local preview & validation
@@ -32,8 +32,8 @@ site to `dist/`:
   `hc-simulate` and `fc-simulate` classes for the live Theme popover). The card
   uses a static surface, and interactive controls retain their hover and active
   colors;
-- `src/snippets.generated.ts`, pre-highlighted at build time with Shiki (0 KB
-  runtime highlighting JS);
+- `src/snippets.generated.ts`, gitignored and pre-highlighted at build time with
+  Shiki (0 KB runtime highlighting JS);
 - `assets/{home,why,architecture}.js` and `assets/site.css`, bundled from
   `src/` together with `@design-axioms/color`, `@design-axioms/layout`, and
   `@design-axioms/interaction`.
@@ -78,8 +78,7 @@ AXIOMS_SITE_URL=https://axioms.design pnpm test:browser
   `/sitemap-index.xml` and `/sitemap-0.xml`. Every other path belongs to
   this site. Vercel applies redirects before it looks for a file, so a new
   page must stay outside those families. `scripts/routes.ts` holds the list
-  and the checks enforce it (see
-  [docs/WEBSITE-PLAN.md](docs/WEBSITE-PLAN.md)).
+  and the checks enforce it.
 - The original Color domain assignment was `axioms.design` redirecting to
   `www.axioms.design` on Vercel project `color-site`. Record any changed domain
   assignment and rollback plan before altering apex or subdomain bindings.

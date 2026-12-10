@@ -5,13 +5,13 @@
  * - `assets/color.css` is Axiomatic Color's own stylesheet, generated here
  *   from the installed `@design-axioms/color` package (including solver-generated
  *   `hc-simulate` and `fc-simulate` classes for the live Theme popover).
- * - `src/snippets.generated.ts` is generated at build time via Shiki so
- *   syntax highlighting ships with 0 KB of runtime highlighting JS.
+ * - `src/snippets.generated.ts` is gitignored and generated at build time via
+ *   Shiki so syntax highlighting ships with 0 KB of runtime highlighting JS.
  * - `assets/{home,why,architecture}.js` and `assets/site.css` are bundled from
  *   `src/`, importing `@design-axioms/color`, `@design-axioms/layout`, and
  *   `@design-axioms/interaction`.
  *
- *   node scripts/build.ts
+ *   node scripts/build.ts [--snippets]
  *
  * `watchSite` keeps `dist/` current for the preview server.
  */
@@ -108,7 +108,7 @@ interface HighlightedSnippet {
   readonly install?: string;
 }
 
-async function generateHighlightedSnippets(): Promise<void> {
+export async function generateHighlightedSnippets(): Promise<void> {
   const highlighter = await createHighlighter({
     themes: ["github-light", "github-dark"],
     langs: ["html", "ts"],
@@ -249,6 +249,11 @@ export async function watchSite(): Promise<{ stop(): Promise<void> }> {
 }
 
 if (import.meta.main) {
-  await buildSite();
-  console.log(`Built ${path.relative(root, outputDirectory)}/.`);
+  if (process.argv.includes("--snippets")) {
+    await generateHighlightedSnippets();
+    console.log(`Generated ${path.relative(root, generatedSnippetsPath)}.`);
+  } else {
+    await buildSite();
+    console.log(`Built ${path.relative(root, outputDirectory)}/.`);
+  }
 }

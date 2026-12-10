@@ -3,4 +3,5 @@
 .vercel/
 dist/
 node_modules/
+src/snippets.generated.ts
 test-results/
