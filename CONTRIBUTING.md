@@ -1,7 +1,8 @@
 # Contributing to Axiomatic Site
 
-Read [the website architecture plan](docs/WEBSITE-PLAN.md) before changing the
-site structure, routing rules, or Color/Layout integration boundary.
+Read [the Axiomatic Manifesto](docs/MANIFESTO.md) and
+[the Web-Native Architecture](docs/WEB-NATIVE-ARCHITECTURE.md) before changing
+the site structure, routing rules, or pillar integration boundaries.
 
 ## Make changes through a pull request
 

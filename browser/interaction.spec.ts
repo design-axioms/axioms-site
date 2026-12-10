@@ -9,6 +9,14 @@ test("homepage passes Pillar 3 Layer 1a static invariants with zero mutation and
   page,
 }) => {
   await page.goto("/");
+  await expect(page.locator("#actions")).toHaveAttribute(
+    "data-axm-arrangement",
+    /.+/,
+  );
+  await expect(page.locator("#secondary-actions")).toHaveAttribute(
+    "data-axm-arrangement",
+    /.+/,
+  );
   const before = await page.locator("main").innerHTML();
   const report = await audit(page, { root: "main" });
   const after = await page.locator("main").innerHTML();
@@ -60,6 +68,7 @@ test("architecture page passes Pillar 3 Layer 1a static invariants with zero mut
   page,
 }) => {
   await page.goto("/architecture/");
+  await expect(page.locator("#panel-seam-caption")).toContainText("inline");
   const before = await page.locator("main").innerHTML();
   const report = await audit(page, { root: "main" });
   const after = await page.locator("main").innerHTML();
