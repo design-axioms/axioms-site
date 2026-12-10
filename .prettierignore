@@ -1,3 +1,4 @@
-# Recorded test data and the lockfile are not authored here.
+# Recorded test data, generated files, and the lockfile are not authored here.
 tests/legacy-pages.json
+src/snippets.generated.ts
 pnpm-lock.yaml

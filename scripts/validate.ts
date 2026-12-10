@@ -157,6 +157,7 @@ for (const document of [
   "README.md",
   "CONTRIBUTING.md",
   "docs/WEBSITE-PLAN.md",
+  "docs/WEB-NATIVE-ARCHITECTURE.md",
 ]) {
   if (!fs.existsSync(path.join(root, document))) {
     problems.push(`${document} is missing`);
