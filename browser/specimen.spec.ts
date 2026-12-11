@@ -126,10 +126,10 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
   );
 
   // Pointer light-dismiss onto an unobstructed focusable input outside #theme-menu
-  // must not steal focus back. Scroll to top first so `#width-input` stays below
-  // the sticky top-right `#theme-menu` across OS font metrics.
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // must not steal focus back. Place `#width-input` near the bottom of the viewport
+  // so it sits well below the top-right `#theme-menu` across OS font metrics.
   const widthInput = page.locator("#width-input");
+  await widthInput.evaluate((el) => el.scrollIntoView({ block: "end" }));
   await widthInput.click();
   await expect(themeMenu).toBeHidden();
   await expect(widthInput).toBeFocused();
