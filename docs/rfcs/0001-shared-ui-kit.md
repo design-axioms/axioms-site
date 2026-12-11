@@ -1,5 +1,5 @@
 ---
-stage: accepted
+stage: available
 ---
 
 # RFC: `@design-axioms/color-ui` — Shared Static Token Kit and Lazy Lit Environment Popover
