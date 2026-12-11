@@ -6,7 +6,6 @@ import {
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
 import { getSiteThemeStore } from "./theme-state.ts";
 import {
-  enhanceTokenPills,
   renderHighlightedSnippet,
   renderHighlightedYaml,
   setRichText,
@@ -14,7 +13,6 @@ import {
 
 defineAxiomaticLayout();
 const siteTheme = getSiteThemeStore();
-enhanceTokenPills();
 
 // Lazy-load the browser color solver only if sessionStorage holds custom Brand/Accent.
 if (siteTheme.hasCustomKeyColors()) {

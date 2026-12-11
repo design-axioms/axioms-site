@@ -8,6 +8,11 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  classifyColorToken,
+  escapeHtml,
+  renderTokenPillHtml,
+} from "@design-axioms/color-ui/tokens";
 import { build as esbuild } from "esbuild";
 
 const LAYOUT_REPO = "https://github.com/design-axioms/axiomatic-layout";
@@ -71,6 +76,40 @@ function relativizeEditorialHtmlLinks(
   );
 }
 
+function compileEditorialTokenPills(markdown: string): string {
+  return markdown.replace(
+    /<code\s+data-token="([^"]+)">([\s\S]*?)<\/code>/g,
+    (_match, rawHint: string, rawLabel: string) => {
+      const hint = rawHint
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&amp;", "&");
+      const label = rawLabel
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&amp;", "&");
+      const classified = classifyColorToken(hint);
+      if (classified.kind !== "generic") {
+        return renderTokenPillHtml(label, hint);
+      }
+      const clean = hint.trim().replace(/^\./, "");
+      if (/^(data-axm|Switcher|Stack|Shelf|axiomatic-layout)/.test(clean)) {
+        return `<span class="axm-token-pill axm-token-layout surface-workspace border-decorative"><span class="axm-token-mark text-subtle" aria-hidden="true">\u25a6</span><code class="text-high">${escapeHtml(label)}</code></span>`;
+      }
+      if (
+        /^(popover|dialog|aria-|audit|CloseWatcher|moveBefore|target|<dialog>)/.test(
+          clean,
+        )
+      ) {
+        return `<span class="axm-token-pill axm-token-interaction surface-workspace border-decorative"><span class="axm-token-mark text-subtle" aria-hidden="true">\u25ce</span><code class="text-high">${escapeHtml(label)}</code></span>`;
+      }
+      return renderTokenPillHtml(label, hint);
+    },
+  );
+}
+
 function stageEditorialPages(root: string, assembled: string): void {
   const pagesDir = path.join(assembled, "pages");
   fs.mkdirSync(pagesDir, { recursive: true });
@@ -85,7 +124,7 @@ function stageEditorialPages(root: string, assembled: string): void {
     const raw = readText(path.join(root, "src/pages", name));
     writeText(
       path.join(pagesDir, name),
-      relativizeEditorialHtmlLinks(raw, prefix),
+      compileEditorialTokenPills(relativizeEditorialHtmlLinks(raw, prefix)),
     );
   }
 

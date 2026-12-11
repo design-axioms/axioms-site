@@ -12,9 +12,12 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
 
   await page.goto("/");
 
-  // Lazy Atmosphere contract: env-control.js is not fetched on initial load.
+  // Lazy Atmosphere contract: env-control.js is not fetched on initial load,
+  // and prose token pills are compiled statically at build time (zero runtime data-token).
   await expect(page.locator("#specimen-dark-toggle")).toHaveCount(0);
   await expect(page.locator("color-slider")).toHaveCount(0);
+  await expect(page.locator("code[data-token]")).toHaveCount(0);
+  expect(await page.locator(".axm-token-pill").count()).toBeGreaterThan(0);
   expect(requestedUrls.some((u) => u.includes("env-control.js"))).toBe(false);
 
   const groups = page.locator('[data-axm="Switcher"]');
@@ -89,9 +92,16 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
   await expect.poll(cardColor).not.toBe(lightDefault);
   const darkViolet = await cardColor();
 
-  // Re-open #theme-menu and pick Teal preset
+  // Re-open #theme-menu, verify Lit <axm-theme-popover> + validated hex input, and pick Teal preset
   await themeTrigger.click();
   await expect(themeMenu).toBeVisible();
+  await expect(themeMenu.locator("axm-theme-popover")).toHaveCount(1);
+  const brandHexInput = themeMenu.locator("#site-brand-hex-input");
+  await expect(brandHexInput).toBeVisible();
+  await brandHexInput.fill("not-a-color");
+  await expect(brandHexInput).toHaveAttribute("aria-invalid", "true");
+  await brandHexInput.fill("#22c55e");
+  await expect(brandHexInput).toHaveAttribute("aria-invalid", "false");
   await themeMenu.getByRole("button", { name: "Teal" }).click();
   await expect.poll(cardColor).not.toBe(darkViolet);
 
