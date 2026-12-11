@@ -41,6 +41,9 @@ for (const route of AUDITED_ROUTES) {
       await expect(page.locator("#sw-arrangement-badge")).not.toContainText(
         "Measuring",
       );
+      await expect(
+        page.locator("#why-sw-overlay .draft-group").first(),
+      ).toBeAttached();
     } else if (route === "/architecture/") {
       await expect(page.locator("#panel-seam-caption")).toContainText("inline");
     } else if (route === "/interaction/") {
@@ -86,6 +89,12 @@ for (const route of AUDITED_ROUTES) {
         ),
       ).toHaveCount(0);
     }
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
 
     const before = await page.locator("main").innerHTML();
     const report = await audit(page, { root: "main" });
