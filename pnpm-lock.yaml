@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3
       '@design-axioms/color-ui':
-        specifier: 0.1.0-alpha.1
-        version: 0.1.0-alpha.1
+        specifier: 0.1.0-alpha.2
+        version: 0.1.0-alpha.2
       '@design-axioms/interaction':
         specifier: 0.1.0-alpha.2
         version: 0.1.0-alpha.2
@@ -42,16 +42,16 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       typebook-docs:
-        specifier: 0.1.0-alpha.2
-        version: 0.1.0-alpha.2
+        specifier: 0.1.0-alpha.3
+        version: 0.1.0-alpha.3
       typescript:
         specifier: 7.1.0-beta
         version: 7.1.0-beta
 
 packages:
 
-  '@design-axioms/color-ui@0.1.0-alpha.1':
-    resolution: {integrity: sha512-6KuCiNRJsfsYaLb7B5ARWvtCNhhKkIwlFPSZJTFhqG2f5z4UoDayiC5KAZe2sdr4Y1R4D847Qh1QgQ5rpmEDUg==}
+  '@design-axioms/color-ui@0.1.0-alpha.2':
+    resolution: {integrity: sha512-zemiXdbslRXYSdVQF6+Gpl3n0jEGi4s+jzr9VdUZFZLr9qOWV+6QWYaizpA/hLLdzRQUcUEAosXXw7QusgnrGw==}
     engines: {node: '>=24'}
 
   '@design-axioms/color@0.1.0-alpha.3':
@@ -610,8 +610,8 @@ packages:
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
-  typebook-docs@0.1.0-alpha.2:
-    resolution: {integrity: sha512-sMWhgYYMDkKvCd+qAbIPU+ssmwpnpXldAVLq3FAXUB/56rSZ6+wVVip2EBcFD8RLj+Xa7sBCIfoiINGYyFMa3Q==}
+  typebook-docs@0.1.0-alpha.3:
+    resolution: {integrity: sha512-ckUDaYsDaFk7HWLeqnVf2rHCl/dUe2rP8lFy+ZSV3gYQny9uY3lvqKEF7lTsUWCm3kdwnNrTYJJ4RwuJkPhFCQ==}
     engines: {node: 24.x}
     hasBin: true
 
@@ -660,7 +660,7 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color-ui@0.1.0-alpha.1':
+  '@design-axioms/color-ui@0.1.0-alpha.2':
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.3
       lit: 3.3.3
@@ -1158,7 +1158,7 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  typebook-docs@0.1.0-alpha.2:
+  typebook-docs@0.1.0-alpha.3:
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.3
       markdown-it: 14.3.2
