@@ -4,7 +4,7 @@ import {
   buildAgentYaml,
 } from "@design-axioms/interaction/auditor";
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
-import { initSiteTheme } from "./theme.ts";
+import { getSiteThemeStore } from "./theme-state.ts";
 import {
   enhanceTokenPills,
   renderHighlightedSnippet,
@@ -13,8 +13,15 @@ import {
 } from "./tokens.ts";
 
 defineAxiomaticLayout();
-const siteTheme = initSiteTheme();
+const siteTheme = getSiteThemeStore();
 enhanceTokenPills();
+
+// Lazy-load the browser color solver only if sessionStorage holds custom Brand/Accent.
+if (siteTheme.hasCustomKeyColors()) {
+  void import("./theme.ts").then(({ initSiteTheme }) => {
+    initSiteTheme();
+  });
+}
 
 function req<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -28,8 +35,6 @@ const lensLegend = req<HTMLDivElement>("lens-legend");
 const lensLegendCopy = req<HTMLSpanElement>("lens-legend-copy");
 const lensStatusReadout = req<HTMLSpanElement>("lens-status-readout");
 const legendSwatch = req<HTMLSpanElement>("legend-swatch");
-const darkToggleBtn = req<HTMLButtonElement>("specimen-dark-toggle");
-const darkLabel = req<HTMLSpanElement>("specimen-dark-label");
 const track = req<HTMLDivElement>("track");
 const trackWidth = req<HTMLDivElement>("track-width");
 const frame = req<HTMLDivElement>("frame");
@@ -50,30 +55,18 @@ const inspectRadios = [
   ...document.querySelectorAll<HTMLInputElement>('input[name="inspect-lens"]'),
 ];
 
-// 1. Dark mode toggle synced with site-wide Theme controller
-function syncDarkButton() {
-  const dark = siteTheme.isDark();
-  darkToggleBtn.setAttribute("aria-pressed", String(dark));
-  darkLabel.textContent = "Dark mode";
-}
-
-darkToggleBtn.addEventListener("click", () => {
-  siteTheme.setScheme(siteTheme.isDark() ? "light" : "dark");
-});
-syncDarkButton();
 const unsubTheme = siteTheme.subscribe(() => {
-  syncDarkButton();
   scheduleProjection();
 });
 
-// 2. Stable-name Toggle (aria-pressed IS the AT announcement — no redundant live region)
+// 1. Stable-name Toggle (aria-pressed IS the AT announcement — no redundant live region)
 followBtn.addEventListener("click", () => {
   const next = followBtn.getAttribute("aria-pressed") !== "true";
   followBtn.setAttribute("aria-pressed", String(next));
   scheduleProjection();
 });
 
-// 3. Native modal <dialog> Notes: focus button before showModal so macOS WebKit
+// 2. Native modal <dialog> Notes: focus button before showModal so macOS WebKit
 // records #open-notes natively; only intervene when back-navigation hides #session.
 openNotesBtn.addEventListener("click", () => {
   openNotesBtn.focus({ preventScroll: true });
@@ -90,7 +83,7 @@ window.addEventListener("hashchange", () => {
   scheduleProjection();
 });
 
-// 4. Space dial: native <input type="range" id="grip"> + inline editable px field.
+// 3. Space dial: native <input type="range" id="grip"> + inline editable px field.
 // Native keyboard (Arrows / Home / End / PageUp / PageDown) and screen-reader swipe
 // adjustment stay 100% native on <input type="range">. Pointer dragging along the
 // narrow vertical right-edge handle translates horizontal delta into width changes
@@ -263,7 +256,7 @@ switcherAttrObserver.observe(innerSwitcher, {
 
 syncFrameWidth(true);
 
-// 5. Unified Architectural Drafting Inspection Lens (native radio group)
+// 4. Unified Architectural Drafting Inspection Lens (native radio group)
 type InspectMode = "normal" | "structure" | "focus" | "tree";
 let inspectMode: InspectMode = "normal";
 let projTimer = 0;
@@ -465,7 +458,7 @@ function renderProjection() {
 
 window.addEventListener("resize", scheduleProjection);
 
-// 6. Authored markup showcase (native radio switcher)
+// 5. Authored markup showcase (native radio switcher)
 const TAB_SNIPPET_MAP: Record<string, string> = {
   html: "home-html",
   interaction: "home-interaction",
@@ -539,5 +532,4 @@ window.addEventListener("pagehide", (event) => {
   unsubTheme();
   switcherAttrObserver.disconnect();
   trackResize.disconnect();
-  siteTheme.dispose();
 });

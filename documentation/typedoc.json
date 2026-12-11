@@ -1,0 +1,20 @@
+{
+  "tsconfig": "../tsconfig.json",
+  "entryPoints": [
+    "entries/layout.ts",
+    "entries/layout-more.ts",
+    "entries/layout-inline.ts",
+    "entries/interaction.ts",
+    "entries/interaction-playwright.ts",
+    "entries/interaction-auditor.ts"
+  ],
+  "readme": "../.assembled/pages/home.md",
+  "projectDocuments": [
+    "../.assembled/pages/manifesto.md",
+    "../.assembled/pages/why.md",
+    "../.assembled/pages/architecture.md",
+    "../.assembled/layout/index.md",
+    "../.assembled/interaction/index.md",
+    "../.assembled/pages/api.md"
+  ]
+}

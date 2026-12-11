@@ -2,12 +2,21 @@ import { expect, test } from "@playwright/test";
 
 // Focus and notes belong to the application. Changing the space, theme, or
 // inspection lens can change presentation without remounting any of its actions.
-test("the same investigation survives width, mode, and atmosphere changes", async ({
+test("the same investigation survives width, mode, and lazy #theme-menu atmosphere changes", async ({
   page,
 }) => {
   const errors: string[] = [];
+  const requestedUrls: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (req) => requestedUrls.push(req.url()));
+
   await page.goto("/");
+
+  // Lazy Atmosphere contract: env-control.js is not fetched on initial load.
+  await expect(page.locator("#specimen-dark-toggle")).toHaveCount(0);
+  await expect(page.locator("color-slider")).toHaveCount(0);
+  expect(requestedUrls.some((u) => u.includes("env-control.js"))).toBe(false);
+
   const groups = page.locator('[data-axm="Switcher"]');
   const follow = page.getByRole("button", { name: "Follow investigation" });
   const grip = page.getByRole("slider", { name: "Investigation card width" });
@@ -19,8 +28,7 @@ test("the same investigation survives width, mode, and atmosphere changes", asyn
   const original = await atoms.elementHandles();
   await arrangement("row", "row");
 
-  // Stable accessible name + aria-pressed state (zero Shadow DOM sliders)
-  await expect(page.locator("color-slider")).toHaveCount(0);
+  // Stable accessible name + aria-pressed state
   await follow.focus();
   await page.keyboard.press("Space");
   await expect(follow).toHaveAttribute("aria-pressed", "true");
@@ -59,31 +67,43 @@ test("the same investigation survives width, mode, and atmosphere changes", asyn
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
 
-  // Live theme: stable-name Dark mode toggle + light-DOM range slider + native radios
+  // Unified #theme-menu: lazy-loads [data-environment-slot] on first open
   const cardColor = () =>
     page
       .locator("#investigation-card")
       .evaluate((card) => getComputedStyle(card).backgroundColor);
-  const darkToggle = page.locator("#specimen-dark-toggle");
-  await expect(darkToggle).toHaveText(/Dark mode/);
-  await expect(darkToggle).toHaveAttribute("aria-pressed", "false");
-  const lightViolet = await cardColor();
-  await darkToggle.click();
-  await expect(darkToggle).toHaveText(/Dark mode/);
-  await expect(darkToggle).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(cardColor).not.toBe(lightViolet);
+  const themeTrigger = page.locator("button.theme-trigger");
+  const themeMenu = page.locator("#theme-menu");
+  const lightDefault = await cardColor();
+
+  await themeTrigger.click();
+  await expect(themeMenu).toBeVisible();
+  await expect(
+    themeMenu.locator('input[type="range"][aria-label="Brand hue"]'),
+  ).toBeVisible();
+  expect(requestedUrls.some((u) => u.includes("env-control.js"))).toBe(true);
+
+  // Switch to Dark via Typebook's native radio (reader.js closes #theme-menu on choice)
+  await themeMenu.getByRole("radio", { name: "Dark" }).click();
+  await expect(themeMenu).toBeHidden();
+  await expect.poll(cardColor).not.toBe(lightDefault);
   const darkViolet = await cardColor();
 
-  await page.locator("#site-theme-trigger").click();
-  const themePopover = page.locator("#site-theme-popover");
-  await expect(
-    themePopover.locator('input[type="range"][aria-label="Brand hue"]'),
-  ).toHaveCount(1);
-  await themePopover.getByRole("button", { name: "Teal" }).click();
+  // Re-open #theme-menu and pick Teal preset
+  await themeTrigger.click();
+  await expect(themeMenu).toBeVisible();
+  await themeMenu.getByRole("button", { name: "Teal" }).click();
   await expect.poll(cardColor).not.toBe(darkViolet);
 
+  // Contrast simulation radios live inside #theme-menu
+  const contrastGroup = themeMenu.getByRole("group", { name: "Contrast" });
+  await contrastGroup.getByRole("radio", { name: "High contrast" }).click();
+  await expect(page.locator("html")).toHaveClass(/hc-simulate/);
+  await contrastGroup.getByRole("radio", { name: "Default" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/hc-simulate/);
+
   // Reset stays visible (aria-disabled) and preserves focus on keyboard activation
-  const resetBtn = themePopover.getByRole("button", { name: "Reset" });
+  const resetBtn = themeMenu.getByRole("button", { name: "Reset" });
   await expect(resetBtn).toHaveAttribute("aria-disabled", "false");
   await resetBtn.focus();
   await page.keyboard.press("Enter");
@@ -95,18 +115,25 @@ test("the same investigation survives width, mode, and atmosphere changes", asyn
     "already at defaults",
   );
 
-  // Pointer light-dismiss onto another focusable input must not steal focus back
+  // Pointer light-dismiss onto an unobstructed focusable input outside #theme-menu
+  // must not steal focus back. Scroll to top first so `#width-input` stays below
+  // the sticky top-right `#theme-menu` across OS font metrics.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const widthInput = page.locator("#width-input");
   await widthInput.click();
-  await expect(themePopover).toBeHidden();
+  await expect(themeMenu).toBeHidden();
   await expect(widthInput).toBeFocused();
 
-  // Re-open Theme popover, choose Dark via native radio + Teal, then close with Escape
-  await page.locator("#site-theme-trigger").click();
-  await themePopover.getByRole("radio", { name: "Dark" }).click();
-  await themePopover.getByRole("button", { name: "Teal" }).click();
+  // Re-open #theme-menu, choose Dark + Teal, then close with Escape
+  await themeTrigger.click();
+  await expect(themeMenu).toBeVisible();
+  await themeMenu.getByRole("radio", { name: "Dark" }).click();
+  await expect(themeMenu).toBeHidden();
+  await themeTrigger.click();
+  await expect(themeMenu).toBeVisible();
+  await themeMenu.getByRole("button", { name: "Teal" }).click();
   await page.keyboard.press("Escape");
-  await expect(themePopover).toBeHidden();
+  await expect(themeMenu).toBeHidden();
 
   // Inspection lenses (native radios) render without mutating or remounting atoms
   const lensGroup = page.getByRole("group", { name: "Inspection lens" });
@@ -158,15 +185,46 @@ test("the same investigation survives width, mode, and atmosphere changes", asyn
   expect(errors).toEqual([]);
 });
 
-test("why page interactive proofs exercise Color, Layout, and Interaction seams", async ({
+test("manifesto page loads zero shell.js and zero env-control.js", async ({
   page,
 }) => {
   const errors: string[] = [];
+  const requestedUrls: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (req) => requestedUrls.push(req.url()));
+
+  await page.goto("/manifesto/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Portable Semantics/i }),
+  ).toBeVisible();
+
+  // Wait one frame for any deferred module imports inside reader.js
+  await page.waitForTimeout(150);
+  expect(requestedUrls.some((u) => u.includes("shell.js"))).toBe(false);
+  expect(requestedUrls.some((u) => u.includes("env-control.js"))).toBe(false);
+  expect(requestedUrls.some((u) => u.includes("home.js"))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("why page runs 3 balanced proofs (1 per pillar) with deleted duplicates bridging to Interaction Patterns", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  const requestedUrls: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (req) => requestedUrls.push(req.url()));
+
   await page.goto("/why/");
+  expect(requestedUrls.some((u) => u.includes("env-control.js"))).toBe(false);
+
+  // Removed duplicates must not appear on /why/
+  await expect(page.locator("color-slider")).toHaveCount(0);
+  await expect(page.locator(".swatch-explorer")).toHaveCount(0);
+  await expect(page.locator("#dismiss-example")).toHaveCount(0);
+  await expect(page.locator("#explore-example")).toHaveCount(0);
+  await expect(page.locator("#reorder-example")).toHaveCount(0);
 
   // 1. Color: Brand panel reveals light-DOM range slider and keeps Solution APCA passing
-  await expect(page.locator("color-slider")).toHaveCount(0);
   await expect(page.locator("#axm-apca-badge")).not.toHaveAttribute(
     "aria-live",
   );
@@ -185,15 +243,20 @@ test("why page interactive proofs exercise Color, Layout, and Interaction seams"
   );
   await expect(page.locator("#axm-apca-badge")).toHaveClass(/apca-met/);
 
-  // Swatch Explorer updates chips in place without dropping keyboard focus
-  const swatchChip = page.locator("#swatch-bg-strip .swatch-chip").nth(2);
-  await swatchChip.focus();
-  await page.keyboard.press("Enter");
-  await expect(swatchChip).toHaveAttribute("aria-pressed", "true");
-  await expect(swatchChip).toBeFocused();
+  // 2. Layout: Intrinsic Switcher responds to container width
+  const widthSlider = page.locator("#why-layout-width");
+  await widthSlider.fill("260");
+  await expect(page.locator("#why-outer-switcher")).toHaveAttribute(
+    "data-axm-arrangement",
+    "column",
+  );
+  await widthSlider.fill("680");
+  await expect(page.locator("#why-outer-switcher")).toHaveAttribute(
+    "data-axm-arrangement",
+    "row",
+  );
 
-  // 3.1 Modalities: Solution Alert stays visible at rest (never hover-hidden);
-  // Keyboard Tab / Shift+Tab rocker reaches Alert on Solution, skips on Problem.
+  // 3. Interaction 3.1: Solution Alert stays visible at rest; Keyboard Tab reaches Alert on Solution, skips on Problem
   await expect(page.locator("#mod-sol-alert")).toHaveCSS("opacity", "1");
   await page
     .getByRole("group", { name: "Try this card as" })
@@ -207,74 +270,25 @@ test("why page interactive proofs exercise Color, Layout, and Interaction seams"
   await page.locator("#mod-tab-prev").click();
   await expect(page.locator("#mod-sol-badge")).toContainText("Stop 3/4");
 
-  // 3.2 Dismiss: IME keeps draft on Solution; Xbox B closes native dialog only
-  const dismissGroup = page.getByRole("group", { name: "Dismissal scenario" });
-  await dismissGroup.getByRole("radio", { name: /IME/ }).click();
-  await page.locator("#dismiss-esc-btn").click();
-  await expect(page.locator("#dis-prob-badge")).toContainText("draft lost");
-  await expect(page.locator("#dis-sol-badge")).toContainText("draft kept");
-  await dismissGroup.getByRole("radio", { name: /Android Back/ }).click();
-  await page.locator('[data-close-channel="Xbox B"]').click();
-  await expect(page.locator("#dis-prob-badge")).toContainText("Xbox B ignored");
-  await expect(page.locator("#dis-sol-badge")).toContainText(
-    "Dismissed via Xbox B",
-  );
-
-  // 3.3 Explore: Keyboard and Controller tabs step focus without committing Solution
-  const exploreGroup = page.getByRole("group", { name: "Browsing modality" });
-  await exploreGroup.getByRole("radio", { name: "Keyboard" }).click();
-  await page.locator("#explore-tab-next").click();
-  await expect(page.locator("#exp-prob-active")).toHaveText("Active: Staging");
-  await expect(page.locator("#exp-sol-active")).toHaveText(
-    "Active: Production",
-  );
-  await exploreGroup.getByRole("radio", { name: /Controller/ }).click();
-  await page.locator("#explore-step-btn").click();
-  await page.locator("#explore-commit-btn").click();
-  await expect(page.locator("#exp-sol-active")).toHaveText("Active: Staging");
-
-  // 3.4 Boundary reorder: naive drops focus naturally; Solution moves neighbour
-  // and keeps the activated button focusable via aria-disabled="true"
-  await page
-    .getByRole("group", { name: "Focus continuity scenario" })
-    .getByRole("radio", { name: "Button disables at list boundary" })
-    .click();
-  const naiveUpBtn = page
-    .locator("#naive-reorder-list [data-naive-item]")
-    .nth(1)
-    .locator("[data-naive-up]");
-  await naiveUpBtn.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#bnd-prob-badge")).toHaveText(
-    "Focus dropped to body",
-  );
-
-  const solUpBtn = page.getByRole("button", {
-    name: "Move Up: Verify index scan",
-    exact: true,
-  });
-  await solUpBtn.focus();
-  await page.keyboard.press("Enter");
-  await expect(solUpBtn).toHaveAttribute("aria-disabled", "true");
-  await expect(solUpBtn).toBeFocused();
-  await expect(page.locator("#reorder-audit-badge")).toContainText(
-    "Focus kept",
-  );
-  // Pressing again at boundary stays focused and announces boundary no-op
-  await page.keyboard.press("Enter");
-  await expect(solUpBtn).toBeFocused();
-  await expect(page.locator("#why-reorder-status")).toContainText(
-    "already first",
-  );
+  // Bridge callout navigates directly to /interaction/patterns/
+  const bridge = page
+    .locator(".callout-box")
+    .getByRole("link", { name: /Interactive Patterns Cookbook/i });
+  await expect(bridge).toBeVisible();
+  await bridge.click();
+  await expect(page).toHaveURL(/\/interaction\/patterns\//);
 
   expect(errors).toEqual([]);
 });
 
-test("architecture page renders package contract and panel-only More overflow cleanly", async ({
+test("architecture page renders package contract and panel-only More overflow with zero env-control.js", async ({
   page,
 }) => {
   const errors: string[] = [];
+  const requestedUrls: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (req) => requestedUrls.push(req.url()));
+
   await page.goto("/architecture/");
 
   const panel = page.locator("#arch-side-panel");
@@ -301,5 +315,7 @@ test("architecture page renders package contract and panel-only More overflow cl
   await expect(panel).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
+
+  expect(requestedUrls.some((u) => u.includes("env-control.js"))).toBe(false);
   expect(errors).toEqual([]);
 });

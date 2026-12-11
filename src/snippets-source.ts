@@ -74,20 +74,22 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       { text: "</dialog>" },
       { text: "" },
       {
-        text: '<!-- Non-modal controls: <dialog popover="auto"> + light-DOM range + native radios -->',
+        text: '<!-- Non-modal controls: popover="auto" + light-DOM range + native radios -->',
       },
       {
-        text: '<button type="button" popovertarget="site-theme-popover">Theme</button>',
+        text: '<button type="button" popovertarget="theme-menu">Theme</button>',
       },
       {
-        text: '<dialog id="site-theme-popover" popover="auto" aria-labelledby="site-theme-title">',
+        text: '<div id="theme-menu" popover="auto">',
       },
-      { text: '  <h2 id="site-theme-title">Theme &amp; contrast</h2>' },
-      { text: '  <label for="brand-hue">Brand hue</label>' },
       {
-        text: '  <input id="brand-hue" type="range" class="axm-color-slider" min="0" max="360" />',
+        text: '  <fieldset><legend class="sr-only">Theme</legend>...</fieldset>',
       },
-      { text: "</dialog>" },
+      { text: '  <label for="site-brand-hue">Brand hue</label>' },
+      {
+        text: '  <input id="site-brand-hue" type="range" class="axm-color-slider" min="0" max="360" />',
+      },
+      { text: "</div>" },
     ],
     install:
       "Interaction patterns ship zero runtime JS into production bundles — write standard Baseline HTML directly.",
