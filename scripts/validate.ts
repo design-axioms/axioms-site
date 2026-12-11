@@ -9,11 +9,14 @@
  *   repository, so a clean checkout builds;
  * - the redirect rules forward the earlier Color site's paths and nothing
  *   this site serves;
- * - the pages keep their canonical address and their links to both guides,
- *   the playground and the Color archive;
- * - every local link, fragment and element reference resolves;
- * - color-related classes on the page occur in a published stylesheet. A
- *   misspelled class sets no color, and nothing else would report it.
+ * - all unified routes (editorial pages, Layout docs + labs, Interaction
+ *   docs + isolated Rig, TypeScript API modules, and Files explorer) exist;
+ * - editorial pages keep their canonical addresses, lazy Atmosphere wiring,
+ *   and Color guide / archive links;
+ * - every local link resolves (and fragments, ARIA references, and color
+ *   classes resolve on all site-rendered pages);
+ * - the Layer 2 physical-device Rig remains epistemically isolated from
+ *   Typebook chrome and Axiomatic Color stylesheets.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -80,8 +83,71 @@ else {
       problems.push(`${served(file)} contains this checkout's absolute path`);
   }
 
+  // Required unified routes.
+  const requiredRoutes = [
+    "dist/index.html",
+    "dist/manifesto/index.html",
+    "dist/why/index.html",
+    "dist/architecture/index.html",
+    "dist/api/index.html",
+    "dist/files/index.html",
+    "dist/layout/index.html",
+    "dist/layout/getting-started/index.html",
+    "dist/layout/getting-started/changing-space.html",
+    "dist/layout/getting-started/investigation.html",
+    "dist/layout/getting-started/native-actions.html",
+    "dist/layout/getting-started/nested-groups.html",
+    "dist/layout/getting-started/shells-and-overflow.html",
+    "dist/layout/research/css-first-axioms.html",
+    "dist/layout/research/css-first-runtime.html",
+    "dist/layout/research/sizing-and-composition.html",
+    "dist/layout/playground/index.html",
+    "dist/layout/byoc/index.html",
+    "dist/layout/studies/reading-path/index.html",
+    "dist/layout/studies/sizing/index.html",
+    "dist/layout/studies/showcase/index.html",
+    "dist/interaction/index.html",
+    "dist/interaction/patterns/index.html",
+    "dist/interaction/auditor/index.html",
+    "dist/interaction/verification/index.html",
+    "dist/interaction/layer2-protocol/index.html",
+    "dist/interaction/modality-study/index.html",
+    "dist/interaction/rig/index.html",
+    "dist/modules/layout.html",
+    "dist/modules/layout/more.html",
+    "dist/modules/layout/inline.html",
+    "dist/modules/interaction.html",
+    "dist/modules/interaction/playwright.html",
+    "dist/modules/interaction/auditor.html",
+    "dist/assets/home.js",
+    "dist/assets/why.js",
+    "dist/assets/architecture.js",
+    "dist/assets/env-control.js",
+    "dist/assets/color.css",
+    "dist/assets/site.css",
+  ];
+  for (const rel of requiredRoutes) {
+    if (!fs.existsSync(path.join(root, rel)))
+      problems.push(`Missing expected route/asset: ${rel}`);
+  }
+
+  // Cascade layering and reduced-motion baseline in site.css.
+  const siteCss = read("dist/assets/site.css");
+  for (const [label, pattern] of [
+    ["@layer axm.site.editorial", /@layer\s+axm\.site\.editorial/],
+    ["@layer axm.site.instruments", /@layer\s+axm\.site\.instruments/],
+    ["prefers-reduced-motion: reduce", /prefers-reduced-motion\s*:\s*reduce/],
+  ] as const) {
+    if (!pattern.test(siteCss))
+      problems.push(`dist/assets/site.css is missing ${label}`);
+  }
+
   const styles =
-    read("dist/assets/color.css") + "\n" + read("dist/assets/site.css");
+    read("dist/_reader/reader.css") +
+    "\n" +
+    read("dist/assets/color.css") +
+    "\n" +
+    siteCss;
   const colorClasses = new Set(
     Array.from(
       styles.matchAll(/\.((?:surface|hue|text|border)-[\w-]+)/g),
@@ -89,13 +155,23 @@ else {
     ),
   );
 
+  // Standalone submodule fixtures carry their own inline CSS and mock specimen
+  // fragment links; Typebook's /files/ pages render source tokens inside HTML.
+  const isStandaloneOrSource = (page: string) =>
+    page.startsWith("/layout/studies/") ||
+    page.startsWith("/layout/byoc/") ||
+    page.startsWith("/layout/playground/") ||
+    page.startsWith("/interaction/rig/") ||
+    page.startsWith("/files/");
+
   for (const file of built.filter((file) => file.endsWith(".html"))) {
     const page = served(file);
     const html = fs.readFileSync(file, "utf8");
     const ids = new Set(attributes(html, "id"));
+    const checkFragmentsAndClasses = !isStandaloneOrSource(page);
 
     for (const target of attributes(html, "href", "src")) {
-      if (/^(?:https?:|mailto:)/.test(target)) continue;
+      if (/^(?:https?:|mailto:|data:)/.test(target)) continue;
       const [local = "", fragment] = target.split("#");
       if (local !== "") {
         const address = new URL(local, `https://axioms.design${page}`).pathname;
@@ -107,60 +183,165 @@ else {
           problems.push(`${page}: ${target} would be forwarded elsewhere`);
         else if (!fs.existsSync(resolved))
           problems.push(`${page}: ${target} is not in the build`);
-      } else if (fragment && !ids.has(fragment))
+      } else if (checkFragmentsAndClasses && fragment && !ids.has(fragment))
         problems.push(`${page}: no element has id "${fragment}"`);
     }
-    for (const reference of attributes(
-      html,
-      "for",
-      "aria-labelledby",
-      "aria-describedby",
-      "aria-controls",
-    ).flatMap((value) => value.split(/\s+/)))
-      if (reference && !ids.has(reference))
-        problems.push(`${page}: no element has id "${reference}"`);
 
-    for (const name of attributes(html, "class").flatMap((value) =>
-      value.split(/\s+/),
-    ))
-      if (/^(?:surface|hue|text|border)-/.test(name) && !colorClasses.has(name))
-        problems.push(`${page}: The stylesheets have no .${name}`);
+    if (checkFragmentsAndClasses) {
+      for (const reference of attributes(
+        html,
+        "for",
+        "aria-labelledby",
+        "aria-describedby",
+        "aria-controls",
+      ).flatMap((value) => value.split(/\s+/)))
+        if (reference && !ids.has(reference))
+          problems.push(`${page}: no element has id "${reference}"`);
+
+      for (const name of attributes(html, "class").flatMap((value) =>
+        value.split(/\s+/),
+      ))
+        if (
+          /^(?:surface|hue|text|border)-/.test(name) &&
+          !colorClasses.has(name)
+        )
+          problems.push(`${page}: The stylesheets have no .${name}`);
+    }
   }
 
+  // Editorial homepage checks.
   const home = read("dist/index.html");
   if (!home.trimStart().toLowerCase().startsWith("<!doctype html>"))
     problems.push("The home page must begin with <!doctype html>");
-  if (!/<title>[^<]+<\/title>/.test(home))
-    problems.push("The home page needs a <title>");
   for (const [what, text] of [
+    ["its title", "<title>Axiomatic — Design from relationships</title>"],
     [
       "its canonical address",
       '<link rel="canonical" href="https://axioms.design/" />',
     ],
     [
-      "the Layout guide",
-      "https://layout.axioms.design/getting-started/index.html",
+      "lazy Atmosphere hook",
+      'data-environment-control="assets/env-control.js"',
     ],
-    [
-      "the Layout playground",
-      "https://layout.axioms.design/_media/documentation/playground/index.html",
-    ],
+    ["the Manifesto link", "manifesto/index.html"],
+    ["the Layout guide", "layout/index.html"],
+    ["the Layout playground", "layout/playground/index.html"],
+    ["the Interaction guide", "interaction/index.html"],
     ["the Color guide", "https://color.axioms.design/"],
     ["the Color archive", "https://www.axioms.design/"],
   ] as const)
     if (!home.includes(text))
       problems.push(`The home page lost ${what}: ${text}`);
-  for (const [pagePath, canonical] of [
-    ["dist/why/index.html", "https://axioms.design/why/"],
-    ["dist/architecture/index.html", "https://axioms.design/architecture/"],
-  ] as const) {
-    const html = read(pagePath);
-    const canonicalTag = `<link rel="canonical" href="${canonical}" />`;
-    if (!html.includes(canonicalTag))
-      problems.push(`${pagePath} lost its canonical address: ${canonicalTag}`);
-    if (!html.includes("https://www.axioms.design/"))
+  if (home.includes("specimen-dark-toggle"))
+    problems.push(
+      "The home page must not render deleted #specimen-dark-toggle",
+    );
+
+  // Manifesto checks: verbatim essay, 0 KB theme/home JS, zero em dashes in essay body.
+  const manifesto = read("dist/manifesto/index.html");
+  if (
+    !manifesto.includes(
+      '<link rel="canonical" href="https://axioms.design/manifesto/" />',
+    )
+  )
+    problems.push("dist/manifesto/index.html lost its canonical address");
+  for (const forbidden of [
+    "data-environment-control",
+    "env-control.js",
+    "home.js",
+    "assets/color.css",
+  ]) {
+    if (manifesto.includes(forbidden))
+      problems.push(`dist/manifesto/index.html must not include ${forbidden}`);
+  }
+  const manifestoMain = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(manifesto)?.[1];
+  if (!manifestoMain) {
+    problems.push("dist/manifesto/index.html is missing <main>");
+  } else {
+    if (!manifestoMain.includes("portable semantics"))
       problems.push(
-        `${pagePath} lost the Color archive: https://www.axioms.design/`,
+        "dist/manifesto/index.html is missing expected manifesto prose",
+      );
+    if (manifestoMain.includes("—") || manifestoMain.includes("&mdash;"))
+      problems.push(
+        "dist/manifesto/index.html prose must contain zero em dashes",
+      );
+  }
+
+  // Field Guide (/why/) checks: 3 balanced proofs, lazy Atmosphere, duplicates deleted.
+  const why = read("dist/why/index.html");
+  for (const [what, text] of [
+    [
+      "its canonical address",
+      '<link rel="canonical" href="https://axioms.design/why/" />',
+    ],
+    [
+      "lazy Atmosphere hook",
+      'data-environment-control="../assets/env-control.js"',
+    ],
+    ["the Interaction patterns bridge", "../interaction/patterns/index.html"],
+    ["the Color archive", "https://www.axioms.design/"],
+  ] as const) {
+    if (!why.includes(text))
+      problems.push(`dist/why/index.html lost ${what}: ${text}`);
+  }
+  for (const deleted of [
+    "swatch-explorer",
+    "dismiss-example",
+    "explore-example",
+    "reorder-example",
+  ]) {
+    if (why.includes(deleted))
+      problems.push(
+        `dist/why/index.html still contains removed section ${deleted}`,
+      );
+  }
+
+  // Architecture & Seams checks: 0 KB color-solver JS, canonical links to Interaction pillar.
+  const arch = read("dist/architecture/index.html");
+  for (const [what, text] of [
+    [
+      "its canonical address",
+      '<link rel="canonical" href="https://axioms.design/architecture/" />',
+    ],
+    ["the Interaction patterns link", "../interaction/patterns/index.html"],
+    ["the Interaction auditor link", "../interaction/auditor/index.html"],
+    [
+      "the Interaction verification link",
+      "../interaction/verification/index.html",
+    ],
+    ["the Color archive", "https://www.axioms.design/"],
+  ] as const) {
+    if (!arch.includes(text))
+      problems.push(`dist/architecture/index.html lost ${what}: ${text}`);
+  }
+  for (const forbidden of ["data-environment-control", "env-control.js"]) {
+    if (arch.includes(forbidden))
+      problems.push(
+        `dist/architecture/index.html must not include ${forbidden}`,
+      );
+  }
+
+  // Layer 2 Rig epistemic isolation checks.
+  const rig = read("dist/interaction/rig/index.html");
+  if (!rig.includes('href="../index.html"'))
+    problems.push(
+      "dist/interaction/rig/index.html must link back to ../index.html",
+    );
+  if (!rig.includes('id="stations-root"'))
+    problems.push("dist/interaction/rig/index.html is missing #stations-root");
+  if (!rig.includes('id="profile-select"'))
+    problems.push("dist/interaction/rig/index.html is missing #profile-select");
+  for (const forbidden of [
+    "_reader/reader.js",
+    "_reader/reader.css",
+    "assets/color.css",
+    "assets/site.css",
+    "data-environment-control",
+  ]) {
+    if (rig.includes(forbidden))
+      problems.push(
+        `dist/interaction/rig/index.html violates epistemic isolation (${forbidden})`,
       );
   }
 }

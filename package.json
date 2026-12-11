@@ -9,8 +9,8 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "check": "pnpm snippets:gen && tsc -p tsconfig.json",
-    "format": "prettier --write scripts tests browser playwright.config.ts src public package.json tsconfig.json vercel.json",
-    "format:check": "prettier --check scripts tests browser playwright.config.ts src public package.json tsconfig.json vercel.json",
+    "format": "prettier --write scripts tests browser playwright.config.ts src documentation package.json tsconfig.json vercel.json",
+    "format:check": "prettier --check scripts tests browser playwright.config.ts src documentation package.json tsconfig.json vercel.json",
     "serve": "node scripts/serve.ts",
     "snippets:gen": "node scripts/build.ts --snippets",
     "test": "pnpm snippets:gen && node --test \"tests/*.test.ts\"",
@@ -25,10 +25,12 @@
     "@playwright/test": "1.64.0",
     "@types/node": "24.19.2",
     "@vercel/routing-utils": "6.6.1",
+    "dom-accessibility-api": "0.7.1",
     "esbuild": "0.28.2",
     "prettier": "3.10.1",
     "shiki": "4.0.2",
-    "typescript": "7.0.2"
+    "typebook-docs": "0.1.0-alpha.1",
+    "typescript": "7.1.0-beta"
   },
   "pnpm": {
     "ignoredBuiltDependencies": [

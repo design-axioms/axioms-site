@@ -26,11 +26,21 @@ const contentTypes: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".map": "application/json; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2",
   ".xml": "application/xml; charset=utf-8",
 };
+
+function contentTypeFor(file: string): string {
+  const ext = path.extname(file);
+  if (ext) return contentTypes[ext] ?? "application/octet-stream";
+  if (path.basename(file) === "search-catalog")
+    return "application/json; charset=utf-8";
+  return "application/octet-stream";
+}
 
 /** The file in `directory` a request path names, if there is one. */
 export function fileFor(
@@ -76,8 +86,7 @@ export function createPreview(directory: string, redirectRoot: string) {
       return;
     }
     response.writeHead(200, {
-      "Content-Type":
-        contentTypes[path.extname(file)] ?? "application/octet-stream",
+      "Content-Type": contentTypeFor(file),
       "Cache-Control": "no-store",
     });
     fs.createReadStream(file).pipe(response);

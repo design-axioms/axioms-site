@@ -1,15 +1,13 @@
-import {
-  contrastForPair,
-  formatOklchHex,
-  parseKeyColor,
-} from "@design-axioms/color/browser";
 import { defineAxiomaticLayout } from "@design-axioms/layout";
 import {
   auditSnapshot,
   buildAgentYaml,
 } from "@design-axioms/interaction/auditor";
-import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
-import { initSiteTheme } from "./theme.ts";
+import {
+  DEFAULT_CARD_APCA,
+  HIGHLIGHTED_SNIPPETS,
+} from "./snippets.generated.ts";
+import { getSiteThemeStore } from "./theme-state.ts";
 import {
   enhanceTokenPills,
   renderApcaBadge,
@@ -18,8 +16,10 @@ import {
   setRichText,
 } from "./tokens.ts";
 
+type ColorRuntime = typeof import("./theme.ts");
+
 defineAxiomaticLayout();
-const siteTheme = initSiteTheme();
+const siteTheme = getSiteThemeStore();
 enhanceTokenPills();
 
 function req<T extends HTMLElement>(id: string): T {
@@ -30,8 +30,25 @@ function req<T extends HTMLElement>(id: string): T {
 
 const disposables: Array<() => void> = [];
 
+let colorRuntime: ColorRuntime | null = null;
+let colorRuntimePromise: Promise<ColorRuntime> | null = null;
+
+function loadColorRuntime(): Promise<ColorRuntime> {
+  if (colorRuntime) return Promise.resolve(colorRuntime);
+  colorRuntimePromise ??= import("./theme.ts").then((mod) => {
+    mod.initSiteTheme();
+    colorRuntime = mod;
+    return mod;
+  });
+  return colorRuntimePromise;
+}
+
+if (siteTheme.hasCustomKeyColors()) {
+  void loadColorRuntime().then(() => syncColorProof());
+}
+
 // ============================================================================
-// Proof 1: Color — monochrome parity on Light/Dark + live Brand hue on Brand panel
+// Proof 1: Color — surface-solved roles vs. fixed hex (#4b5563)
 // ============================================================================
 type SurfaceChoice = "light" | "dark" | "tinted";
 let surfaceChoice: SurfaceChoice = "light";
@@ -51,23 +68,27 @@ const brandHueSlider = req<HTMLInputElement>("why-brand-hue-slider");
 const brandHueVal = req<HTMLSpanElement>("why-brand-hue-val");
 
 function applyBrandHue(hue: number) {
-  const parsed = parseKeyColor(siteTheme.getState().brandHex) ?? {
-    hue: 288,
-    chroma: 0.18,
-  };
-  const chroma = parsed.chroma < 0.02 ? 0.16 : parsed.chroma;
-  siteTheme.setKeyColor("brand", formatOklchHex(0.6, chroma, hue));
+  void loadColorRuntime().then((mod) => {
+    const parsed = mod.parseKeyColor(siteTheme.getState().brandHex) ?? {
+      hue: 288,
+      chroma: 0.18,
+    };
+    const chroma = parsed.chroma < 0.02 ? 0.16 : parsed.chroma;
+    siteTheme.setKeyColor("brand", mod.formatOklchHex(0.6, chroma, hue));
+  });
 }
 
 brandHueSlider.addEventListener("input", () => {
   applyBrandHue(Number(brandHueSlider.value));
 });
 
-const FIXED_TEXT_L = 0.446;
-const FIXED_SURFACE_L: Record<SurfaceChoice, { l: number; note: string }> = {
-  light: { l: 0.967, note: "passes in light" },
-  dark: { l: 0.21, note: "fails on dark" },
-  tinted: { l: 0.32, note: "fails on brand" },
+const FIXED_SURFACE_NOTE: Record<
+  SurfaceChoice,
+  { readonly lc: number; readonly note: string }
+> = {
+  light: { lc: DEFAULT_CARD_APCA.fixedLight, note: "passes in light" },
+  dark: { lc: DEFAULT_CARD_APCA.fixedDark, note: "fails on dark" },
+  tinted: { lc: DEFAULT_CARD_APCA.fixedTinted, note: "fails on brand" },
 };
 
 function syncColorProof() {
@@ -77,7 +98,10 @@ function syncColorProof() {
   fixedCard.dataset.surface = surfaceChoice;
 
   const st = siteTheme.getState();
-  const parsedBrand = parseKeyColor(st.brandHex) ?? { hue: 288, chroma: 0.18 };
+  const parsedBrand = colorRuntime?.parseKeyColor(st.brandHex) ?? {
+    hue: 288,
+    chroma: 0.18,
+  };
   const isTinted = surfaceChoice === "tinted";
 
   brandSliderWrap.hidden = !isTinted;
@@ -99,9 +123,8 @@ function syncColorProof() {
     fixedCard.style.borderColor = "";
   }
 
-  const fixedSpec = FIXED_SURFACE_L[surfaceChoice];
-  const fixedLc = contrastForPair(FIXED_TEXT_L, fixedSpec.l);
-  renderApcaBadge(hexApcaBadge, fixedLc, {
+  const fixedSpec = FIXED_SURFACE_NOTE[surfaceChoice];
+  renderApcaBadge(hexApcaBadge, fixedSpec.lc, {
     target: 75,
     label: fixedSpec.note,
   });
@@ -113,141 +136,59 @@ function syncColorProof() {
   axmActionBtn.classList.toggle("surface-action", isTinted);
   axmActionBtn.classList.toggle("surface-workspace", !isTinted);
 
-  const solved = siteTheme.getSolvedOutput();
-  const modeBucket = solvedMode === "light" ? solved.light : solved.dark;
-  const cardSurface = modeBucket.surfaces.find((s) => s.slug === "card");
-  if (cardSurface) {
-    const bgL =
-      isHc && cardSurface.lightnessHighContrast !== undefined
-        ? cardSurface.lightnessHighContrast
-        : cardSurface.lightness;
-    const fgL =
-      isHc && cardSurface.textValuesHighContrast
-        ? cardSurface.textValuesHighContrast.high
-        : cardSurface.textValues.high;
-    const solvedLc = contrastForPair(fgL, bgL);
-    const modeTag = isTinted ? "brand" : solvedMode;
-    renderApcaBadge(axmApcaBadge, solvedLc, {
-      target: 75,
-      label: isHc ? `solved (${modeTag}, HC)` : `solved (${modeTag})`,
-      status: solvedLc >= 75 ? "met" : "close",
-    });
+  let solvedLc: number =
+    solvedMode === "light"
+      ? isHc
+        ? DEFAULT_CARD_APCA.solvedLightHc
+        : DEFAULT_CARD_APCA.solvedLight
+      : isHc
+        ? DEFAULT_CARD_APCA.solvedDarkHc
+        : DEFAULT_CARD_APCA.solvedDark;
+
+  if (colorRuntime) {
+    const solved = colorRuntime.initSiteTheme().getSolvedOutput();
+    const modeBucket = solvedMode === "light" ? solved.light : solved.dark;
+    const cardSurface = modeBucket.surfaces.find((s) => s.slug === "card");
+    if (cardSurface) {
+      const bgL =
+        isHc && cardSurface.lightnessHighContrast !== undefined
+          ? cardSurface.lightnessHighContrast
+          : cardSurface.lightness;
+      const fgL =
+        isHc && cardSurface.textValuesHighContrast
+          ? cardSurface.textValuesHighContrast.high
+          : cardSurface.textValues.high;
+      solvedLc = colorRuntime.contrastForPair(fgL, bgL);
+    }
   }
+
+  const modeTag = isTinted ? "brand" : solvedMode;
+  renderApcaBadge(axmApcaBadge, solvedLc, {
+    target: 75,
+    label: isHc ? `solved (${modeTag}, HC)` : `solved (${modeTag})`,
+    status: solvedLc >= 75 ? "met" : "close",
+  });
 }
 
 for (const radio of surfaceRadios) {
   radio.addEventListener("change", () => {
     if (radio.checked) {
       surfaceChoice = radio.value as SurfaceChoice;
+      if (surfaceChoice === "tinted") {
+        void loadColorRuntime().then(() => syncColorProof());
+      }
       syncColorProof();
     }
   });
 }
 
-// Compact Swatch-Pair Explorer
-const SWATCH_STEPS: ReadonlyArray<{
-  readonly label: string;
-  readonly l: number;
-}> = [
-  { label: "50", l: 0.975 },
-  { label: "100", l: 0.92 },
-  { label: "200", l: 0.84 },
-  { label: "400", l: 0.65 },
-  { label: "600", l: 0.45 },
-  { label: "800", l: 0.26 },
-  { label: "950", l: 0.12 },
-];
-
-const bgStrip = req<HTMLDivElement>("swatch-bg-strip");
-const fgStrip = req<HTMLDivElement>("swatch-fg-strip");
-const swatchPreview = req<HTMLDivElement>("swatch-preview");
-const swatchPreviewMeta = req<HTMLSpanElement>("swatch-preview-meta");
-const swatchApcaBadge = req<HTMLSpanElement>("swatch-apca-badge");
-
-let selectedBgIdx = 0;
-let selectedFgIdx = 6;
-
-function swatchCss(l: number, tinted: boolean): string {
-  if (!tinted) return `oklch(${l.toFixed(3)} 0 0)`;
-  const brand = parseKeyColor(siteTheme.getState().brandHex) ?? {
-    hue: 288,
-    chroma: 0.18,
-  };
-  const taper = 1 - Math.abs(2 * l - 1);
-  const c = Math.min(0.18, brand.chroma) * taper;
-  return `oklch(${l.toFixed(3)} ${c.toFixed(3)} ${brand.hue.toFixed(1)})`;
-}
-
-const bgSwatchBtns: HTMLButtonElement[] = [];
-const fgSwatchBtns: HTMLButtonElement[] = [];
-
-SWATCH_STEPS.forEach((step, idx) => {
-  const bgBtn = document.createElement("button");
-  bgBtn.type = "button";
-  bgBtn.className = "swatch-chip";
-  bgBtn.setAttribute(
-    "aria-label",
-    `Background step ${step.label}, lightness ${Math.round(step.l * 100)}%`,
-  );
-  bgBtn.title = `Background ${step.label} (L=${step.l.toFixed(2)})`;
-  bgBtn.addEventListener("click", () => {
-    selectedBgIdx = idx;
-    renderSwatchExplorer();
-  });
-  bgSwatchBtns.push(bgBtn);
-  bgStrip.append(bgBtn);
-
-  const fgBtn = document.createElement("button");
-  fgBtn.type = "button";
-  fgBtn.className = "swatch-chip";
-  fgBtn.setAttribute(
-    "aria-label",
-    `Foreground step ${step.label}, lightness ${Math.round(step.l * 100)}%`,
-  );
-  fgBtn.title = `Foreground ${step.label} (L=${step.l.toFixed(2)})`;
-  fgBtn.addEventListener("click", () => {
-    selectedFgIdx = idx;
-    renderSwatchExplorer();
-  });
-  fgSwatchBtns.push(fgBtn);
-  fgStrip.append(fgBtn);
-});
-
-function renderSwatchExplorer() {
-  SWATCH_STEPS.forEach((step, idx) => {
-    const bgBtn = bgSwatchBtns[idx]!;
-    bgBtn.style.background = swatchCss(step.l, true);
-    bgBtn.setAttribute("aria-pressed", String(idx === selectedBgIdx));
-
-    const fgBtn = fgSwatchBtns[idx]!;
-    fgBtn.style.background = swatchCss(step.l, false);
-    fgBtn.setAttribute("aria-pressed", String(idx === selectedFgIdx));
-  });
-
-  const bgStep = SWATCH_STEPS[selectedBgIdx]!;
-  const fgStep = SWATCH_STEPS[selectedFgIdx]!;
-  const lc = contrastForPair(fgStep.l, bgStep.l);
-
-  swatchPreview.style.background = swatchCss(bgStep.l, true);
-  swatchPreview.style.color = swatchCss(fgStep.l, false);
-  swatchPreviewMeta.textContent = `Brand ${bgStep.label} (L=${bgStep.l.toFixed(2)}) + Text ${fgStep.label} (L=${fgStep.l.toFixed(2)})`;
-  renderApcaBadge(swatchApcaBadge, lc, {
-    target: 75,
-    label:
-      lc >= 75
-        ? "body legible"
-        : lc >= 60
-          ? "large text only"
-          : "fails body target",
-  });
-}
-
 syncColorProof();
-renderSwatchExplorer();
 disposables.push(
   siteTheme.subscribe(() => {
+    if (siteTheme.hasCustomKeyColors() && !colorRuntime) {
+      void loadColorRuntime().then(() => syncColorProof());
+    }
     syncColorProof();
-    renderSwatchExplorer();
   }),
 );
 
@@ -370,7 +311,7 @@ structureToggle.addEventListener("click", () => {
 applyWhyWidth(680, true);
 
 // ============================================================================
-// Proof 3.1: One investigation card across 4 input modalities (Problem vs Solution)
+// Proof 3: One investigation card across 4 input modalities (Problem vs Solution)
 // ============================================================================
 type Modality = "mouse" | "keyboard" | "agent" | "touch";
 let activeModality: Modality = "mouse";
@@ -761,668 +702,13 @@ for (const radio of modalityRadios) {
   });
 }
 window.addEventListener("resize", () => {
-  if (activeModality === "keyboard" || activeModality === "touch")
+  if (activeModality === "keyboard" || activeModality === "touch") {
     renderModalityExample();
+  }
 });
 renderModalityExample();
 
-// ============================================================================
-// Proof 3.2: "Dismiss" is not the Escape key (Desktop Escape / IME / Platform)
-// ============================================================================
-type DismissMode = "desktop" | "ime" | "platform";
-let dismissMode: DismissMode = "desktop";
-let disProbOpen = true;
-let disSolOpen = true;
-let disSolComposing = false;
-let lastPlatformChannel = "Android Back";
-
-const dismissModeRadios = [
-  ...document.querySelectorAll<HTMLInputElement>(
-    'input[name="why-dismiss-mode"]',
-  ),
-];
-const dismissEscBtn = req<HTMLButtonElement>("dismiss-esc-btn");
-const dismissEscLabel = req<HTMLSpanElement>("dismiss-esc-label");
-const dismissPlatformBtnsWrap = req<HTMLDivElement>("dismiss-platform-btns");
-const dismissPlatformBtns = [
-  ...dismissPlatformBtnsWrap.querySelectorAll<HTMLButtonElement>(
-    "[data-close-channel]",
-  ),
-];
-const dismissResetBtn = req<HTMLButtonElement>("dismiss-reset-btn");
-
-const disProbBadge = req<HTMLSpanElement>("dis-prob-badge");
-const disProbDialog = req<HTMLDivElement>("dis-prob-dialog");
-const disProbIme = req<HTMLSpanElement>("dis-prob-ime");
-const disProbClosed = req<HTMLParagraphElement>("dis-prob-closed");
-const disProbCaption = req<HTMLParagraphElement>("dis-prob-caption");
-
-const disSolBadge = req<HTMLSpanElement>("dis-sol-badge");
-const disSolDialog = req<HTMLDivElement>("dis-sol-dialog");
-const disSolIme = req<HTMLSpanElement>("dis-sol-ime");
-const disSolClosed = req<HTMLParagraphElement>("dis-sol-closed");
-const disSolCaption = req<HTMLParagraphElement>("dis-sol-caption");
-
-function resetDismissState(mode: DismissMode) {
-  dismissMode = mode;
-  disProbOpen = true;
-  disSolOpen = true;
-  disSolComposing = mode === "ime";
-  renderDismissExample("initial");
-}
-
-function renderDismissExample(phase: "initial" | "fired") {
-  for (const radio of dismissModeRadios) {
-    radio.checked = radio.value === dismissMode;
-  }
-
-  dismissEscBtn.hidden = dismissMode === "platform";
-  dismissPlatformBtnsWrap.hidden = dismissMode !== "platform";
-
-  disProbDialog.hidden = !disProbOpen;
-  disProbClosed.hidden = disProbOpen;
-  disProbIme.hidden = !(disProbOpen && dismissMode === "ime");
-
-  disSolDialog.hidden = !disSolOpen;
-  disSolClosed.hidden = disSolOpen;
-  disSolIme.hidden = !(disSolOpen && disSolComposing);
-
-  if (dismissMode === "desktop") {
-    dismissEscLabel.textContent = "Dismiss";
-    if (phase === "initial") {
-      disProbBadge.className = "badge";
-      disProbBadge.textContent = "Dialog open";
-      disSolBadge.className = "badge badge-pass";
-      disSolBadge.textContent = "Dialog open";
-      setRichText(
-        disProbCaption,
-        'Raw `keydown === "Escape"` closes the custom `<div>` cleanly on a US desktop keyboard.',
-      );
-      setRichText(
-        disSolCaption,
-        'Native `<dialog>` and `popover="auto"` also close cleanly when you press [[Esc]] — with zero custom `Escape` listener.',
-      );
-    } else {
-      disProbBadge.className = "badge";
-      disProbBadge.textContent = "Closed on Escape";
-      setRichText(
-        disProbClosed,
-        "Dialog closed — works on an English desktop keyboard.",
-      );
-      disSolBadge.className = "badge badge-pass";
-      disSolBadge.textContent = "Closed cleanly";
-      setRichText(disSolClosed, "Dialog closed via native `CloseRequest`.");
-    }
-    return;
-  }
-
-  if (dismissMode === "ime") {
-    dismissEscLabel.textContent = disSolComposing
-      ? "Cancel 日本語 menu"
-      : "Dismiss dialog";
-
-    if (phase === "initial") {
-      disProbBadge.className = "badge";
-      disProbBadge.textContent = "Composing にほんご";
-      disSolBadge.className = "badge badge-pass";
-      disSolBadge.textContent = "Composing にほんご";
-      setRichText(
-        disProbCaption,
-        "Pressing [[Esc]] here is meant to dismiss the 日本語 IME candidate menu — not close the dialog.",
-      );
-      setRichText(
-        disSolCaption,
-        "Native `<dialog>` (and any handler checking `e.isComposing`) lets the browser cancel the IME candidate menu first without closing the dialog.",
-      );
-    } else {
-      if (!disProbOpen) {
-        disProbBadge.className = "badge badge-fail";
-        disProbBadge.textContent = "Dialog closed · draft lost";
-        setRichText(
-          disProbClosed,
-          'Raw `keydown === "Escape"` ignored `e.isComposing`, closed the dialog, and wiped the note.',
-        );
-      }
-      if (disSolOpen && !disSolComposing) {
-        disSolBadge.className = "badge badge-pass";
-        disSolBadge.textContent = "IME canceled · draft kept";
-        setRichText(
-          disSolCaption,
-          "First [[Esc]] canceled only the IME composition. Press [[Esc]] a second time to dismiss the dialog.",
-        );
-      } else if (!disSolOpen) {
-        disSolBadge.className = "badge badge-pass";
-        disSolBadge.textContent = "Closed on 2nd Escape";
-        setRichText(
-          disSolClosed,
-          "Composition had already finished, so the second [[Esc]] dismissed the dialog cleanly.",
-        );
-      }
-    }
-    return;
-  }
-
-  // platform CloseRequest (Android Back / Xbox B / VoiceOver two-finger scrub)
-  if (phase === "initial") {
-    disProbBadge.className = "badge";
-    disProbBadge.textContent = "Dialog open";
-    disSolBadge.className = "badge badge-pass";
-    disSolBadge.textContent = "Dialog open";
-    setRichText(
-      disProbCaption,
-      "Try Android Back, Xbox\u00a0[[B]], or VoiceOver Z-scrub above — they emit a platform `CloseRequest`, not a synthetic `Escape` key.",
-    );
-    setRichText(
-      disSolCaption,
-      'Native `<dialog>` and `popover="auto"` receive platform close gestures directly (and `CloseWatcher` covers custom surfaces where supported).',
-    );
-  } else {
-    disProbBadge.className = "badge badge-fail";
-    disProbBadge.textContent = `Stuck open · ${lastPlatformChannel} ignored`;
-    setRichText(
-      disProbCaption,
-      `${lastPlatformChannel} fired no \`keydown === "Escape"\` event, so the custom \`<div>\` stays trapped on screen.`,
-    );
-    disSolBadge.className = "badge badge-pass";
-    disSolBadge.textContent = `Dismissed via ${lastPlatformChannel}`;
-    setRichText(
-      disSolClosed,
-      `Dismissed cleanly by the browser’s native \`CloseRequest\` channel (${lastPlatformChannel}).`,
-    );
-  }
-}
-
-for (const radio of dismissModeRadios) {
-  radio.addEventListener("change", () => {
-    if (radio.checked) resetDismissState(radio.value as DismissMode);
-  });
-}
-
-dismissEscBtn.addEventListener("click", () => {
-  if (dismissMode === "desktop") {
-    disProbOpen = false;
-    disSolOpen = false;
-  } else if (dismissMode === "ime") {
-    disProbOpen = false;
-    if (disSolComposing) {
-      disSolComposing = false;
-    } else {
-      disSolOpen = false;
-    }
-  }
-  renderDismissExample("fired");
-});
-
-for (const btn of dismissPlatformBtns) {
-  btn.addEventListener("click", () => {
-    lastPlatformChannel = btn.dataset.closeChannel ?? "Platform Back";
-    disSolOpen = false;
-    renderDismissExample("fired");
-  });
-}
-
-dismissResetBtn.addEventListener("click", () => resetDismissState(dismissMode));
-resetDismissState("desktop");
-
-// ============================================================================
-// Proof 3.3: Exploring should not commit (Mouse / Keyboard / D-pad & Controller)
-// ============================================================================
-type ExploreMode = "mouse" | "keyboard" | "controller";
-let exploreMode: ExploreMode = "mouse";
-const ENV_NAMES = ["Production", "Staging", "Preview"] as const;
-type EnvName = (typeof ENV_NAMES)[number];
-
-const exploreModeRadios = [
-  ...document.querySelectorAll<HTMLInputElement>(
-    'input[name="why-explore-mode"]',
-  ),
-];
-const exploreHint = req<HTMLSpanElement>("explore-hint");
-const exploreKbdControls = req<HTMLDivElement>("explore-kbd-controls");
-const exploreTabPrevBtn = req<HTMLButtonElement>("explore-tab-prev");
-const exploreTabNextBtn = req<HTMLButtonElement>("explore-tab-next");
-const exploreEnterBtn = req<HTMLButtonElement>("explore-enter-btn");
-const exploreKbdResetBtn = req<HTMLButtonElement>("explore-kbd-reset");
-const exploreCtrlControls = req<HTMLDivElement>("explore-ctrl-controls");
-const explorePrevBtn = req<HTMLButtonElement>("explore-prev-btn");
-const exploreStepBtn = req<HTMLButtonElement>("explore-step-btn");
-const exploreCommitBtn = req<HTMLButtonElement>("explore-commit-btn");
-const exploreResetBtn = req<HTMLButtonElement>("explore-reset-btn");
-
-const expProbBadge = req<HTMLSpanElement>("exp-prob-badge");
-const expProbActive = req<HTMLSpanElement>("exp-prob-active");
-const expProbList = req<HTMLDivElement>("exp-prob-list");
-const expProbCaption = req<HTMLParagraphElement>("exp-prob-caption");
-
-const expSolBadge = req<HTMLSpanElement>("exp-sol-badge");
-const expSolActive = req<HTMLSpanElement>("exp-sol-active");
-const expSolList = req<HTMLDivElement>("exp-sol-list");
-const expSolCaption = req<HTMLParagraphElement>("exp-sol-caption");
-
-const probEnvBtns = [
-  ...expProbList.querySelectorAll<HTMLButtonElement>("[data-env]"),
-];
-const solEnvBtns = [
-  ...expSolList.querySelectorAll<HTMLButtonElement>("[data-env]"),
-];
-
-let scanFocusIdx = 0;
-let probSelectedEnv: EnvName = "Production";
-let solSelectedEnv: EnvName = "Production";
-let probUnintendedCount = 0;
-let solCommittedExplicit = false;
-
-function renderExploreExample() {
-  for (const radio of exploreModeRadios) {
-    radio.checked = radio.value === exploreMode;
-  }
-  exploreHint.hidden = exploreMode !== "mouse";
-  exploreKbdControls.hidden = exploreMode !== "keyboard";
-  exploreCtrlControls.hidden = exploreMode !== "controller";
-
-  expProbActive.textContent = `Active: ${probSelectedEnv}`;
-  expSolActive.textContent = `Active: ${solSelectedEnv}`;
-
-  const isScanning = exploreMode !== "mouse";
-  probEnvBtns.forEach((btn, idx) => {
-    const env = btn.dataset.env as EnvName;
-    btn.setAttribute("aria-pressed", String(env === probSelectedEnv));
-    btn.dataset.scanFocus = String(isScanning && idx === scanFocusIdx);
-  });
-  solEnvBtns.forEach((btn, idx) => {
-    const env = btn.dataset.env as EnvName;
-    btn.setAttribute("aria-pressed", String(env === solSelectedEnv));
-    btn.dataset.scanFocus = String(isScanning && idx === scanFocusIdx);
-  });
-
-  if (exploreMode === "mouse") {
-    exploreHint.textContent =
-      "Both cards behave identically with a mouse — try Keyboard or D-pad / Controller to see them diverge.";
-    expProbBadge.className = "badge";
-    expProbBadge.textContent =
-      probSelectedEnv === "Production"
-        ? "Same on mouse"
-        : `Same on mouse · ${probSelectedEnv}`;
-    expSolBadge.className = "badge badge-pass";
-    expSolBadge.textContent =
-      solSelectedEnv === "Production"
-        ? "Same on mouse"
-        : `Same on mouse · ${solSelectedEnv}`;
-    setRichText(
-      expProbCaption,
-      "Behaves identically with a mouse: moving the pointer over Staging never fires `focus`, so clicking Preview hides the bug.",
-    );
-    setRichText(
-      expSolCaption,
-      "Behaves identically with a mouse, because switching waits for explicit activation (`click`, [[Enter]], [[A]]) — never `focus`.",
-    );
-    return;
-  }
-
-  const focusedName = ENV_NAMES[scanFocusIdx]!;
-  const commitKey = exploreMode === "keyboard" ? "[[Enter]]" : "[[A]]";
-  const moveHint =
-    exploreMode === "keyboard"
-      ? "Step with [[Tab]] / [[Shift+Tab]]: moving focus immediately mutates the active query target."
-      : "Step with D-pad Up / Down: moving focus immediately mutates the active query target.";
-
-  if (probUnintendedCount > 0) {
-    expProbBadge.className = "badge badge-fail";
-    expProbBadge.textContent = `${probUnintendedCount} unintended switch${probUnintendedCount === 1 ? "" : "es"}`;
-  } else {
-    expProbBadge.className = "badge";
-    expProbBadge.textContent = "Step focus to reach Preview";
-  }
-
-  expSolBadge.className = "badge badge-pass";
-  expSolBadge.textContent = solCommittedExplicit
-    ? `Committed ${solSelectedEnv} explicitly`
-    : `0 unintended switches · viewing ${focusedName}`;
-
-  setRichText(
-    expProbCaption,
-    probUnintendedCount > 0
-      ? `Stepping focus across options fired ${probUnintendedCount} live environment switch${probUnintendedCount === 1 ? "" : "es"} before you ever pressed ${commitKey}.`
-      : moveHint,
-  );
-  setRichText(
-    expSolCaption,
-    solCommittedExplicit
-      ? `Browsing left the active target untouched until you explicitly committed ${solSelectedEnv}.`
-      : `Focus moved to ${focusedName} while Active stays ${solSelectedEnv}. Press ${commitKey} to commit it.`,
-  );
-}
-
-function resetExplore() {
-  scanFocusIdx = 0;
-  probSelectedEnv = "Production";
-  solSelectedEnv = "Production";
-  probUnintendedCount = 0;
-  solCommittedExplicit = false;
-  renderExploreExample();
-}
-
-for (const radio of exploreModeRadios) {
-  radio.addEventListener("change", () => {
-    if (radio.checked) {
-      exploreMode = radio.value as ExploreMode;
-      resetExplore();
-    }
-  });
-}
-
-function stepExplore(delta: number) {
-  scanFocusIdx = (scanFocusIdx + delta + ENV_NAMES.length) % ENV_NAMES.length;
-  const nextEnv = ENV_NAMES[scanFocusIdx]!;
-  if (nextEnv !== probSelectedEnv) {
-    probSelectedEnv = nextEnv;
-    probUnintendedCount += 1;
-  }
-  solCommittedExplicit = false;
-  renderExploreExample();
-}
-
-function commitExplore() {
-  const targetEnv = ENV_NAMES[scanFocusIdx]!;
-  probSelectedEnv = targetEnv;
-  solSelectedEnv = targetEnv;
-  solCommittedExplicit = true;
-  renderExploreExample();
-}
-
-exploreTabPrevBtn.addEventListener("click", () => stepExplore(-1));
-exploreTabNextBtn.addEventListener("click", () => stepExplore(1));
-exploreEnterBtn.addEventListener("click", commitExplore);
-exploreKbdResetBtn.addEventListener("click", resetExplore);
-
-explorePrevBtn.addEventListener("click", () => stepExplore(-1));
-exploreStepBtn.addEventListener("click", () => stepExplore(1));
-exploreCommitBtn.addEventListener("click", commitExplore);
-exploreResetBtn.addEventListener("click", resetExplore);
-
-probEnvBtns.forEach((btn, idx) => {
-  btn.addEventListener("focus", () => {
-    if (exploreMode === "mouse") return;
-    const env = btn.dataset.env as EnvName;
-    scanFocusIdx = idx;
-    if (env !== probSelectedEnv) {
-      probSelectedEnv = env;
-      probUnintendedCount += 1;
-    }
-    renderExploreExample();
-  });
-  btn.addEventListener("click", () => {
-    probSelectedEnv = btn.dataset.env as EnvName;
-    scanFocusIdx = idx;
-    renderExploreExample();
-  });
-});
-
-solEnvBtns.forEach((btn, idx) => {
-  btn.addEventListener("focus", () => {
-    if (exploreMode === "mouse") return;
-    scanFocusIdx = idx;
-    solCommittedExplicit = false;
-    renderExploreExample();
-  });
-  btn.addEventListener("click", () => {
-    solSelectedEnv = btn.dataset.env as EnvName;
-    scanFocusIdx = idx;
-    solCommittedExplicit = true;
-    renderExploreExample();
-  });
-});
-
-resetExplore();
-
-// ============================================================================
-// Proof 3.4: Dynamic Focus Continuity (2 true Problem vs. Solution scenarios)
-// ============================================================================
-type FocusScene = "trigger" | "boundary";
-const focusSceneRadios = [
-  ...document.querySelectorAll<HTMLInputElement>(
-    'input[name="why-focus-scene"]',
-  ),
-];
-const sceneTrigger = req<HTMLDivElement>("scene-trigger");
-const sceneBoundary = req<HTMLDivElement>("scene-boundary");
-
-function setFocusScene(scene: FocusScene) {
-  for (const radio of focusSceneRadios) {
-    radio.checked = radio.value === scene;
-  }
-  sceneTrigger.hidden = scene !== "trigger";
-  sceneBoundary.hidden = scene !== "boundary";
-}
-
-for (const radio of focusSceneRadios) {
-  radio.addEventListener("change", () => {
-    if (radio.checked) setFocusScene(radio.value as FocusScene);
-  });
-}
-
-function describeFocusTarget(el: Element | null, scope?: HTMLElement): string {
-  if (!el || el === document.body || el === document.documentElement) {
-    return "document.body";
-  }
-  const tag = el.tagName.toLowerCase();
-  if (
-    tag === "button" ||
-    tag === "a" ||
-    tag === "input" ||
-    tag === "select" ||
-    tag === "textarea" ||
-    (scope && scope.contains(el))
-  ) {
-    const raw = (el.textContent ?? "").replace(/\s+/g, " ").trim();
-    if (raw) return raw.length > 32 ? `${raw.slice(0, 31)}\u2026` : raw;
-  }
-  return el.id ? `<${tag}#${el.id}>` : `<${tag}>`;
-}
-
-// Scenario 3.4A — Problem: invoker-only restore drops focus to body
-const trigProbMore = req<HTMLButtonElement>("trig-prob-more");
-const trigProbWiden = req<HTMLButtonElement>("trig-prob-widen");
-const trigProbPopover = req<HTMLDivElement>("trig-prob-popover");
-const trigProbClose = req<HTMLButtonElement>("trig-prob-close");
-const trigProbFocus = req<HTMLParagraphElement>("trig-prob-focus");
-const trigProbBadge = req<HTMLSpanElement>("trig-prob-badge");
-
-let probMoreHidden = false;
-trigProbWiden.addEventListener("mousedown", (e) => e.preventDefault());
-trigProbWiden.addEventListener("click", () => {
-  probMoreHidden = !probMoreHidden;
-  trigProbMore.hidden = probMoreHidden;
-  trigProbWiden.textContent = probMoreHidden
-    ? "Narrow row (show More)"
-    : "Widen row (hide More)";
-});
-trigProbClose.addEventListener("click", () => trigProbPopover.hidePopover?.());
-trigProbPopover.addEventListener("toggle", (ev) => {
-  const e = ev as ToggleEvent;
-  if (e.newState === "open") {
-    trigProbClose.focus({ preventScroll: true });
-  } else if (e.newState === "closed") {
-    trigProbMore.focus({ preventScroll: true });
-    if (trigProbMore.hidden || document.activeElement !== trigProbMore) {
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      document.body.focus?.();
-    }
-    const act = document.activeElement;
-    const lost = !act || act === document.body;
-    trigProbFocus.textContent = `activeElement: ${lost ? "document.body (LOST)" : "More"}`;
-    trigProbBadge.className = lost ? "badge badge-fail" : "badge";
-    trigProbBadge.textContent = lost
-      ? "Focus dropped to body"
-      : "Returned to More (still visible)";
-  }
-});
-
-// Scenario 3.4A — Solution: operation-specific continuation (6 lines, no shim)
-const trigSolSession = req<HTMLButtonElement>("trig-sol-session");
-const trigSolMore = req<HTMLButtonElement>("trig-sol-more");
-const trigSolWiden = req<HTMLButtonElement>("trig-sol-widen");
-const trigSolPopover = req<HTMLDivElement>("trig-sol-popover");
-const trigSolFocus = req<HTMLParagraphElement>("trig-sol-focus");
-const trigSolBadge = req<HTMLSpanElement>("trig-sol-badge");
-
-let solMoreHidden = false;
-trigSolWiden.addEventListener("mousedown", (e) => e.preventDefault());
-trigSolWiden.addEventListener("click", () => {
-  solMoreHidden = !solMoreHidden;
-  trigSolMore.hidden = solMoreHidden;
-  trigSolWiden.setAttribute("aria-pressed", String(solMoreHidden));
-});
-trigSolMore.addEventListener("click", () => {
-  trigSolMore.focus({ preventScroll: true });
-});
-trigSolPopover.addEventListener("toggle", (ev) => {
-  const e = ev as ToggleEvent;
-  if (e.newState !== "closed") return;
-  const active = document.activeElement;
-  const stranded =
-    !active ||
-    active === document.body ||
-    active === document.documentElement ||
-    trigSolPopover.contains(active);
-  if (stranded) {
-    (trigSolMore.hidden ? trigSolSession : trigSolMore).focus({
-      preventScroll: true,
-    });
-  }
-  const landed = document.activeElement;
-  const label = describeFocusTarget(
-    landed,
-    trigSolSession.parentElement ?? undefined,
-  );
-  trigSolFocus.textContent = `activeElement: ${label}`;
-  trigSolBadge.className = "badge badge-pass";
-  trigSolBadge.textContent = `Focus -> ${label}`;
-});
-
-// Scenario 3.4B — Problem: naive reorder disables focused button and drops focus to body
-const naiveList = req<HTMLOListElement>("naive-reorder-list");
-const bndProbFocus = req<HTMLParagraphElement>("bnd-prob-focus");
-const bndProbBadge = req<HTMLSpanElement>("bnd-prob-badge");
-
-function syncNaiveButtons() {
-  const items = [
-    ...naiveList.querySelectorAll<HTMLElement>("[data-naive-item]"),
-  ];
-  items.forEach((item, idx) => {
-    const up = item.querySelector<HTMLButtonElement>("[data-naive-up]");
-    const down = item.querySelector<HTMLButtonElement>("[data-naive-down]");
-    if (up) up.disabled = idx === 0;
-    if (down) down.disabled = idx === items.length - 1;
-  });
-}
-
-naiveList.addEventListener("click", (e) => {
-  const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
-    "button",
-  );
-  if (!btn) return;
-  const item = btn.closest<HTMLElement>("[data-naive-item]");
-  if (!item) return;
-  if (btn.hasAttribute("data-naive-up") && item.previousElementSibling) {
-    naiveList.insertBefore(item, item.previousElementSibling);
-  } else if (btn.hasAttribute("data-naive-down") && item.nextElementSibling) {
-    naiveList.insertBefore(item.nextElementSibling, item);
-  }
-  syncNaiveButtons();
-  requestAnimationFrame(() => {
-    const act = document.activeElement;
-    const lost = !act || act === document.body;
-    bndProbFocus.textContent = `activeElement: ${lost ? "document.body (LOST)" : describeFocusTarget(act, naiveList)}`;
-    bndProbBadge.className = lost ? "badge badge-fail" : "badge";
-    bndProbBadge.textContent = lost ? "Focus dropped to body" : "Still focused";
-  });
-});
-
-// Scenario 3.4B — Solution: move-the-neighbour + aria-disabled="true" + spoken boundary no-op
-const reorderList = req<HTMLOListElement>("why-reorder-list");
-const reorderStatus = req<HTMLParagraphElement>("why-reorder-status");
-const reorderBadge = req<HTMLSpanElement>("reorder-audit-badge");
-
-function moveNeighbour(
-  parent: HTMLElement,
-  node: Element,
-  before: Node | null,
-) {
-  const maybeParent = parent as HTMLElement & {
-    moveBefore?: (moved: Node, child: Node | null) => void;
-  };
-  if (typeof maybeParent.moveBefore === "function") {
-    try {
-      maybeParent.moveBefore(node, before);
-      return;
-    } catch {
-      // Fall back to insertBefore
-    }
-  }
-  parent.insertBefore(node, before);
-}
-
-function syncReorderBoundaries() {
-  const items = [
-    ...reorderList.querySelectorAll<HTMLElement>("[data-reorder-item]"),
-  ];
-  items.forEach((item, idx) => {
-    item
-      .querySelector<HTMLButtonElement>("[data-reorder-up]")
-      ?.setAttribute("aria-disabled", String(idx === 0));
-    item
-      .querySelector<HTMLButtonElement>("[data-reorder-down]")
-      ?.setAttribute("aria-disabled", String(idx === items.length - 1));
-  });
-}
-
-reorderList.addEventListener("click", (event) => {
-  const btn = (event.target as Element | null)?.closest<HTMLButtonElement>(
-    "[data-reorder-up], [data-reorder-down]",
-  );
-  const item = btn?.closest<HTMLElement>("[data-reorder-item]");
-  if (!btn || !item || item.parentElement !== reorderList) return;
-  // Ensure clicked button holds focus on macOS WebKit too
-  btn.focus({ preventScroll: true });
-
-  const label = item.dataset.reorderLabel ?? "Step";
-  if (btn.hasAttribute("data-reorder-up")) {
-    const prev = item.previousElementSibling;
-    if (!prev) {
-      reorderStatus.textContent = `${label} is already first.`;
-      reorderBadge.className = "badge badge-pass";
-      reorderBadge.textContent = "Already first · focus kept";
-      return;
-    }
-    // Move the neighbour around the focused item so the focused button never detaches.
-    moveNeighbour(reorderList, prev, item.nextElementSibling);
-  } else {
-    const next = item.nextElementSibling;
-    if (!next) {
-      reorderStatus.textContent = `${label} is already last.`;
-      reorderBadge.className = "badge badge-pass";
-      reorderBadge.textContent = "Already last · focus kept";
-      return;
-    }
-    moveNeighbour(reorderList, next, item);
-  }
-
-  syncReorderBoundaries();
-  const items = [
-    ...reorderList.querySelectorAll<HTMLElement>("[data-reorder-item]"),
-  ];
-  const pos = items.indexOf(item) + 1;
-  reorderStatus.textContent = `Moved "${label}" to position ${pos} of ${items.length}.`;
-  const act = document.activeElement;
-  const kept = Boolean(act && reorderList.contains(act));
-  reorderBadge.className = kept ? "badge badge-pass" : "badge badge-fail";
-  reorderBadge.textContent = kept
-    ? `Focus kept on ${describeFocusTarget(act, reorderList)}`
-    : `Focus -> ${describeFocusTarget(act)}`;
-});
-
-// Sync all native radio groups cleanly on bfcache restoration
+// Sync radios cleanly on bfcache restoration
 window.addEventListener("pageshow", () => {
   const s = surfaceRadios.find((r) => r.checked);
   if (s) {
@@ -1434,15 +720,6 @@ window.addEventListener("pageshow", () => {
     activeModality = m.value as Modality;
     renderModalityExample();
   }
-  const d = dismissModeRadios.find((r) => r.checked);
-  if (d) resetDismissState(d.value as DismissMode);
-  const ex = exploreModeRadios.find((r) => r.checked);
-  if (ex) {
-    exploreMode = ex.value as ExploreMode;
-    resetExplore();
-  }
-  const fs = focusSceneRadios.find((r) => r.checked);
-  if (fs) setFocusScene(fs.value as FocusScene);
 });
 
 // Build-time Shiki highlighted snippet in callout box
@@ -1453,5 +730,4 @@ if (whySnippet) renderHighlightedSnippet(whyAxeSnippet, whySnippet);
 window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
   for (const fn of disposables) fn();
-  siteTheme.dispose();
 });

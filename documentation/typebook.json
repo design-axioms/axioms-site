@@ -1,0 +1,114 @@
+{
+  "name": "Axiomatic",
+  "packageRoot": "..",
+  "typedoc": "typedoc.json",
+  "apiCategories": "api-categories.json",
+  "githubRepository": "design-axioms/axioms-site",
+  "githubRepositories": {
+    "pillars/layout": "design-axioms/axiomatic-layout",
+    "pillars/interaction": "design-axioms/axiomatic-interaction"
+  },
+  "sections": [
+    {
+      "id": "manifesto",
+      "label": "Manifesto",
+      "href": "manifesto/index.html",
+      "match": ["manifesto/"]
+    },
+    {
+      "id": "why",
+      "label": "Field Guide",
+      "href": "why/index.html",
+      "match": ["why/"]
+    },
+    {
+      "id": "color",
+      "label": "Color",
+      "href": "https://color.axioms.design/"
+    },
+    {
+      "id": "layout",
+      "label": "Layout",
+      "href": "layout/index.html",
+      "match": ["layout/"]
+    },
+    {
+      "id": "interaction",
+      "label": "Interaction",
+      "href": "interaction/index.html",
+      "match": ["interaction/"]
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "href": "api/index.html",
+      "match": [
+        "api/",
+        "modules/",
+        "functions/",
+        "classes/",
+        "interfaces/",
+        "types/",
+        "enums/",
+        "variables/",
+        "files/"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "module": "layout",
+      "file": "entries/layout.ts",
+      "title": "Layout",
+      "githubRepository": "design-axioms/axiomatic-layout"
+    },
+    {
+      "module": "layout/more",
+      "file": "entries/layout-more.ts",
+      "title": "Layout · More",
+      "githubRepository": "design-axioms/axiomatic-layout"
+    },
+    {
+      "module": "layout/inline",
+      "file": "entries/layout-inline.ts",
+      "title": "Layout · Inline",
+      "githubRepository": "design-axioms/axiomatic-layout"
+    },
+    {
+      "module": "interaction",
+      "file": "entries/interaction.ts",
+      "title": "Interaction",
+      "githubRepository": "design-axioms/axiomatic-interaction"
+    },
+    {
+      "module": "interaction/playwright",
+      "file": "entries/interaction-playwright.ts",
+      "title": "Interaction · Playwright",
+      "githubRepository": "design-axioms/axiomatic-interaction"
+    },
+    {
+      "module": "interaction/auditor",
+      "file": "entries/interaction-auditor.ts",
+      "title": "Interaction · Auditor",
+      "githubRepository": "design-axioms/axiomatic-interaction"
+    }
+  ],
+  "passthrough": [
+    { "from": ".assembled/assets", "to": "assets" },
+    {
+      "from": ".assembled/passthrough/layout/playground",
+      "to": "layout/playground"
+    },
+    { "from": ".assembled/passthrough/layout/byoc", "to": "layout/byoc" },
+    { "from": ".assembled/passthrough/layout/studies", "to": "layout/studies" },
+    { "from": ".assembled/passthrough/layout/media", "to": "layout/media" },
+    {
+      "from": ".assembled/passthrough/interaction/rig",
+      "to": "interaction/rig"
+    },
+    {
+      "from": ".assembled/passthrough/interaction/media",
+      "to": "interaction/media"
+    }
+  ]
+}

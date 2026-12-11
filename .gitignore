@@ -1,7 +1,10 @@
+.assembled/
 .DS_Store
 .local/
 .vercel/
 dist/
+dist.partial-*
+dist.previous-*
 node_modules/
 src/snippets.generated.ts
 test-results/

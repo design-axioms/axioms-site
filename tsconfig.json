@@ -19,6 +19,13 @@
     "scripts/**/*.ts",
     "tests/**/*.ts",
     "browser/**/*.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "documentation/entries/*.ts",
+    "pillars/layout/packages/layout/index.ts",
+    "pillars/layout/packages/layout/more.ts",
+    "pillars/layout/packages/layout/inline.ts",
+    "pillars/interaction/packages/interaction/index.ts",
+    "pillars/interaction/packages/interaction/playwright.ts",
+    "pillars/interaction/packages/interaction/auditor.ts"
   ]
 }

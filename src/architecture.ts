@@ -1,10 +1,8 @@
 import { defineAxiomaticLayout } from "@design-axioms/layout";
 import { installMore } from "@design-axioms/layout/more";
-import { initSiteTheme } from "./theme.ts";
 import { enhanceTokenPills } from "./tokens.ts";
 
 defineAxiomaticLayout();
-const siteTheme = initSiteTheme();
 enhanceTokenPills();
 
 function req<T extends HTMLElement>(id: string): T {
@@ -90,5 +88,4 @@ window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
   obs.disconnect();
   more.dispose();
-  siteTheme.dispose();
 });

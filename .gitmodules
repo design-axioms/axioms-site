@@ -1,0 +1,6 @@
+[submodule "pillars/layout"]
+	path = pillars/layout
+	url = https://github.com/design-axioms/axiomatic-layout.git
+[submodule "pillars/interaction"]
+	path = pillars/interaction
+	url = https://github.com/design-axioms/axiomatic-interaction.git

@@ -60,10 +60,13 @@ test("hover and active states belong to the actions inside the card", () => {
   }
 });
 
-test("mode, contrast and forced colors are answered in CSS", () => {
+test("mode, contrast and forced colors are answered in CSS inside axm cascade layers", () => {
   assert.ok(css.includes("light-dark("));
   assert.ok(css.includes("@media (prefers-contrast: more)"));
   assert.ok(css.includes("@media (forced-colors: active)"));
+  assert.ok(css.includes("@layer axm.tokens"));
+  assert.ok(css.includes("@layer axm.surfaces"));
+  assert.ok(css.includes("@layer axm.regimes"));
 });
 
 test("the stylesheet names the package and version it came from", () => {

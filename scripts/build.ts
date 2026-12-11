@@ -1,31 +1,40 @@
 /**
- * Builds the 3-page Axiomatic site into `dist/`.
+ * Builds the unified `axioms.design` site into `dist/`.
  *
- * - `public/` is authored and copied as it is.
- * - `assets/color.css` is Axiomatic Color's own stylesheet, generated here
- *   from the installed `@design-axioms/color` package (including solver-generated
- *   `hc-simulate` and `fc-simulate` classes for the live Theme popover).
- * - `src/snippets.generated.ts` is gitignored and generated at build time via
- *   Shiki so syntax highlighting ships with 0 KB of runtime highlighting JS.
- * - `assets/{home,why,architecture}.js` and `assets/site.css` are bundled from
- *   `src/`, importing `@design-axioms/color`, `@design-axioms/layout`, and
- *   `@design-axioms/interaction`.
+ * 1. Generates build-time Shiki syntax snippets and default APCA constants
+ *    into `src/snippets.generated.ts` (gitignored, 0 KB runtime highlighting).
+ * 2. Bundles `axioms-site` client assets (`home.js`, `why.js`, `architecture.js`,
+ *    lazy `env-control.js`, and layered `site.css`) plus `@layer axm.*`
+ *    `color.css` (with `card: 2`, `hc-simulate`, `fc-simulate`) into
+ *    `.assembled/assets/`.
+ * 3. Runs `scripts/assemble-pillars.ts` to stage editorial pages, Layout docs +
+ *    4 labs, and Interaction docs + isolated 7-station Rig into `.assembled/`.
+ * 4. Runs `typebook build . --out dist --fixed-sources`.
+ * 5. Runs a lightweight deterministic metadata post-step on the 4 editorial
+ *    pages (`/`, `/manifesto/`, `/why/`, `/architecture/`) to attach canonical
+ *    URLs, meta descriptions, and the root `<title>` cleanly.
  *
  *   node scripts/build.ts [--snippets]
- *
- * `watchSite` keeps `dist/` current for the preview server.
  */
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { DEFAULT_CONFIG, generateCSS, solve } from "@design-axioms/color";
-import { context, type BuildOptions } from "esbuild";
+import {
+  DEFAULT_CONFIG,
+  contrastForPair,
+  generateCSS,
+  solve,
+} from "@design-axioms/color";
+import { build as esbuild, type BuildOptions } from "esbuild";
 import { createHighlighter } from "shiki";
 import { SNIPPETS } from "../src/snippets-source.ts";
+import { assemblePillars } from "./assemble-pillars.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
-const publicDirectory = path.join(root, "public");
+const assembledDirectory = path.join(root, ".assembled");
+const assembledAssets = path.join(assembledDirectory, "assets");
 export const outputDirectory = path.join(root, "dist");
-const assets = path.join(outputDirectory, "assets");
 const generatedSnippetsPath = path.join(root, "src", "snippets.generated.ts");
 
 interface PackageManifest {
@@ -49,14 +58,13 @@ function formatLicense(license: string | undefined): string {
 }
 
 /**
- * The site's Axiomatic Color system as CSS for an ordinary document: the
- * surface, text, border and hue classes, with `light-dark()` values that
- * follow `color-scheme` on the root, plus solver-generated `hc-simulate` and
- * `fc-simulate` classes for the live Theme popover.
+ * The site's Axiomatic Color extension stylesheet: emitted inside `@layer axm.*`
+ * (`layer: "axm"`) with `card: 2` (static card surface) and solver-generated
+ * `hc-simulate` / `fc-simulate` simulation classes so editorial cards and live
+ * Atmosphere controls compose cleanly with Typebook's `reader.css` cascade.
  */
 export function colorStylesheet(): string {
   const pkg = installedPackage("@design-axioms/color");
-  // The card contains actions. Only the actions have hover and active states.
   const { surfaces } = DEFAULT_CONFIG;
   const css = generateCSS(
     solve({
@@ -66,6 +74,7 @@ export function colorStylesheet(): string {
     {
       ...DEFAULT_CONFIG.options,
       selector: ":root",
+      layer: "axm",
       highContrastSimulationClass: "hc-simulate",
       forcedColorsSimulationClass: "fc-simulate",
       ...(DEFAULT_CONFIG.keyColors && { keyColors: DEFAULT_CONFIG.keyColors }),
@@ -106,6 +115,34 @@ interface HighlightedSnippet {
   readonly lang: "html" | "ts";
   readonly lines: ReadonlyArray<HighlightedLine>;
   readonly install?: string;
+}
+
+function defaultCardApca(): Record<string, number> {
+  const { surfaces } = DEFAULT_CONFIG;
+  const solved = solve({
+    ...DEFAULT_CONFIG,
+    surfaces: { ...surfaces, page: { ...surfaces.page, card: 2 } },
+  });
+  const lightCard = solved.light.surfaces.find((s) => s.slug === "card")!;
+  const darkCard = solved.dark.surfaces.find((s) => s.slug === "card")!;
+  return {
+    fixedLight: contrastForPair(0.446, 0.967),
+    fixedDark: contrastForPair(0.446, 0.21),
+    fixedTinted: contrastForPair(0.446, 0.32),
+    solvedLight: contrastForPair(
+      lightCard.textValues.high,
+      lightCard.lightness,
+    ),
+    solvedDark: contrastForPair(darkCard.textValues.high, darkCard.lightness),
+    solvedLightHc: contrastForPair(
+      lightCard.textValuesHighContrast?.high ?? lightCard.textValues.high,
+      lightCard.lightnessHighContrast ?? lightCard.lightness,
+    ),
+    solvedDarkHc: contrastForPair(
+      darkCard.textValuesHighContrast?.high ?? darkCard.textValues.high,
+      darkCard.lightnessHighContrast ?? darkCard.lightness,
+    ),
+  };
 }
 
 export async function generateHighlightedSnippets(): Promise<void> {
@@ -150,6 +187,8 @@ export async function generateHighlightedSnippets(): Promise<void> {
 
   highlighter.dispose();
 
+  const apca = defaultCardApca();
+
   const content = `/* Auto-generated by scripts/build.ts via Shiki. Do not edit by hand. */
 export interface HighlightedToken {
   readonly text: string;
@@ -167,6 +206,8 @@ export interface HighlightedSnippet {
   readonly lines: ReadonlyArray<HighlightedLine>;
   readonly install?: string;
 }
+
+export const DEFAULT_CARD_APCA = ${JSON.stringify(apca, null, 2)} as const;
 
 export const HIGHLIGHTED_SNIPPETS: Record<string, HighlightedSnippet> = ${JSON.stringify(out, null, 2)};
 `;
@@ -190,13 +231,15 @@ function bundleOptions(): BuildOptions {
       "src/home.ts",
       "src/why.ts",
       "src/architecture.ts",
+      "src/env-control.ts",
       "src/site.css",
     ],
-    outdir: assets,
+    outdir: assembledAssets,
     bundle: true,
+    splitting: true,
+    chunkNames: "chunks/[name]-[hash]",
     format: "esm",
     platform: "browser",
-    // A JavaScript target only: CSS is passed through as authored.
     target: "es2024",
     minify: true,
     sourcemap: "linked",
@@ -205,45 +248,162 @@ function bundleOptions(): BuildOptions {
   };
 }
 
-function copyPublic() {
-  fs.cpSync(publicDirectory, outputDirectory, { recursive: true });
+interface EditorialMeta {
+  readonly route: string;
+  readonly canonical: string;
+  readonly description: string;
+  readonly title?: string;
 }
 
-/** `dist/` without the bundles: the authored files and Color's stylesheet. */
-async function prepare() {
-  await generateHighlightedSnippets();
-  fs.rmSync(outputDirectory, { recursive: true, force: true });
-  copyPublic();
-  fs.mkdirSync(assets, { recursive: true });
-  fs.writeFileSync(path.join(assets, "color.css"), colorStylesheet());
+const EDITORIAL_META: readonly EditorialMeta[] = [
+  {
+    route: "index.html",
+    canonical: "https://axioms.design/",
+    title: "Axiomatic — Design from relationships",
+    description:
+      "Axiomatic replaces fixed colors, viewport breakpoints, and mouse-first event handlers with relationships the browser can project across surfaces, widths, and input devices.",
+  },
+  {
+    route: "manifesto/index.html",
+    canonical: "https://axioms.design/manifesto/",
+    description:
+      "Building on the web's portable semantics: why Axiomatic states surfaces, groups, and user intent so browsers and assistive technologies can project interfaces everywhere.",
+  },
+  {
+    route: "why/index.html",
+    canonical: "https://axioms.design/why/",
+    description:
+      "Interactive Field Guide comparing static color palettes, viewport breakpoints, and mouse-first event handlers against relationship-first Color, Layout, and Interaction.",
+  },
+  {
+    route: "architecture/index.html",
+    canonical: "https://axioms.design/architecture/",
+    description:
+      "Cross-pillar seams and contracts across Axiomatic Color, Layout, and Interaction: independent packages, panel-mode overflow, cascade layers, and platform ownership boundaries.",
+  },
+];
+
+function escapeAttr(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }
 
-export async function buildSite() {
-  await prepare();
-  const bundler = await context(bundleOptions());
-  try {
-    await bundler.rebuild();
-  } finally {
-    await bundler.dispose();
+function patchEditorialMetadata(): void {
+  const manifestPath = path.join(outputDirectory, "typebook-build.json");
+  const manifest = fs.existsSync(manifestPath)
+    ? (JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+        files: Record<string, { bytes: number; sha256: string }>;
+      })
+    : null;
+
+  for (const meta of EDITORIAL_META) {
+    const filePath = path.join(outputDirectory, meta.route);
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Expected built editorial page missing: ${meta.route}`);
+    }
+    let html = fs.readFileSync(filePath, "utf8");
+    const tags = [
+      `<meta name="description" content="${escapeAttr(meta.description)}" />`,
+      `<link rel="canonical" href="${escapeAttr(meta.canonical)}" />`,
+    ].join("\n");
+
+    html = html.replace(/(<meta\s+name="viewport"[^>]*>)/, `$1\n${tags}`);
+    if (meta.title) {
+      html = html.replace(
+        /<title>[^<]*<\/title>/,
+        `<title>${escapeAttr(meta.title)}</title>`,
+      );
+    }
+
+    fs.writeFileSync(filePath, html, "utf8");
+
+    if (manifest && manifest.files[meta.route]) {
+      const bytes = Buffer.from(html, "utf8");
+      manifest.files[meta.route] = {
+        bytes: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      };
+    }
+  }
+
+  if (manifest) {
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
   }
 }
 
-/** Builds, then rebuilds when `src/`, installed packages, or `public/` change. */
+export async function buildSite(): Promise<void> {
+  // Step 1: Build-time Shiki snippets & default APCA constants.
+  await generateHighlightedSnippets();
+
+  // Step 2: Bundle client assets + generate layered Axiomatic Color sheet.
+  fs.rmSync(assembledAssets, { recursive: true, force: true });
+  fs.mkdirSync(assembledAssets, { recursive: true });
+  fs.writeFileSync(path.join(assembledAssets, "color.css"), colorStylesheet());
+  await esbuild(bundleOptions());
+
+  // Step 3: Stage editorial pages, Layout docs + labs, and Interaction docs + Rig.
+  await assemblePillars(root);
+
+  // Step 4: Run Typebook unified build into `.assembled/site` (starts with `.` and
+  // is gitignored so Typebook's `*.partial-*` staging directory is never picked up
+  // by `git ls-files` during build), then promote to `dist/`.
+  const stagedOut = path.join(assembledDirectory, "site");
+  fs.rmSync(stagedOut, { recursive: true, force: true });
+  const typebookCli = path.join(root, "node_modules/typebook-docs/dist/cli.js");
+  execFileSync(
+    process.execPath,
+    [typebookCli, "build", ".", "--out", stagedOut, "--fixed-sources"],
+    { cwd: root, stdio: "inherit" },
+  );
+  fs.rmSync(outputDirectory, { recursive: true, force: true });
+  fs.renameSync(stagedOut, outputDirectory);
+  // Adjust `root` relative path in typebook-build.json after moving `.assembled/site` -> `dist`.
+  const manifestPath = path.join(outputDirectory, "typebook-build.json");
+  if (fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+      root?: string;
+    };
+    manifest.root = "..";
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  }
+
+  // Step 5: Deterministic metadata post-step on the 4 editorial pages.
+  patchEditorialMetadata();
+}
+
+/** Rebuilds cleanly when `src/`, `docs/`, or `documentation/` change. */
 export async function watchSite(): Promise<{ stop(): Promise<void> }> {
-  await prepare();
-  const bundler = await context({ ...bundleOptions(), logLevel: "info" });
-  await bundler.watch();
-  const watcher = fs.watch(publicDirectory, { recursive: true }, () => {
-    try {
-      copyPublic();
-    } catch (error) {
-      console.error(error);
+  await buildSite();
+  let running = false;
+  let pending = false;
+  const trigger = () => {
+    if (running) {
+      pending = true;
+      return;
     }
-  });
+    running = true;
+    void buildSite()
+      .catch((error) => console.error(error))
+      .finally(() => {
+        running = false;
+        if (pending) {
+          pending = false;
+          trigger();
+        }
+      });
+  };
+  const watchers = ["src", "docs", "documentation"].map((dir) =>
+    fs.watch(path.join(root, dir), { recursive: true }, (_event, name) => {
+      if (name && name.includes("snippets.generated.ts")) return;
+      trigger();
+    }),
+  );
   return {
     async stop() {
-      watcher.close();
-      await bundler.dispose();
+      for (const w of watchers) w.close();
     },
   };
 }

@@ -1,4 +1,7 @@
-# Recorded test data, generated files, and the lockfile are not authored here.
+# Recorded test data, generated files, submodules, and the lockfile are not authored here.
+.assembled/
+dist/
+pillars/
 tests/legacy-pages.json
 src/snippets.generated.ts
 pnpm-lock.yaml
