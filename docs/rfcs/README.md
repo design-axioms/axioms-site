@@ -4,7 +4,7 @@ This directory tracks durable architectural and contract decisions for the unifi
 
 ## Current Epic
 
-- **`0001-shared-ui-kit.md` (`2→3`):** Implement `@design-axioms/color-ui` (`packages/ui` in `axiomatic-color`) and adopt it in `axioms-site` (build-time static token/APCA compilation + lazy Lit `<axm-theme-popover>` inside `[data-environment-slot]`), verified across Chromium, Firefox, and WebKit.
+- **`0001-shared-ui-kit.md` (`3→4`):** Observe `@design-axioms/color-ui` in live use on `axioms.design` (and across Pass 3 Color docs) before freezing to `recommended`.
 
 ## Next Epic
 
@@ -13,4 +13,4 @@ This directory tracks durable architectural and contract decisions for the unifi
 ## Architecture Map
 
 - **Shared UI & Theme Controls:**
-  - [RFC 0001: `@design-axioms/color-ui` — Shared Static Token Kit and Lazy Lit Environment Popover](0001-shared-ui-kit.md) (`stage: accepted`) — static Light-DOM token/badge HTML+CSS contract and lazy Lit `<axm-theme-popover>` over one singleton `ReactiveTheme` controller.
+  - [RFC 0001: `@design-axioms/color-ui` — Shared Static Token Kit and Lazy Lit Environment Popover](0001-shared-ui-kit.md) (`stage: available`; canon in [docs/canon/color-ui.md](../canon/color-ui.md)) — static Light-DOM token/badge HTML+CSS contract and lazy Lit `<axm-theme-popover>` over one singleton `ReactiveTheme` controller.
