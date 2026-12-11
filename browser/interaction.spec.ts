@@ -63,6 +63,30 @@ for (const route of AUDITED_ROUTES) {
       );
     }
 
+    // Wait for page-boot hydration (`@design-axioms/layout` + Typebook's lazy
+    // `shell.js` / `code-reflow.js`) to settle before snapshotting `main` for
+    // the read-only Layer 1a zero-mutation check.
+    if ((await page.locator('main [data-axm="Switcher"]').count()) > 0) {
+      await expect(
+        page.locator('main [data-axm="Switcher"]:not([data-axm-arrangement])'),
+      ).toHaveCount(0);
+    }
+    if ((await page.locator("main .import-fold-toggle").count()) > 0) {
+      await expect(
+        page.locator("main .import-fold-toggle:not([id])"),
+      ).toHaveCount(0);
+    }
+    const visibleInlineGroups = page.locator(
+      'main .code-block > pre.highlighted > code > .wl-l [data-axm-inline="group"]',
+    );
+    if ((await visibleInlineGroups.count()) > 0) {
+      await expect(
+        page.locator(
+          'main .code-block > pre.highlighted > code > .wl-l [data-axm-inline="group"]:not([data-axm-inline-state])',
+        ),
+      ).toHaveCount(0);
+    }
+
     const before = await page.locator("main").innerHTML();
     const report = await audit(page, { root: "main" });
     const after = await page.locator("main").innerHTML();

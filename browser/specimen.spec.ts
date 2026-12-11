@@ -85,6 +85,7 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
 
   // Switch to Dark via Typebook's native radio (reader.js closes #theme-menu on choice)
   await themeMenu.getByRole("radio", { name: "Dark" }).click();
+  await expect(themeMenu).toBeHidden();
   await expect.poll(cardColor).not.toBe(lightDefault);
   const darkViolet = await cardColor();
 
@@ -114,7 +115,10 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
     "already at defaults",
   );
 
-  // Pointer light-dismiss onto another focusable input must not steal focus back
+  // Pointer light-dismiss onto an unobstructed focusable input outside #theme-menu
+  // must not steal focus back. Scroll to top first so `#width-input` stays below
+  // the sticky top-right `#theme-menu` across OS font metrics.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const widthInput = page.locator("#width-input");
   await widthInput.click();
   await expect(themeMenu).toBeHidden();
@@ -122,8 +126,11 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
 
   // Re-open #theme-menu, choose Dark + Teal, then close with Escape
   await themeTrigger.click();
+  await expect(themeMenu).toBeVisible();
   await themeMenu.getByRole("radio", { name: "Dark" }).click();
+  await expect(themeMenu).toBeHidden();
   await themeTrigger.click();
+  await expect(themeMenu).toBeVisible();
   await themeMenu.getByRole("button", { name: "Teal" }).click();
   await page.keyboard.press("Escape");
   await expect(themeMenu).toBeHidden();
