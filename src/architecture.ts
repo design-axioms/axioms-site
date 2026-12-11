@@ -1,9 +1,7 @@
 import { defineAxiomaticLayout } from "@design-axioms/layout";
 import { installMore } from "@design-axioms/layout/more";
-import { enhanceTokenPills } from "./tokens.ts";
 
 defineAxiomaticLayout();
-enhanceTokenPills();
 
 function req<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);

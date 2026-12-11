@@ -9,7 +9,6 @@ import {
 } from "./snippets.generated.ts";
 import { getSiteThemeStore } from "./theme-state.ts";
 import {
-  enhanceTokenPills,
   renderApcaBadge,
   renderHighlightedSnippet,
   renderHighlightedYaml,
@@ -20,7 +19,6 @@ type ColorRuntime = typeof import("./theme.ts");
 
 defineAxiomaticLayout();
 const siteTheme = getSiteThemeStore();
-enhanceTokenPills();
 
 function req<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
