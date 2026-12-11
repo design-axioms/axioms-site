@@ -1,5 +1,8 @@
 ---
 title: Axiomatic — Design from relationships
+documentTitle: Axiomatic — Design from relationships
+description: "Axiomatic replaces fixed colors, viewport breakpoints, and mouse-first event handlers with relationships the browser can project across surfaces, widths, and input devices."
+canonical: https://axioms.design/
 layout: editorial
 environmentControl: assets/env-control.js
 stylesheets:

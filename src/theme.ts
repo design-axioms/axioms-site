@@ -40,20 +40,9 @@ declare global {
   }
 }
 
-// `@design-axioms/color@0.1.0-alpha.2`'s `createReactiveTheme` forwards `config.options`
-// directly into `generateCSS`, though its `SolverConfig["options"]` type omits `layer`
-// and the simulation-class options.
-interface LayeredReactiveConfig extends SolverConfig {
-  readonly options?: SolverConfig["options"] & {
-    readonly layer?: string;
-    readonly highContrastSimulationClass?: string;
-    readonly forcedColorsSimulationClass?: string;
-  };
-}
-
 function buildConfig(brandHex: string, accentHex: string): SolverConfig {
   const { surfaces } = DEFAULT_CONFIG;
-  const config: LayeredReactiveConfig = {
+  return {
     ...DEFAULT_CONFIG,
     surfaces: {
       ...surfaces,
@@ -72,7 +61,6 @@ function buildConfig(brandHex: string, accentHex: string): SolverConfig {
       accent: accentHex,
     },
   };
-  return config;
 }
 
 export function initSiteTheme(): ThemeController {

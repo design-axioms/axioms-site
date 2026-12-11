@@ -111,6 +111,9 @@ function stageEditorialPages(root: string, assembled: string): void {
       title: "Axiomatic Manifesto",
       navigationTitle: "Manifesto",
       permalink: "/manifesto/index.html",
+      description:
+        "Building on the web's portable semantics: why Axiomatic states surfaces, groups, and user intent so browsers and assistive technologies can project interfaces everywhere.",
+      canonical: "https://axioms.design/manifesto/",
       layout: "editorial",
       section: "manifesto",
       category: "Foundations",

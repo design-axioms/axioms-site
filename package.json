@@ -19,9 +19,9 @@
     "test:browser": "playwright test"
   },
   "devDependencies": {
-    "@design-axioms/color": "0.1.0-alpha.2",
+    "@design-axioms/color": "0.1.0-alpha.3",
     "@design-axioms/interaction": "0.1.0-alpha.2",
-    "@design-axioms/layout": "0.1.0-alpha.10",
+    "@design-axioms/layout": "0.1.0-alpha.11",
     "@playwright/test": "1.64.0",
     "@types/node": "24.19.2",
     "@vercel/routing-utils": "6.6.1",
@@ -29,7 +29,7 @@
     "esbuild": "0.28.2",
     "prettier": "3.10.1",
     "shiki": "4.0.2",
-    "typebook-docs": "0.1.0-alpha.1",
+    "typebook-docs": "0.1.0-alpha.2",
     "typescript": "7.1.0-beta"
   },
   "pnpm": {

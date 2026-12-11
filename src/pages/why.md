@@ -2,6 +2,8 @@
 title: Field Guide — Why Axiomatic
 navigationTitle: Field Guide
 permalink: /why/index.html
+description: "Interactive Field Guide comparing static color palettes, viewport breakpoints, and mouse-first event handlers against relationship-first Color, Layout, and Interaction."
+canonical: https://axioms.design/why/
 layout: editorial
 section: why
 category: Foundations

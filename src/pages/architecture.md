@@ -2,6 +2,8 @@
 title: Architecture & Seams
 navigationTitle: Architecture & Seams
 permalink: /architecture/index.html
+description: "Cross-pillar seams and contracts across Axiomatic Color, Layout, and Interaction: independent packages, panel-mode overflow, cascade layers, and platform ownership boundaries."
+canonical: https://axioms.design/architecture/
 layout: editorial
 section: architecture
 category: Foundations

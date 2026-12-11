@@ -169,22 +169,30 @@ else {
     const html = fs.readFileSync(file, "utf8");
     const ids = new Set(attributes(html, "id"));
     const checkFragmentsAndClasses = !isStandaloneOrSource(page);
+    // Upstream standalone-repo Markdown rendered verbatim inside /files/pillars/
+    // carries links relative to each submodule's own standalone build root.
+    const checkLocalHrefs = !(
+      page.startsWith("/files/pillars/") && page.endsWith(".md.html")
+    );
 
-    for (const target of attributes(html, "href", "src")) {
-      if (/^(?:https?:|mailto:|data:)/.test(target)) continue;
-      const [local = "", fragment] = target.split("#");
-      if (local !== "") {
-        const address = new URL(local, `https://axioms.design${page}`).pathname;
-        const resolved = path.join(
-          output,
-          address.endsWith("/") ? `${address}index.html` : address,
-        );
-        if (forward(address))
-          problems.push(`${page}: ${target} would be forwarded elsewhere`);
-        else if (!fs.existsSync(resolved))
-          problems.push(`${page}: ${target} is not in the build`);
-      } else if (checkFragmentsAndClasses && fragment && !ids.has(fragment))
-        problems.push(`${page}: no element has id "${fragment}"`);
+    if (checkLocalHrefs) {
+      for (const target of attributes(html, "href", "src")) {
+        if (/^(?:https?:|mailto:|data:)/.test(target)) continue;
+        const [local = "", fragment] = target.split("#");
+        if (local !== "") {
+          const address = new URL(local, `https://axioms.design${page}`)
+            .pathname;
+          const resolved = path.join(
+            output,
+            address.endsWith("/") ? `${address}index.html` : address,
+          );
+          if (forward(address))
+            problems.push(`${page}: ${target} would be forwarded elsewhere`);
+          else if (!fs.existsSync(resolved))
+            problems.push(`${page}: ${target} is not in the build`);
+        } else if (checkFragmentsAndClasses && fragment && !ids.has(fragment))
+          problems.push(`${page}: no element has id "${fragment}"`);
+      }
     }
 
     if (checkFragmentsAndClasses) {
@@ -217,7 +225,7 @@ else {
     ["its title", "<title>Axiomatic — Design from relationships</title>"],
     [
       "its canonical address",
-      '<link rel="canonical" href="https://axioms.design/" />',
+      '<link rel="canonical" href="https://axioms.design/">',
     ],
     [
       "lazy Atmosphere hook",
@@ -241,7 +249,7 @@ else {
   const manifesto = read("dist/manifesto/index.html");
   if (
     !manifesto.includes(
-      '<link rel="canonical" href="https://axioms.design/manifesto/" />',
+      '<link rel="canonical" href="https://axioms.design/manifesto/">',
     )
   )
     problems.push("dist/manifesto/index.html lost its canonical address");
@@ -273,7 +281,7 @@ else {
   for (const [what, text] of [
     [
       "its canonical address",
-      '<link rel="canonical" href="https://axioms.design/why/" />',
+      '<link rel="canonical" href="https://axioms.design/why/">',
     ],
     [
       "lazy Atmosphere hook",
@@ -302,7 +310,7 @@ else {
   for (const [what, text] of [
     [
       "its canonical address",
-      '<link rel="canonical" href="https://axioms.design/architecture/" />',
+      '<link rel="canonical" href="https://axioms.design/architecture/">',
     ],
     ["the Interaction patterns link", "../interaction/patterns/index.html"],
     ["the Interaction auditor link", "../interaction/auditor/index.html"],

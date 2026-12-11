@@ -10,14 +10,10 @@
  * 3. Runs `scripts/assemble-pillars.ts` to stage editorial pages, Layout docs +
  *    4 labs, and Interaction docs + isolated 7-station Rig into `.assembled/`.
  * 4. Runs `typebook build . --out dist --fixed-sources`.
- * 5. Runs a lightweight deterministic metadata post-step on the 4 editorial
- *    pages (`/`, `/manifesto/`, `/why/`, `/architecture/`) to attach canonical
- *    URLs, meta descriptions, and the root `<title>` cleanly.
  *
  *   node scripts/build.ts [--snippets]
  */
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -249,92 +245,6 @@ function bundleOptions(): BuildOptions {
   };
 }
 
-interface EditorialMeta {
-  readonly route: string;
-  readonly canonical: string;
-  readonly description: string;
-  readonly title?: string;
-}
-
-const EDITORIAL_META: readonly EditorialMeta[] = [
-  {
-    route: "index.html",
-    canonical: "https://axioms.design/",
-    title: "Axiomatic — Design from relationships",
-    description:
-      "Axiomatic replaces fixed colors, viewport breakpoints, and mouse-first event handlers with relationships the browser can project across surfaces, widths, and input devices.",
-  },
-  {
-    route: "manifesto/index.html",
-    canonical: "https://axioms.design/manifesto/",
-    description:
-      "Building on the web's portable semantics: why Axiomatic states surfaces, groups, and user intent so browsers and assistive technologies can project interfaces everywhere.",
-  },
-  {
-    route: "why/index.html",
-    canonical: "https://axioms.design/why/",
-    description:
-      "Interactive Field Guide comparing static color palettes, viewport breakpoints, and mouse-first event handlers against relationship-first Color, Layout, and Interaction.",
-  },
-  {
-    route: "architecture/index.html",
-    canonical: "https://axioms.design/architecture/",
-    description:
-      "Cross-pillar seams and contracts across Axiomatic Color, Layout, and Interaction: independent packages, panel-mode overflow, cascade layers, and platform ownership boundaries.",
-  },
-];
-
-function escapeAttr(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
-function patchEditorialMetadata(): void {
-  const manifestPath = path.join(outputDirectory, "typebook-build.json");
-  const manifest = fs.existsSync(manifestPath)
-    ? (JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
-        files: Record<string, { bytes: number; sha256: string }>;
-      })
-    : null;
-
-  for (const meta of EDITORIAL_META) {
-    const filePath = path.join(outputDirectory, meta.route);
-    if (!fs.existsSync(filePath)) {
-      throw new Error(`Expected built editorial page missing: ${meta.route}`);
-    }
-    let html = fs.readFileSync(filePath, "utf8");
-    const tags = [
-      `<meta name="description" content="${escapeAttr(meta.description)}" />`,
-      `<link rel="canonical" href="${escapeAttr(meta.canonical)}" />`,
-    ].join("\n");
-
-    html = html.replace(/(<meta\s+name="viewport"[^>]*>)/, `$1\n${tags}`);
-    if (meta.title) {
-      html = html.replace(
-        /<title>[^<]*<\/title>/,
-        `<title>${escapeAttr(meta.title)}</title>`,
-      );
-    }
-
-    fs.writeFileSync(filePath, html, "utf8");
-
-    if (manifest && manifest.files[meta.route]) {
-      const bytes = Buffer.from(html, "utf8");
-      manifest.files[meta.route] = {
-        bytes: bytes.length,
-        sha256: createHash("sha256").update(bytes).digest("hex"),
-      };
-    }
-  }
-
-  if (manifest) {
-    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-  }
-}
-
 export async function buildSite(): Promise<void> {
   // Step 1: Build-time Shiki snippets & default APCA constants.
   await generateHighlightedSnippets();
@@ -348,31 +258,13 @@ export async function buildSite(): Promise<void> {
   // Step 3: Stage editorial pages, Layout docs + labs, and Interaction docs + Rig.
   await assemblePillars(root);
 
-  // Step 4: Run Typebook unified build into `.assembled/site` (starts with `.` and
-  // is gitignored so Typebook's `*.partial-*` staging directory is never picked up
-  // by `git ls-files` during build), then promote to `dist/`.
-  const stagedOut = path.join(assembledDirectory, "site");
-  fs.rmSync(stagedOut, { recursive: true, force: true });
+  // Step 4: Run Typebook unified build directly into `dist/`.
   const typebookCli = path.join(root, "node_modules/typebook-docs/dist/cli.js");
   execFileSync(
     process.execPath,
-    [typebookCli, "build", ".", "--out", stagedOut, "--fixed-sources"],
+    [typebookCli, "build", ".", "--out", outputDirectory, "--fixed-sources"],
     { cwd: root, stdio: "inherit" },
   );
-  fs.rmSync(outputDirectory, { recursive: true, force: true });
-  fs.renameSync(stagedOut, outputDirectory);
-  // Adjust `root` relative path in typebook-build.json after moving `.assembled/site` -> `dist`.
-  const manifestPath = path.join(outputDirectory, "typebook-build.json");
-  if (fs.existsSync(manifestPath)) {
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
-      root?: string;
-    };
-    manifest.root = "..";
-    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-  }
-
-  // Step 5: Deterministic metadata post-step on the 4 editorial pages.
-  patchEditorialMetadata();
 }
 
 /** Rebuilds cleanly when `src/`, `docs/`, or `documentation/` change. */
