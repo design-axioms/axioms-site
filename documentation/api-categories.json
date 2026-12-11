@@ -5,6 +5,15 @@
       ".assembled/pages/manifesto.md",
       ".assembled/pages/why.md",
       ".assembled/pages/architecture.md"
+    ],
+    "API": [
+      ".assembled/pages/api.md",
+      "layout",
+      "layout/more",
+      "layout/inline",
+      "interaction",
+      "interaction/playwright",
+      "interaction/auditor"
     ]
   }
 }

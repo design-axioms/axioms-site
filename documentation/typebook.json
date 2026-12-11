@@ -4,6 +4,7 @@
   "typedoc": "typedoc.json",
   "apiCategories": "api-categories.json",
   "githubRepository": "design-axioms/axioms-site",
+  "stylesheets": ["assets/brand.css"],
   "githubRepositories": {
     "pillars/layout": "design-axioms/axiomatic-layout",
     "pillars/interaction": "design-axioms/axiomatic-interaction"

@@ -545,6 +545,7 @@ async function stageInteractionPillar(
     path.join(outDocs, "patterns.md"),
     yamlFrontmatter({
       title: "Interactive Patterns Cookbook",
+      navigationTitle: "Patterns",
       permalink: "/interaction/patterns/index.html",
       layout: "reader",
       section: "interaction",
@@ -568,6 +569,7 @@ async function stageInteractionPillar(
     path.join(outDocs, "auditor.md"),
     yamlFrontmatter({
       title: "Playwright Auditor & 10 Rules",
+      navigationTitle: "Auditor & 10 Rules",
       permalink: "/interaction/auditor/index.html",
       layout: "reader",
       section: "interaction",
@@ -585,6 +587,7 @@ async function stageInteractionPillar(
     path.join(outDocs, "verification.md"),
     yamlFrontmatter({
       title: "Verification Ledger",
+      navigationTitle: "Verification Ledger",
       permalink: "/interaction/verification/index.html",
       layout: "reader",
       section: "interaction",
@@ -612,6 +615,7 @@ async function stageInteractionPillar(
     path.join(outDocs, "layer2-protocol.md"),
     yamlFrontmatter({
       title: "Layer 2 Physical-Device Protocol",
+      navigationTitle: "Layer 2 Protocol",
       permalink: "/interaction/layer2-protocol/index.html",
       layout: "reader",
       section: "interaction",
@@ -636,6 +640,7 @@ async function stageInteractionPillar(
     path.join(outDocs, "modality-study.md"),
     yamlFrontmatter({
       title: "6-Projection Modality Study",
+      navigationTitle: "Modality Study",
       permalink: "/interaction/modality-study/index.html",
       layout: "reader",
       section: "interaction",

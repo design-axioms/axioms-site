@@ -232,6 +232,7 @@ function bundleOptions(): BuildOptions {
       "src/why.ts",
       "src/architecture.ts",
       "src/env-control.ts",
+      "src/brand.css",
       "src/site.css",
     ],
     outdir: assembledAssets,
