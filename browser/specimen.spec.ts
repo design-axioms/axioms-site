@@ -126,10 +126,11 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
   );
 
   // Pointer light-dismiss onto an unobstructed focusable input outside #theme-menu
-  // must not steal focus back. Place `#width-input` near the bottom of the viewport
-  // so it sits well below the top-right `#theme-menu` across OS font metrics.
+  // must not steal focus back. Collapse the Brand disclosure and scroll to top so
+  // `#width-input` sits hundreds of pixels below `#theme-menu` across OS font metrics.
+  await themeMenu.locator("details.theme-channel summary").first().click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   const widthInput = page.locator("#width-input");
-  await widthInput.evaluate((el) => el.scrollIntoView({ block: "end" }));
   await widthInput.click();
   await expect(themeMenu).toBeHidden();
   await expect(widthInput).toBeFocused();
@@ -141,6 +142,7 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
   await expect(themeMenu).toBeHidden();
   await themeTrigger.click();
   await expect(themeMenu).toBeVisible();
+  await themeMenu.locator("details.theme-channel summary").first().click();
   await themeMenu.getByRole("button", { name: "Teal" }).click();
   await page.keyboard.press("Escape");
   await expect(themeMenu).toBeHidden();
