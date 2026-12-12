@@ -29,7 +29,11 @@ Dev-time read-only interaction auditing for Playwright and in-browser snapshots 
 
 ## Color (`@design-axioms/color`)
 
-`@design-axioms/color`'s TypeScript API reference joins this unified index in the next consolidation pass. In the meantime, browse Color's guides, contrast solver documentation, and CLI reference at [color.axioms.design](https://color.axioms.design/).
+Constraint-solved perceptual contrast, `light-dark()` surfaces, and Lit color instruments:
+
+- **[Color](/modules/color.html)** (`@design-axioms/color`) — `solve()`, `generateCSS()`, `contrastForPair()`, `DEFAULT_CONFIG`, and surface/grade/border types.
+- **[Color · Browser](/modules/color/browser.html)** (`@design-axioms/color/browser`) — `createReactiveTheme()`, `createThemeBuilder()`, `formatOklchHex()`, and `parseKeyColor()`.
+- **[Color · UI](/modules/color/ui.html)** (`@design-axioms/color-ui`) — static Light-DOM token pills, APCA contrast badges, lazy Lit `<axm-theme-popover>`, and interactive Color instruments.
 
 ## Source Explorer
 

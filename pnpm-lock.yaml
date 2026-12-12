@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3
       '@design-axioms/color-ui':
-        specifier: 0.1.0-alpha.2
-        version: 0.1.0-alpha.2
+        specifier: 0.1.0-alpha.4
+        version: 0.1.0-alpha.4
       '@design-axioms/interaction':
         specifier: 0.1.0-alpha.2
         version: 0.1.0-alpha.2
@@ -29,12 +29,21 @@ importers:
       '@vercel/routing-utils':
         specifier: 6.6.1
         version: 6.6.1
+      apca-w3:
+        specifier: 0.1.9
+        version: 0.1.9
+      culori:
+        specifier: 4.0.1
+        version: 4.0.1
       dom-accessibility-api:
         specifier: 0.7.1
         version: 0.7.1
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
+      lit:
+        specifier: 3.3.3
+        version: 3.3.3
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -50,8 +59,8 @@ importers:
 
 packages:
 
-  '@design-axioms/color-ui@0.1.0-alpha.2':
-    resolution: {integrity: sha512-zemiXdbslRXYSdVQF6+Gpl3n0jEGi4s+jzr9VdUZFZLr9qOWV+6QWYaizpA/hLLdzRQUcUEAosXXw7QusgnrGw==}
+  '@design-axioms/color-ui@0.1.0-alpha.4':
+    resolution: {integrity: sha512-y9q/PjoxSU84xsYfxINKwUQ7zEgSUOlGU6sygcGtIxEXohZsQ/JTWEiWrH/bh5DFY3SO3ZBCvtO9Gg1FzPBNYw==}
     engines: {node: '>=24'}
 
   '@design-axioms/color@0.1.0-alpha.3':
@@ -461,8 +470,8 @@ packages:
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
 
-  culori@4.0.2:
-    resolution: {integrity: sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==}
+  culori@4.0.1:
+    resolution: {integrity: sha512-LSnjA6HuIUOlkfKVbzi2OlToZE8OjFi667JWN9qNymXVXzGDmvuP60SSgC+e92sd7B7158f7Fy3Mb6rXS5EDPw==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   dequal@2.0.3:
@@ -660,7 +669,7 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color-ui@0.1.0-alpha.2':
+  '@design-axioms/color-ui@0.1.0-alpha.4':
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.3
       lit: 3.3.3
@@ -668,7 +677,7 @@ snapshots:
   '@design-axioms/color@0.1.0-alpha.3':
     dependencies:
       apca-w3: 0.1.9
-      culori: 4.0.2
+      culori: 4.0.1
 
   '@design-axioms/interaction@0.1.0-alpha.2':
     dependencies:
@@ -954,7 +963,7 @@ snapshots:
 
   comma-separated-tokens@2.0.3: {}
 
-  culori@4.0.2: {}
+  culori@4.0.1: {}
 
   dequal@2.0.3: {}
 

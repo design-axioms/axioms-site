@@ -82,7 +82,7 @@ scripts:
       </div>
     </article>
   </div>
-  <p class="text-subtle" style="margin-block-start: 0.95rem; font-size: 0.88rem"><strong class="text-high">Explore the full contrast matrix &amp; scope boundary:</strong> Inspect every solved surface pair and interactive <code>PaletteGrid</code> in the <a href="https://color.axioms.design/">Axiomatic Color guide</a>. Under Windows High Contrast (<code>forced-colors: active</code>), the OS replaces author text colors automatically, so what fails is UI state expressed only with shadows instead of borders and outlines — preview the solver’s <code>fc-simulate</code> output under <strong>Theme</strong> in the header.</p>
+  <p class="text-subtle" style="margin-block-start: 0.95rem; font-size: 0.88rem"><strong class="text-high">Explore the full contrast matrix &amp; scope boundary:</strong> Inspect every solved surface pair and interactive <code>PaletteGrid</code> in the <a href="/color/index.html">Axiomatic Color guide</a>. Under Windows High Contrast (<code>forced-colors: active</code>), the OS replaces author text colors automatically, so what fails is UI state expressed only with shadows instead of borders and outlines — preview the solver’s <code>fc-simulate</code> output under <strong>Theme</strong> in the header.</p>
 </section>
 
 <section class="essay-section specimen-wide border-decorative" aria-labelledby="layout-proof">

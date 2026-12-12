@@ -4,3 +4,6 @@
 [submodule "pillars/interaction"]
 	path = pillars/interaction
 	url = https://github.com/design-axioms/axiomatic-interaction.git
+[submodule "pillars/color"]
+	path = pillars/color
+	url = https://github.com/design-axioms/axiomatic-color.git

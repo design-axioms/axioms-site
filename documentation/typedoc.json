@@ -1,6 +1,9 @@
 {
   "tsconfig": "../tsconfig.json",
   "entryPoints": [
+    "entries/color.ts",
+    "entries/color-browser.ts",
+    "entries/color-ui.ts",
     "entries/layout.ts",
     "entries/layout-more.ts",
     "entries/layout-inline.ts",
@@ -13,6 +16,7 @@
     "../.assembled/pages/manifesto.md",
     "../.assembled/pages/why.md",
     "../.assembled/pages/architecture.md",
+    "../.assembled/color/index.md",
     "../.assembled/layout/index.md",
     "../.assembled/interaction/index.md",
     "../.assembled/pages/api.md"
