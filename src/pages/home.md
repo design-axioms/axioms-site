@@ -127,7 +127,7 @@ scripts:
     <p class="text-strong">Declare surfaces like <code data-token=".surface-card">.surface-card</code>, text grades like <code data-token=".text-high">.text-high</code>, and borders like <code data-token=".border-interactive">.border-interactive</code>. Contrast is solved from the surface beneath each element across light mode, dark mode, brand tints, high contrast, and forced colors.</p>
     <div class="card-links">
       <a href="/why/index.html#color-proof">Why palettes break</a>
-      <a href="https://color.axioms.design/">Color guide &rarr;</a>
+      <a href="/color/index.html">Color guide &rarr;</a>
     </div>
   </article>
   <article aria-labelledby="layout-title">

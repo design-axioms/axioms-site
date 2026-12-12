@@ -1,5 +1,12 @@
 {
-  "categoryOrder": ["Foundations", "Layout", "Interaction", "API", "*"],
+  "categoryOrder": [
+    "Foundations",
+    "Color",
+    "Layout",
+    "Interaction",
+    "API",
+    "*"
+  ],
   "orders": {
     "Foundations": [
       ".assembled/pages/manifesto.md",
@@ -8,6 +15,9 @@
     ],
     "API": [
       ".assembled/pages/api.md",
+      "color",
+      "color/browser",
+      "color/ui",
       "layout",
       "layout/more",
       "layout/inline",

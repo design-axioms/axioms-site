@@ -6,6 +6,7 @@
   "githubRepository": "design-axioms/axioms-site",
   "stylesheets": ["assets/brand.css"],
   "githubRepositories": {
+    "pillars/color": "design-axioms/axiomatic-color",
     "pillars/layout": "design-axioms/axiomatic-layout",
     "pillars/interaction": "design-axioms/axiomatic-interaction"
   },
@@ -25,7 +26,8 @@
     {
       "id": "color",
       "label": "Color",
-      "href": "https://color.axioms.design/"
+      "href": "color/index.html",
+      "match": ["color/"]
     },
     {
       "id": "layout",
@@ -57,6 +59,24 @@
     }
   ],
   "entries": [
+    {
+      "module": "color",
+      "file": "entries/color.ts",
+      "title": "Color",
+      "githubRepository": "design-axioms/axiomatic-color"
+    },
+    {
+      "module": "color/browser",
+      "file": "entries/color-browser.ts",
+      "title": "Color · Browser",
+      "githubRepository": "design-axioms/axiomatic-color"
+    },
+    {
+      "module": "color/ui",
+      "file": "entries/color-ui.ts",
+      "title": "Color · UI",
+      "githubRepository": "design-axioms/axiomatic-color"
+    },
     {
       "module": "layout",
       "file": "entries/layout.ts",
