@@ -125,7 +125,7 @@ scripts:
   <article aria-labelledby="color-title">
     <h2 id="color-title">Color</h2>
     <p class="text-strong">Declare surfaces like <code data-token=".surface-card">.surface-card</code>, text grades like <code data-token=".text-high">.text-high</code>, and borders like <code data-token=".border-interactive">.border-interactive</code>. Contrast is solved from the surface beneath each element across light mode, dark mode, brand tints, high contrast, and forced colors.</p>
-    <axiomatic-layout class="card-links-host">
+    <axiomatic-layout>
       <nav class="card-links" aria-label="Color links" data-axm="Switcher" data-axm-attachment="tight">
         <a data-axm-atom href="/why/index.html#color-proof">Why palettes break</a>
         <a data-axm-atom href="/color/index.html">Color guide</a>
@@ -135,7 +135,7 @@ scripts:
   <article aria-labelledby="layout-title">
     <h2 id="layout-title">Layout</h2>
     <p class="text-strong">Group related items with nested <code>Switcher</code> blocks and mark leaves with <code>data-axm-atom</code>. Each group measures its own children against its own slot, so the outer row can stack while inner actions stay paired.</p>
-    <axiomatic-layout class="card-links-host">
+    <axiomatic-layout>
       <nav class="card-links" aria-label="Layout links" data-axm="Switcher" data-axm-attachment="tight">
         <a data-axm-atom href="/why/index.html#layout-proof">Why breakpoints break</a>
         <a data-axm-atom href="/layout/index.html">Layout guide</a>
@@ -146,7 +146,7 @@ scripts:
   <article aria-labelledby="interaction-title">
     <h2 id="interaction-title">Interaction</h2>
     <p class="text-strong">Author native HTML controls — links, buttons, <code>aria-pressed</code> toggles, <code>&lt;dialog&gt;</code>, and <code>popover="auto"</code> — so every browser projects them to its own input model, then verify the live DOM and focus paths in Playwright with <code>audit(page)</code>.</p>
-    <axiomatic-layout class="card-links-host">
+    <axiomatic-layout>
       <nav class="card-links" aria-label="Interaction links" data-axm="Switcher" data-axm-attachment="tight">
         <a data-axm-atom href="/why/index.html#interaction-proof">Where input breaks</a>
         <a data-axm-atom href="/interaction/index.html">Interaction guide</a>

@@ -150,15 +150,20 @@ else {
       problems.push(`Missing expected route/asset: ${rel}`);
   }
 
-  // Cascade layering and reduced-motion baseline in site.css.
+  // Cascade layering in site.css and reduced-motion baseline in brand.css.
   const siteCss = read("dist/assets/site.css");
+  const brandCss = read("dist/assets/brand.css");
   for (const [label, pattern] of [
     ["@layer axm.site.editorial", /@layer\s+axm\.site\.editorial/],
     ["@layer axm.site.instruments", /@layer\s+axm\.site\.instruments/],
-    ["prefers-reduced-motion: reduce", /prefers-reduced-motion\s*:\s*reduce/],
   ] as const) {
     if (!pattern.test(siteCss))
       problems.push(`dist/assets/site.css is missing ${label}`);
+  }
+  if (!/prefers-reduced-motion\s*:\s*reduce/.test(brandCss)) {
+    problems.push(
+      "dist/assets/brand.css is missing prefers-reduced-motion: reduce",
+    );
   }
 
   const styles =

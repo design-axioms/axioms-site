@@ -264,7 +264,6 @@ function setInspectMode(mode: InspectMode) {
   for (const radio of inspectRadios) {
     radio.checked = radio.value === mode;
   }
-  specimenStage.dataset.inspect = mode;
   scheduleProjection();
 }
 
@@ -351,9 +350,7 @@ function renderProjection() {
       const anchor = `--draft-group-${idx}`;
       const box = document.createElement("div");
       box.className =
-        el === outerSwitcher
-          ? "draft-group draft-group-outer"
-          : "draft-group draft-group-inner";
+        el === outerSwitcher ? "draft-group" : "draft-group draft-group-inner";
       box.style.left = `${r.left - overlayRect.left - 4}px`;
       box.style.top = `${r.top - overlayRect.top - 4}px`;
       box.style.width = `${r.width + 8}px`;
@@ -369,10 +366,12 @@ function renderProjection() {
     }
 
     const outerChildren = [...outerSwitcher.children].filter(
-      (c): c is HTMLElement => c instanceof HTMLElement,
+      (c): c is HTMLElement =>
+        c instanceof HTMLElement && !c.hasAttribute("data-axm-mechanical"),
     );
     const innerChildren = [...innerSwitcher.children].filter(
-      (c): c is HTMLElement => c instanceof HTMLElement,
+      (c): c is HTMLElement =>
+        c instanceof HTMLElement && !c.hasAttribute("data-axm-mechanical"),
     );
     appendGapBands(
       lensOverlay,

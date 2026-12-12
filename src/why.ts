@@ -219,14 +219,13 @@ function drawWhyStructure() {
   for (const container of [outerSw, innerSw]) {
     const dir = swDirection(container);
     const children = [...container.children].filter(
-      (c): c is HTMLElement => c instanceof HTMLElement,
+      (c): c is HTMLElement =>
+        c instanceof HTMLElement && !c.hasAttribute("data-axm-mechanical"),
     );
     const r = container.getBoundingClientRect();
     const outline = document.createElement("div");
     outline.className =
-      container === outerSw
-        ? "draft-group draft-group-outer"
-        : "draft-group draft-group-inner";
+      container === outerSw ? "draft-group" : "draft-group draft-group-inner";
     outline.style.left = `${r.left - overlayRect.left - 3}px`;
     outline.style.top = `${r.top - overlayRect.top - 3}px`;
     outline.style.width = `${r.width + 6}px`;
