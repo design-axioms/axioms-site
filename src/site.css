@@ -124,12 +124,21 @@
   }
 
   .card-links {
+    font-size: 0.9rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .card-links:not([data-axm]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .card-links[data-axm] {
     /* `data-axm-attachment="tight"` sets 0.5x on both axes; keep >= 1.25em inline
        separation between row text links until Layout's spacing algebra distinguishes
        text-link row clearance from button-group tightness. */
     --axm-gap-inline: 1.25em;
-    font-size: 0.9rem;
-    padding-block-start: 0.25rem;
   }
 
   .card-links a {
