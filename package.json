@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@design-axioms/color": "0.1.0-alpha.3",
-    "@design-axioms/color-ui": "0.1.0-alpha.4",
+    "@design-axioms/color-ui": "0.1.0-alpha.5",
     "@design-axioms/interaction": "0.1.0-alpha.2",
     "@design-axioms/layout": "0.1.0-alpha.11",
     "@playwright/test": "1.64.0",

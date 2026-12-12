@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3
       '@design-axioms/color-ui':
-        specifier: 0.1.0-alpha.4
-        version: 0.1.0-alpha.4
+        specifier: 0.1.0-alpha.5
+        version: 0.1.0-alpha.5
       '@design-axioms/interaction':
         specifier: 0.1.0-alpha.2
         version: 0.1.0-alpha.2
@@ -59,8 +59,8 @@ importers:
 
 packages:
 
-  '@design-axioms/color-ui@0.1.0-alpha.4':
-    resolution: {integrity: sha512-y9q/PjoxSU84xsYfxINKwUQ7zEgSUOlGU6sygcGtIxEXohZsQ/JTWEiWrH/bh5DFY3SO3ZBCvtO9Gg1FzPBNYw==}
+  '@design-axioms/color-ui@0.1.0-alpha.5':
+    resolution: {integrity: sha512-oF+Y2lz60yn/FdT7QfPBjD/KFIb7CmQvJKicXt9jMjPad7M7fbHHKJ1MDfYiOlksAhj0/LwWqfLywWFxgbJhRA==}
     engines: {node: '>=24'}
 
   '@design-axioms/color@0.1.0-alpha.3':
@@ -669,7 +669,7 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color-ui@0.1.0-alpha.4':
+  '@design-axioms/color-ui@0.1.0-alpha.5':
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.3
       lit: 3.3.3
