@@ -7,13 +7,12 @@
  */
 import {
   classifyColorToken,
-  createTokenPill,
   renderApcaBadge,
   type ApcaStatus,
 } from "@design-axioms/color-ui/tokens";
 import type { HighlightedSnippet } from "./snippets.generated.ts";
 
-export { createTokenPill, renderApcaBadge };
+export { renderApcaBadge };
 export type { ApcaStatus };
 
 function makeSyntaxSpan(

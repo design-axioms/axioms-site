@@ -1,7 +1,4 @@
-import { defineAxiomaticLayout } from "@design-axioms/layout";
 import { installMore } from "@design-axioms/layout/more";
-
-defineAxiomaticLayout();
 
 function req<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);

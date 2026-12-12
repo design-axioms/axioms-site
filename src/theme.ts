@@ -13,19 +13,10 @@ import {
 } from "@design-axioms/color/browser";
 import {
   initReactiveThemeController,
-  type AccessibilityRegime,
-  type ColorSchemeChoice,
   type ReactiveThemeController,
-  type ThemeState,
 } from "@design-axioms/color-ui/theme-controller";
 
 export { contrastForPair, formatOklchHex, parseKeyColor };
-export type {
-  AccessibilityRegime,
-  ColorSchemeChoice,
-  ReactiveThemeController as ThemeController,
-  ThemeState,
-};
 
 export function initSiteTheme(): ReactiveThemeController {
   const { surfaces } = DEFAULT_CONFIG;

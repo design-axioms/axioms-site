@@ -1,18 +1,10 @@
 @import "@design-axioms/color/slider.css" layer(axm.site.instruments);
+@import "@design-axioms/color-ui/controls.css";
 @import "@design-axioms/color-ui/tokens.css";
 @import "@design-axioms/color-ui/theme-popover.css";
 @import "@design-axioms/layout/more.css" layer(axm.layout);
 
 @layer axm.site.editorial {
-  .site-header .brand {
-    font: 600 1.3rem/1.15 var(--font-display, Georgia, "Iowan Old Style", serif);
-    letter-spacing: -0.03em;
-  }
-
-  .site-sections {
-    gap: clamp(0.85rem, 1.8vw, 1.5rem);
-  }
-
   button,
   select,
   textarea,
@@ -116,11 +108,6 @@
     max-inline-size: 62ch;
     font-size: 1rem;
     line-height: 1.6;
-  }
-
-  .card-links-host {
-    display: block;
-    min-inline-size: 0;
   }
 
   .card-links {
@@ -241,102 +228,36 @@
   .data-table td:first-child {
     min-inline-size: 13rem;
   }
-
-  .sr-only {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
 }
 
 @layer axm.site.instruments {
   /* --------------------------------------------------------------------------
    * Segmented native <input type="radio"> controls
+   * (core .segmented / .seg-radio / .sr-only / .mono come from color-ui/controls.css)
    * -------------------------------------------------------------------------- */
   .toolbar,
   .toolbar-left,
-  .conditions,
-  .card-header {
+  .conditions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
   }
 
-  .toolbar,
-  .card-header {
+  .toolbar {
     justify-content: space-between;
     gap: 0.65rem 1rem;
   }
 
-  .segmented,
-  .inspect-switch {
+  .inspect-switch,
+  .authored-tabs {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 2px;
+    padding: 2px;
     align-items: center;
-  }
-
-  fieldset.radio-segmented {
-    border: 0;
-    margin: 0;
-    padding: 0;
-    min-inline-size: 0;
-  }
-
-  .seg-radio {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 36px;
-    padding: 0.25rem 0.68rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in oklch, currentColor 26%, transparent);
-    background: transparent;
-    color: inherit;
-    font-size: 0.78rem;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .seg-radio input[type="radio"] {
-    appearance: none;
-    -webkit-appearance: none;
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    border-radius: inherit;
-    cursor: pointer;
-  }
-
-  .seg-radio:hover {
-    border-color: currentColor;
-  }
-
-  .seg-radio:has(input:checked) {
-    border: 2px solid currentColor;
-    font-weight: 650;
-    background: color-mix(in oklch, currentColor 9%, transparent);
-  }
-
-  .seg-radio input[type="radio"]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
+    border-radius: 6px;
+    border: 1px solid color-mix(in oklch, currentColor 16%, transparent);
+    background: color-mix(in oklch, currentColor 4%, transparent);
   }
 
   /* --------------------------------------------------------------------------
@@ -858,15 +779,6 @@
     position-area: block-end span-inline-start;
     margin-block-end: 0;
     margin-block-start: 4px;
-    position-try-fallbacks:
-      flip-inline,
-      flip-block,
-      flip-inline flip-block;
-  }
-
-  .draft-chip[data-anchor-place="above-end"] {
-    position-area: block-start span-inline-start;
-    margin-block-end: 2px;
     position-try-fallbacks:
       flip-inline,
       flip-block,
@@ -1523,13 +1435,6 @@
       border-color: GrayText;
     }
 
-    .seg-radio:has(input:checked) {
-      background: Highlight;
-      color: HighlightText;
-      border-color: Highlight;
-    }
-
-    .apca-badge,
     .badge {
       background: Canvas;
       color: CanvasText;
