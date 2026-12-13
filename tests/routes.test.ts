@@ -55,6 +55,11 @@ test("a path that only resembles a forwarded one is served here", () => {
     "/assets/color.css",
     "/assets/home.js",
     "/assets/env-control.js",
+    "/color/",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/sitemap-index.xml",
+    "/sitemap-0.xml",
     "/conceptsx",
     "/hudson",
     "/studio-notes/",
@@ -77,7 +82,7 @@ test("the previous catch-all is reported, because it captures assets", () => {
   ];
   assert.match(
     redirectProblems(catchAll).join("\n"),
-    /\/assets\/site\.js is forwarded/,
+    /\/assets\/home\.js is forwarded/,
   );
 });
 
@@ -100,7 +105,7 @@ test("dropping, redirecting elsewhere or making a rule permanent is reported", (
   }));
   assert.match(
     redirectProblems(permanent).join("\n"),
-    /\/llms\.txt must stay a temporary redirect/,
+    /\/concepts must stay a temporary redirect/,
   );
 });
 

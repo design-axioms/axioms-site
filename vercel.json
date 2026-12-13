@@ -2,8 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm build",
-  "outputDirectory": "dist",
+  "buildCommand": "pnpm build:vercel",
   "redirects": [
     {
       "source": "/:path(concepts(?:/.*)?)",
@@ -57,26 +56,6 @@
     },
     {
       "source": "/:path(alpha-limitations(?:/.*)?)",
-      "destination": "https://www.axioms.design/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/:path(llms\\.txt)",
-      "destination": "https://www.axioms.design/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/:path(llms-full\\.txt)",
-      "destination": "https://www.axioms.design/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/:path(sitemap-index\\.xml)",
-      "destination": "https://www.axioms.design/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/:path(sitemap-0\\.xml)",
       "destination": "https://www.axioms.design/:path*",
       "permanent": false
     }

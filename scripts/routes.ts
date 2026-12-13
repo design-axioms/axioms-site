@@ -44,13 +44,8 @@ export const legacyFamilies = [
   "philosophy",
   "alpha-limitations",
 ] as const;
-/** Single files at the earlier site's root. */
-export const legacyFiles = [
-  "llms.txt",
-  "llms-full.txt",
-  "sitemap-index.xml",
-  "sitemap-0.xml",
-] as const;
+/** Legacy root metadata files retired in Stage 3C (no longer forwarded). */
+export const legacyFiles = [] as const;
 
 export function readRedirects(root: string): Redirect[] {
   const config = JSON.parse(
@@ -105,7 +100,17 @@ export function redirectProblems(redirects: readonly Redirect[]): string[] {
   const forward = forwarder(redirects);
 
   // A catch-all would forward this site's own pages and assets.
-  for (const own of ["/", "/index.html", "/assets/site.js", "/essay/"]) {
+  for (const own of [
+    "/",
+    "/index.html",
+    "/assets/home.js",
+    "/color/",
+    "/layout/",
+    "/interaction/",
+    "/api/",
+    "/llms.txt",
+    "/sitemap-index.xml",
+  ]) {
     const forwarded = forward(own);
     if (forwarded)
       problems.push(`${own} is forwarded to ${forwarded.location}`);

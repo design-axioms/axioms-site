@@ -56,16 +56,26 @@ for (const [name, version] of Object.entries({
     problems.push(`${name} depends on ${local}, outside this repository`);
 }
 
-// Routing.
-const config = JSON.parse(read("vercel.json")) as { outputDirectory?: string };
+// Routing & Vercel Build Output API v3.
+const config = JSON.parse(read("vercel.json")) as {
+  buildCommand?: string;
+  outputDirectory?: string;
+};
 const redirects = readRedirects(root);
 problems.push(...redirectProblems(redirects));
 const forward = forwarder(redirects);
 
-const output = path.join(root, config.outputDirectory ?? "");
-if (config.outputDirectory !== "dist")
-  problems.push('vercel.json must publish "dist", the build output');
-else if (!fs.existsSync(path.join(output, "index.html")))
+if (config.buildCommand !== "pnpm build:vercel")
+  problems.push(
+    'vercel.json must run "pnpm build:vercel" for Build Output API v3',
+  );
+if (config.outputDirectory !== undefined)
+  problems.push(
+    "vercel.json must omit outputDirectory when emitting .vercel/output via typebook vercel-output",
+  );
+
+const output = path.join(root, "dist");
+if (!fs.existsSync(path.join(output, "index.html")))
   problems.push("dist/index.html is missing. Run the build first");
 else {
   const built = filesUnder(output);

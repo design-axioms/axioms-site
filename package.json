@@ -8,6 +8,7 @@
   "packageManager": "pnpm@10.26.2",
   "scripts": {
     "build": "node scripts/build.ts",
+    "build:vercel": "node scripts/build.ts && typebook vercel-output dist --out .vercel/output --redirects vercel.json",
     "check": "pnpm snippets:gen && tsc -p tsconfig.json",
     "format": "prettier --write scripts tests browser playwright.config.ts src documentation package.json tsconfig.json vercel.json",
     "format:check": "prettier --check scripts tests browser playwright.config.ts src documentation package.json tsconfig.json vercel.json",
@@ -33,7 +34,7 @@
     "lit": "3.3.3",
     "prettier": "3.10.1",
     "shiki": "4.0.2",
-    "typebook-docs": "0.1.0-alpha.3",
+    "typebook-docs": "0.1.0-alpha.4",
     "typescript": "7.1.0-beta"
   },
   "pnpm": {
