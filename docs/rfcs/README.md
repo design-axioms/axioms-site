@@ -4,12 +4,11 @@ This directory tracks durable architectural and contract decisions for the unifi
 
 ## Current Epic
 
-- **`0001-shared-ui-kit.md` (`3→4`):** Observe `@design-axioms/color-ui` in live use on `axioms.design` (and across Pass 3 Color docs) before freezing to `recommended`.
-- **`0002-color-migration-and-cutover.md` (`2→3`):** Implement Stage 3A–3C: port Color's 6 interactive instruments and static compilers into `@design-axioms/color-ui`, mount Color docs and nested API under `axioms.design`, enable `typebook vercel-output` live type unfolding, cut `color.axioms.design` and `layout.axioms.design` over via 308 redirects, and retire VitePress/Vue 3.
+- **`0002-color-migration-and-cutover.md` (`3→4`):** Observe live type unfolding (`typebook vercel-output`), the six `@design-axioms/color-ui` instruments, and the `color.axioms.design` / `layout.axioms.design` `308` cutovers in production before freezing to `recommended`.
 
 ## Architecture Map
 
 - **Shared UI & Theme Controls:**
-  - [RFC 0001: `@design-axioms/color-ui` — Shared Static Token Kit and Lazy Lit Environment Popover](0001-shared-ui-kit.md) (`stage: available`; canon in [docs/canon/color-ui.md](../canon/color-ui.md)) — static Light-DOM token/badge HTML+CSS contract and lazy Lit `<axm-theme-popover>` over one singleton `ReactiveTheme` controller.
+  - [RFC 0001: `@design-axioms/color-ui` — Shared Static Token Kit and Lazy Lit Environment Popover](0001-shared-ui-kit.md) (`stage: recommended`; canon in [docs/canon/color-ui.md](../canon/color-ui.md)) — static Light-DOM token/badge HTML+CSS contract, zero-solver `./theme-store`, and lazy Lit `<axm-theme-popover>` over one singleton `ReactiveTheme` controller.
 - **Pillar Consolidation & Cutover:**
-  - [RFC 0002: Color Migration, Interactive Instruments, Live Type Unfolding, and Subdomain Cutovers](0002-color-migration-and-cutover.md) (`stage: accepted`) — brings `axiomatic-color` onto `axioms.design/color/**`, ports its interactive instruments to `@design-axioms/color-ui`, enables `typebook vercel-output`, and retires VitePress/Vue 3.
+  - [RFC 0002: Color Migration, Interactive Instruments, Live Type Unfolding, and Subdomain Cutovers](0002-color-migration-and-cutover.md) (`stage: available`; canon in [docs/canon/README.md](../canon/README.md) and [docs/canon/color-ui.md](../canon/color-ui.md)) — mounted `axiomatic-color` under `axioms.design/color/**`, ported its 6 interactive instruments to `@design-axioms/color-ui`, enabled `typebook vercel-output`, cut over `color.axioms.design` and `layout.axioms.design` via `308` redirects, and retired VitePress/Vue 3.
