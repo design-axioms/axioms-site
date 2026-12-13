@@ -2,6 +2,7 @@
 @import "@design-axioms/color-ui/controls.css";
 @import "@design-axioms/color-ui/tokens.css";
 @import "@design-axioms/color-ui/theme-popover.css";
+@import "@design-axioms/layout/style.css" layer(axm.layout);
 @import "@design-axioms/layout/more.css" layer(axm.layout);
 
 @layer axm.site.editorial {
@@ -121,13 +122,6 @@
     gap: 0.25rem 1.25rem;
   }
 
-  .card-links[data-axm] {
-    /* `data-axm-attachment="tight"` sets 0.5x on both axes; keep >= 1.25em inline
-       separation between row text links until Layout's spacing algebra distinguishes
-       text-link row clearance from button-group tightness. */
-    --axm-gap-inline: 1.25em;
-  }
-
   .card-links a {
     display: inline-flex;
     align-items: center;
@@ -138,7 +132,7 @@
     white-space: nowrap;
   }
 
-  @media (pointer: coarse) {
+  @media (any-pointer: coarse) {
     .card-links a {
       min-block-size: 44px;
     }

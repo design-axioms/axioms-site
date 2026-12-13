@@ -7,7 +7,7 @@ import {
   DEFAULT_CARD_APCA,
   HIGHLIGHTED_SNIPPETS,
 } from "./snippets.generated.ts";
-import { getSiteThemeStore } from "./theme-state.ts";
+import { getThemeStore } from "@design-axioms/color-ui/theme-store";
 import {
   renderApcaBadge,
   renderHighlightedSnippet,
@@ -18,7 +18,7 @@ import {
 type ColorRuntime = typeof import("./theme.ts");
 
 defineAxiomaticLayout();
-const siteTheme = getSiteThemeStore();
+const siteTheme = getThemeStore();
 
 function req<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
