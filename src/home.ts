@@ -4,7 +4,7 @@ import {
   buildAgentYaml,
 } from "@design-axioms/interaction/auditor";
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
-import { getSiteThemeStore } from "./theme-state.ts";
+import { getThemeStore } from "@design-axioms/color-ui/theme-store";
 import {
   renderHighlightedSnippet,
   renderHighlightedYaml,
@@ -12,7 +12,7 @@ import {
 } from "./tokens.ts";
 
 defineAxiomaticLayout();
-const siteTheme = getSiteThemeStore();
+const siteTheme = getThemeStore();
 
 // Lazy-load the browser color solver only if sessionStorage holds custom Brand/Accent.
 if (siteTheme.hasCustomKeyColors()) {
