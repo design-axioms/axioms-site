@@ -1,5 +1,5 @@
 ---
-stage: accepted
+stage: available
 ---
 
 # RFC: Color Migration, Interactive Instruments, Live Type Unfolding, and Subdomain Cutovers
