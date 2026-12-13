@@ -51,8 +51,8 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       typebook-docs:
-        specifier: 0.1.0-alpha.3
-        version: 0.1.0-alpha.3
+        specifier: 0.1.0-alpha.4
+        version: 0.1.0-alpha.4
       typescript:
         specifier: 7.1.0-beta
         version: 7.1.0-beta
@@ -623,8 +623,8 @@ packages:
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
-  typebook-docs@0.1.0-alpha.3:
-    resolution: {integrity: sha512-ckUDaYsDaFk7HWLeqnVf2rHCl/dUe2rP8lFy+ZSV3gYQny9uY3lvqKEF7lTsUWCm3kdwnNrTYJJ4RwuJkPhFCQ==}
+  typebook-docs@0.1.0-alpha.4:
+    resolution: {integrity: sha512-UUG6pnnfngs5lEf6Ay+HZh5lH2AktfT0awPXH5LCTgBB+JB+IymLqkEoc+MR4od7wOdWWVb0HqyK5RKxmpEQSA==}
     engines: {node: 24.x}
     hasBin: true
 
@@ -1175,7 +1175,7 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  typebook-docs@0.1.0-alpha.3:
+  typebook-docs@0.1.0-alpha.4:
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.3
       markdown-it: 14.3.2
