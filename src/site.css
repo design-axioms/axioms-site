@@ -78,6 +78,37 @@
     text-decoration: underline;
   }
 
+  /* Quiet zero-JS architectural figures for the Manifesto */
+  .manifesto-figure {
+    margin: 2rem 0;
+    padding: 1.25rem 1.35rem 1rem;
+    border: 1px solid color-mix(in oklch, currentColor 16%, transparent);
+    border-radius: 6px;
+    background: color-mix(in oklch, currentColor 2.5%, transparent);
+  }
+
+  .manifesto-figure svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    color: inherit;
+    overflow: visible;
+  }
+
+  .manifesto-figure figcaption {
+    margin-block-start: 0.75rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    opacity: 0.72;
+  }
+
+  @media (forced-colors: active) {
+    .manifesto-figure {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+  }
+
   /* Three pillar summary cards on / */
   .pillars-grid {
     display: grid;

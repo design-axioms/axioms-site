@@ -25,5 +25,143 @@
       "interaction/playwright",
       "interaction/auditor"
     ]
+  },
+  "modules": {
+    "color": {
+      "Solve & Emit": [
+        "solve",
+        "generateCSS",
+        "generateHTML",
+        "DEFAULT_CONFIG"
+      ],
+      "Contrast & Color Math": [
+        "contrastForPair",
+        "parseKeyColor",
+        "formatOklchHex",
+        "deriveHcScale"
+      ],
+      "Thresholds & Constants": [
+        "TEXT_GRADES",
+        "TEXT_GRADES_HIGH_CONTRAST",
+        "DISTINCTION_THRESHOLD_DEFAULT",
+        "SAFETY_MARGINS",
+        "DEAD_ZONE"
+      ],
+      "Types": [
+        "SolverConfig",
+        "SolverOutput",
+        "Context",
+        "Oklch",
+        "Mode",
+        "Polarity",
+        "SurfaceRole"
+      ]
+    },
+    "color/browser": {
+      "Reactive Theme": [
+        "createReactiveTheme",
+        "createThemeBuilder",
+        "getSystemStyleSheet"
+      ],
+      "Slider Element": ["registerColorSlider", "ColorSlider"]
+    },
+    "color/ui": {
+      "Theme Store & Popover": [
+        "getThemeStore",
+        "initReactiveThemeController",
+        "mountEnvironmentControl",
+        "defineThemePopover",
+        "AxmThemePopover",
+        "DEFAULT_BRAND",
+        "DEFAULT_ACCENT",
+        "NEUTRAL_HEX",
+        "ColorSchemeChoice",
+        "AccessibilityRegime"
+      ],
+      "Static Token & APCA Kit": [
+        "compileColorDocMarkup",
+        "classifyColorToken",
+        "renderTokenPillHtml",
+        "createTokenPill",
+        "renderApcaBadgeHtml",
+        "renderApcaBadge",
+        "resolveApcaStatus",
+        "apcaBadgeClasses",
+        "escapeHtml",
+        "ApcaBadgeOptions",
+        "ApcaStatus"
+      ],
+      "Interactive Instruments": [
+        "defineColorInstruments",
+        "AxmSurfaceTile",
+        "AxmSurfaceMap",
+        "AxmTaperCurve",
+        "AxmPreferencesPreview",
+        "AxmValidityGrid",
+        "AxmPaletteGrid"
+      ]
+    },
+    "layout": {
+      "Custom Element & Registration": [
+        "AxiomaticLayout",
+        "defineAxiomaticLayout",
+        "registerAuthoredComposition"
+      ],
+      "Shell Events": ["ShellChangeDetail"]
+    },
+    "layout/more": {
+      "Overflow Row": ["installMore", "partAttribute", "disclosingAttribute"]
+    },
+    "layout/inline": {
+      "Inline Breaking": ["installInline", "InlineMode"]
+    },
+    "interaction": {
+      "Entry Points": [
+        "audit",
+        "auditSnapshot",
+        "serializeAuditSnapshot",
+        "buildAgentYaml",
+        "AUDIT_RULES"
+      ]
+    },
+    "interaction/playwright": {
+      "Playwright Runner": ["audit"]
+    },
+    "interaction/auditor": {
+      "Snapshot & Reporting": [
+        "auditSnapshot",
+        "serializeAuditSnapshot",
+        "buildAgentYaml",
+        "AUDIT_RULES",
+        "AuditSnapshotResult",
+        "AuditResultItem",
+        "AuditRuleId",
+        "AuditCategory",
+        "AuditScope"
+      ],
+      "Target & Geometry Checks": [
+        "computeTargetSeparation",
+        "wcag258CircleCollides",
+        "circleIntersectsRect",
+        "computeSpatialNavNext",
+        "computeHashDestinationAudit",
+        "computeSwitchScanStats",
+        "BoxRect",
+        "TargetSeparationResult",
+        "HashDestinationAudit",
+        "SwitchScanStats"
+      ],
+      "DOM & Semantics Recovery": [
+        "recoverAuditSurface",
+        "AuditSurface",
+        "INTERACTIVE_SELECTOR",
+        "getEffectiveRole",
+        "getAccessibleName",
+        "isElementVisible",
+        "isElementDisabled",
+        "isNativelyDisabled",
+        "isAriaDisabled"
+      ]
+    }
   }
 }

@@ -6,6 +6,7 @@ import {
   renderTokenPillHtml,
 } from "@design-axioms/color-ui/tokens";
 import { readText, writeText, yamlFrontmatter } from "./io.ts";
+import { injectManifestoDiagrams } from "./manifesto-diagrams.ts";
 
 function relativizeEditorialHtmlLinks(
   markdown: string,
@@ -69,10 +70,10 @@ export function stageEditorialPages(root: string, assembled: string): void {
     );
   }
 
-  // Publish docs/MANIFESTO.md verbatim (zero prose edits, zero em dashes, 0 KB theme/shell JS).
-  const manifestoProse = readText(
-    path.join(root, "docs/MANIFESTO.md"),
-  ).trimEnd();
+  // Publish docs/MANIFESTO.md prose verbatim with quiet zero-JS architectural figures (0 KB JS).
+  const manifestoProse = injectManifestoDiagrams(
+    readText(path.join(root, "docs/MANIFESTO.md")).trimEnd(),
+  );
   const manifestoColophon = [
     '<div class="editorial-colophon specimen-wide border-decorative text-subtle">',
     '  <a href="https://github.com/design-axioms">Axiomatic on GitHub</a>',
