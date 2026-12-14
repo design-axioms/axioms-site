@@ -90,7 +90,7 @@ Interfaces shift constantly while someone is using them. Themes invert, containe
 
 Those shifts should preserve the user's place (element identity, keyboard focus, text selection, scroll position, and in-progress text entry) instead of tearing down subtrees and making the person find their way back. When a change genuinely removes or disables the control someone is standing on, like an overflow button disappearing as a toolbar widens or a Move Up button hitting the top of a list, that operation owns handing focus forward cleanly.
 
-### 4. Looking around should not commit
+### 4. Let people look around before they commit
 
 With a mouse, your eyes scan a list or toolbar for free, and only a click commits an action. With a keyboard, screen reader, switch device, or game controller, moving focus *is* how you look around.
 
