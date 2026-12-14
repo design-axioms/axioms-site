@@ -9,32 +9,32 @@ category: API
 
 # API Reference
 
-Package-scoped TypeScript API documentation generated directly from the published source entry points of Axiomatic's packages, paired with the full source explorer.
+Package-scoped TypeScript API documentation generated directly from the published source entry points of Axiomatic's packages, with live type unfolding and a full cross-referenced source explorer.
 
-## Layout (`@design-axioms/layout`)
+## Color
 
-Intrinsic responsive layout primitives, DOM-preserving overflow admission, and proportional inline breaking:
+Constraint-solved perceptual contrast, `light-dark()` surfaces, and Light-DOM color UI.
 
-- **[Layout](/modules/layout.html)** (`@design-axioms/layout`) — `<axiomatic-layout>`, `defineAxiomaticLayout()`, `registerAuthoredComposition()`, `Stack`, `Shelf`, `Switcher`, `PairList`, and `Shell`.
-- **[Layout · More](/modules/layout/more.html)** (`@design-axioms/layout/more`) — `installMore()` for native `popover="auto"` overflow rows using `ParentNode.moveBefore()` where available.
-- **[Layout · Inline](/modules/layout/inline.html)** (`@design-axioms/layout/inline`) — `installInline()` for proportional and monospace Wadler-Lindig inline breaking without DOM text mutation.
+- **[Color](/modules/color.html)** (`@design-axioms/color` · _Build-time / pure JS_) — Core APCA contrast solver (`solve()`, `generateCSS()`, `generateHTML()`, `DEFAULT_CONFIG`), perceptual contrast math (`contrastForPair()`, `parseKeyColor()`, `formatOklchHex()`), and solver configuration types.
+- **[Color · Browser](/modules/color/browser.html)** (`@design-axioms/color/browser` · _Browser runtime_) — Live stylesheet adoption (`createReactiveTheme()`, `createThemeBuilder()`, `getSystemStyleSheet()`) for interactive theme exploration.
+- **[Color · UI](/modules/color/ui.html)** (`@design-axioms/color-ui` · _0 KB static kit + lazy Lit_) — Build-time Light-DOM token pills and APCA contrast badges, the zero-solver `./theme-store` singleton, lazy `<axm-theme-popover>`, and the six interactive Color instruments.
 
-## Interaction (`@design-axioms/interaction`)
+## Layout
 
-Dev-time read-only interaction auditing for Playwright and in-browser snapshots (0 KB client runtime):
+Intrinsic responsive layout primitives, DOM-preserving overflow admission, and proportional inline breaking.
 
-- **[Interaction](/modules/interaction.html)** (`@design-axioms/interaction`) — combined package entry point re-exporting both the Playwright harness and browser snapshot auditor.
-- **[Interaction · Playwright](/modules/interaction/playwright.html)** (`@design-axioms/interaction/playwright`) — Node-side `audit(page, options)` runner for Layer 1a static checks and Layer 1b behavioral probes.
-- **[Interaction · Auditor](/modules/interaction/auditor.html)** (`@design-axioms/interaction/auditor`) — zero-mutation browser snapshot API (`auditSnapshot`, `serializeAuditSnapshot`, `buildAgentYaml`, `AUDIT_RULES`).
+- **[Layout](/modules/layout.html)** (`@design-axioms/layout` · _Pure CSS + tiny shared observer_) — `<axiomatic-layout>`, `defineAxiomaticLayout()`, and `registerAuthoredComposition()` coordinating `Stack`, `Shelf`, `Switcher`, `PairList`, and `Shell`.
+- **[Layout · More](/modules/layout/more.html)** (`@design-axioms/layout/more` · _Optional overflow module_) — `installMore()` for native `popover="auto"` overflow rows using `ParentNode.moveBefore()` where available.
+- **[Layout · Inline](/modules/layout/inline.html)** (`@design-axioms/layout/inline` · _Optional inline module_) — `installInline()` for proportional and monospace Wadler-Lindig inline breaking without DOM text mutation.
 
-## Color (`@design-axioms/color`)
+## Interaction
 
-Constraint-solved perceptual contrast, `light-dark()` surfaces, and Lit color instruments:
+Dev-time read-only interaction auditing for Playwright and in-browser snapshots (_0 KB client runtime_).
 
-- **[Color](/modules/color.html)** (`@design-axioms/color`) — `solve()`, `generateCSS()`, `contrastForPair()`, `DEFAULT_CONFIG`, and surface/grade/border types.
-- **[Color · Browser](/modules/color/browser.html)** (`@design-axioms/color/browser`) — `createReactiveTheme()`, `createThemeBuilder()`, `formatOklchHex()`, and `parseKeyColor()`.
-- **[Color · UI](/modules/color/ui.html)** (`@design-axioms/color-ui`) — static Light-DOM token pills, APCA contrast badges, lazy Lit `<axm-theme-popover>`, and interactive Color instruments.
+- **[Interaction](/modules/interaction.html)** (`@design-axioms/interaction`) — Combined package entry point re-exporting both the Playwright harness and the browser snapshot auditor.
+- **[Interaction · Playwright](/modules/interaction/playwright.html)** (`@design-axioms/interaction/playwright` · _Node / test runner_) — `audit(page, options)` for Layer 1a static invariants and Layer 1b resize, close-request, and focus-return probes.
+- **[Interaction · Auditor](/modules/interaction/auditor.html)** (`@design-axioms/interaction/auditor` · _Read-only browser snapshot_) — Zero-mutation snapshot and geometry helpers (`auditSnapshot()`, `computeTargetSeparation()`, `wcag258CircleCollides()`, `buildAgentYaml()`, `AUDIT_RULES`).
 
 ## Source Explorer
 
-- **[Browse published source files](/files/index.html)** — inspect the TypeScript modules directly with cross-referenced symbol definitions.
+- **[Browse published source files](/files/index.html)** — Inspect the TypeScript modules directly with live type inspection and cross-referenced symbol definitions.
