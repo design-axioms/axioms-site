@@ -35,15 +35,23 @@ function discoverManifestPaths(root: string): string[] {
 }
 
 function loadManifests(root: string): FeatureManifest[] {
-  const out: FeatureManifest[] = [];
+  // Ordered highest-to-lowest precedence: live submodule/installed manifests
+  // win over the checked-in `documentation/nightly-manifests.json` snapshot.
+  const byPackage = new Map<string, FeatureManifest>();
   for (const p of discoverManifestPaths(root)) {
     const raw = JSON.parse(fs.readFileSync(p, "utf8")) as
       | FeatureManifest
       | FeatureManifest[];
-    if (Array.isArray(raw)) out.push(...raw);
-    else if (raw && raw.schemaVersion === 1 && raw.features) out.push(raw);
+    const entries = Array.isArray(raw) ? raw : [raw];
+    for (const manifest of entries) {
+      if (manifest && manifest.schemaVersion === 1 && manifest.features) {
+        if (!byPackage.has(manifest.package)) {
+          byPackage.set(manifest.package, manifest);
+        }
+      }
+    }
   }
-  return out;
+  return Array.from(byPackage.values());
 }
 
 /**
