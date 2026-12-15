@@ -19,6 +19,7 @@
     "../.assembled/color/index.md",
     "../.assembled/layout/index.md",
     "../.assembled/interaction/index.md",
-    "../.assembled/pages/api.md"
+    "../.assembled/pages/api.md",
+    "../.assembled/pages/nightly.md"
   ]
 }

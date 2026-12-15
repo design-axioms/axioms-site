@@ -38,3 +38,4 @@ Dev-time read-only interaction auditing for Playwright and in-browser snapshots 
 ## Source Explorer
 
 - **[Browse published source files](/files/index.html)** — Inspect the TypeScript modules directly with live type inspection and cross-referenced symbol definitions.
+- **[Nightly experiments](/nightly/index.html)** — Cross-organization catalog of nightly-only feature flags (`AXM_*`) that are physically absent from stable builds.

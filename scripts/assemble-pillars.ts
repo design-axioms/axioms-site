@@ -12,6 +12,7 @@ import { stageColorPillar } from "./pillars/color.ts";
 import { stageEditorialPages } from "./pillars/editorial.ts";
 import { stageInteractionPillar } from "./pillars/interaction.ts";
 import { stageLayoutPillar } from "./pillars/layout.ts";
+import { stageNightlyCatalog } from "./pillars/nightly.ts";
 
 function assertSubmodulesPresent(root: string): void {
   const required = [
@@ -42,6 +43,7 @@ export async function assemblePillars(root: string): Promise<void> {
     fs.rmSync(path.join(assembled, sub), { recursive: true, force: true });
   }
   stageEditorialPages(root, assembled);
+  stageNightlyCatalog(root, assembled);
   await stageColorPillar(root, assembled);
   stageLayoutPillar(root, assembled);
   await stageInteractionPillar(root, assembled);

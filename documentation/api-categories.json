@@ -23,7 +23,8 @@
       "layout/inline",
       "interaction",
       "interaction/playwright",
-      "interaction/auditor"
+      "interaction/auditor",
+      ".assembled/pages/nightly.md"
     ]
   },
   "modules": {
