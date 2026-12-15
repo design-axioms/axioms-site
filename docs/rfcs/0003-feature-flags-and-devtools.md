@@ -156,9 +156,11 @@ All 5 experimental checks emit a shared `Finding<Evidence>` payload carrying `sc
 
 ## Unresolved Questions
 
-- **Before Stage 2:** Should `@design-axioms/features` live in its own tiny repo (`design-axioms/axiomatic-features`) or as a second workspace package inside `design-axioms/axiomatic-devtools` (`packages/features`) until a second pillar repo adopts it?
-- **During Stage 2:** Exact `esbuild` plugin vs. thin build-script helper for generating channel-filtered `package.json` `exports` and `.d.ts` entrypoints cleanly with `release-plan`.
-- **During Stage 3:** Which of the 5 nightly DevTools checks achieve low enough false-positive rates on `daily`, `axioms.design`, and `locald-dashboard` to graduate first (likely `AXM_DEVTOOLS_STICKY_VIEWPORT` and `AXM_DEVTOOLS_ATOM_CONTRACT`).
+- **Settled for Stage 1→2:**
+  - `@design-axioms/features` starts as `packages/features` inside `design-axioms/axiomatic-devtools` (sharing workspace + CI) and can be extracted to `design-axioms/axiomatic-features` later if a second pillar repo wants independent ownership.
+  - Build-time stripping uses generated typed boolean constants (`features.generated.ts`) + channel-filtered `esbuild` `define` maps, building `./experimental/*` entrypoints only when `AXM_CHANNEL=nightly` and verifying physical absence in `stable` builds via CI.
+  - The live `<axm-devtools>` overlay ships as a zero-dependency Shadow DOM custom element at `@design-axioms/devtools/overlay` so it works on any app without polluting host styles or `engine.ts` audits.
+- **During Stage 3:** Which of the 5 nightly DevTools checks achieve low enough false-positive rates on `daily`, `axioms.design`, and `locald-dashboard` to graduate first (starting with `AXM_DEVTOOLS_STICKY_VIEWPORT` and `AXM_DEVTOOLS_SIBLING_COHERENCE`).
 
 ## Future Possibilities
 
