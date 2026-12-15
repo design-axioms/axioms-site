@@ -18,8 +18,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.12
-        version: 0.1.0-alpha.12
+        specifier: 0.1.0-alpha.14
+        version: 0.1.0-alpha.14
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -51,8 +51,8 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       typebook-docs:
-        specifier: 0.1.0-alpha.4
-        version: 0.1.0-alpha.4
+        specifier: 0.1.0-alpha.5
+        version: 0.1.0-alpha.5
       typescript:
         specifier: 7.1.0-beta
         version: 7.1.0-beta
@@ -70,8 +70,8 @@ packages:
   '@design-axioms/interaction@0.1.0-alpha.3':
     resolution: {integrity: sha512-RkjHwueLKSY/OCO0unrfW6Ur0iPlpI2rVrVy80Axv+D3oWB5Qpmyw9Urgsh8hIu8BUyM6U1SiKE06peonbBqQQ==}
 
-  '@design-axioms/layout@0.1.0-alpha.12':
-    resolution: {integrity: sha512-BCiAQQvIUtQ+N93/ySAUiebWEqgJ6KmcmAOOqcF6ewMfKdOpU2pOq8c/O1ZSc2WFLai9c9aR4swgB6jBwzv0rw==}
+  '@design-axioms/layout@0.1.0-alpha.14':
+    resolution: {integrity: sha512-VRcdBRA1ckCreHrv7mjG/LoBr720iwFcGV58/RPY4JQPN1KDcvmgtanpur3Y7aGk3dNbghPao4nJfsTrqZaIcQ==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -623,8 +623,8 @@ packages:
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
-  typebook-docs@0.1.0-alpha.4:
-    resolution: {integrity: sha512-UUG6pnnfngs5lEf6Ay+HZh5lH2AktfT0awPXH5LCTgBB+JB+IymLqkEoc+MR4od7wOdWWVb0HqyK5RKxmpEQSA==}
+  typebook-docs@0.1.0-alpha.5:
+    resolution: {integrity: sha512-/zTh9WVMxmjMEIbAg69h9KQc9aTgT6B56/WfoeZ+RGQUV1So5RW9nPoD7f9XlxqL+bKblSovsaWBqAZbuyBtnA==}
     engines: {node: 24.x}
     hasBin: true
 
@@ -689,7 +689,7 @@ snapshots:
     dependencies:
       dom-accessibility-api: 0.7.1
 
-  '@design-axioms/layout@0.1.0-alpha.12': {}
+  '@design-axioms/layout@0.1.0-alpha.14': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -1175,7 +1175,7 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  typebook-docs@0.1.0-alpha.4:
+  typebook-docs@0.1.0-alpha.5:
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.3
       markdown-it: 14.3.2
