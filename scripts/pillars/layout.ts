@@ -65,11 +65,25 @@ function rewriteLayoutChapter(
 function rewriteLayoutResearch(raw: string, layoutPin: string): string {
   return (
     raw
-      .replace(/\]\(CSS-FIRST-AXIOMS\.md(#[^)]+)?\)/g, "](css-first-axioms.md$1)")
-      .replace(/\]\(CSS-FIRST-RUNTIME\.md(#[^)]+)?\)/g, "](css-first-runtime.md$1)")
       .replace(
-        /\]\(SIZING-AND-COMPOSITION\.md(#[^)]+)?\)/g,
+        /\]\((?:\.\/)?CSS-FIRST-AXIOMS\.md(#[^)]+)?\)/g,
+        "](css-first-axioms.md$1)",
+      )
+      .replace(
+        /\]\((?:\.\/)?CSS-FIRST-RUNTIME\.md(#[^)]+)?\)/g,
+        "](css-first-runtime.md$1)",
+      )
+      .replace(
+        /\]\((?:\.\/)?SIZING-AND-COMPOSITION\.md(#[^)]+)?\)/g,
         "](sizing-and-composition.md$1)",
+      )
+      .replace(
+        /\]\((?:\.\/)?SPACING-ALGEBRA\.md(#[^)]+)?\)/g,
+        "](spacing-algebra.md$1)",
+      )
+      .replace(
+        /\]\((?:\.\/)?DENSE-INTERACTIVE-CHROME\.md(#[^)]+)?\)/g,
+        "](dense-interactive-chrome.md$1)",
       )
       .replace(
         /\]\(\.\.\/(packages|documentation|experiments|tests|scripts)\/([^)#]+)(#[^)]+)?\)/g,
@@ -107,8 +121,10 @@ export function stageLayoutPillar(root: string, assembled: string): void {
     "## Research essays & API",
     "",
     "- [CSS-First Axioms](research/css-first-axioms.md) — implementation baseline and CSS-first ownership boundaries.",
-    "- [CSS-First Runtime](research/css-first-runtime.md) — minimal coordination architecture for `Switcher`, `PairList`, `Shell`, and `More`.",
+    "- [CSS-First Runtime](research/css-first-runtime.md) — minimal coordination architecture for `Switcher`, `Grid`, `PairList`, `Shell`, and `More`.",
     "- [Sizing & Composition](research/sizing-and-composition.md) — equal tracks, readable text ceilings, and disclosure studies.",
+    "- [Spacing Algebra](research/spacing-algebra.md) — pure-CSS attachment progression, framing rules, and enclosure balance.",
+    "- [Dense Interactive Chrome](research/dense-interactive-chrome.md) — optical air ratio boundary, 6-primitive distillation, and 2-edge full-bleed tree recipes.",
     "- [Bring your own content](/layout/byoc/index.html) — standalone experiment applying `@design-axioms/layout` to application-owned HTML.",
     "- [Layout TypeScript API](/api/index.html) — exported types and functions for `@design-axioms/layout`, `/more`, and `/inline`.",
     "",
@@ -135,6 +151,8 @@ export function stageLayoutPillar(root: string, assembled: string): void {
         "CSS-First Axioms": "research/css-first-axioms.md",
         "CSS-First Runtime": "research/css-first-runtime.md",
         "Sizing & Composition": "research/sizing-and-composition.md",
+        "Spacing Algebra": "research/spacing-algebra.md",
+        "Dense Interactive Chrome": "research/dense-interactive-chrome.md",
       },
     }) +
       overviewRaw +
@@ -178,6 +196,12 @@ export function stageLayoutPillar(root: string, assembled: string): void {
       "SIZING-AND-COMPOSITION.md",
       "sizing-and-composition",
       "Sizing & Composition",
+    ],
+    ["SPACING-ALGEBRA.md", "spacing-algebra", "Spacing Algebra"],
+    [
+      "DENSE-INTERACTIVE-CHROME.md",
+      "dense-interactive-chrome",
+      "Dense Interactive Chrome",
     ],
   ];
 

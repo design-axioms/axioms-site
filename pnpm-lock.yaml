@@ -18,8 +18,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.14
-        version: 0.1.0-alpha.14
+        specifier: 0.1.0-alpha.17
+        version: 0.1.0-alpha.17
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -70,8 +70,8 @@ packages:
   '@design-axioms/interaction@0.1.0-alpha.3':
     resolution: {integrity: sha512-RkjHwueLKSY/OCO0unrfW6Ur0iPlpI2rVrVy80Axv+D3oWB5Qpmyw9Urgsh8hIu8BUyM6U1SiKE06peonbBqQQ==}
 
-  '@design-axioms/layout@0.1.0-alpha.14':
-    resolution: {integrity: sha512-VRcdBRA1ckCreHrv7mjG/LoBr720iwFcGV58/RPY4JQPN1KDcvmgtanpur3Y7aGk3dNbghPao4nJfsTrqZaIcQ==}
+  '@design-axioms/layout@0.1.0-alpha.17':
+    resolution: {integrity: sha512-hVsLbbXwXo4PoB+UVbM0PRhAyGelA2Xuw4lLwErbZhkBUSgLi5hzQFB3JebgekhRirwiThTyBmhNZcZmgj0JJg==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -689,7 +689,7 @@ snapshots:
     dependencies:
       dom-accessibility-api: 0.7.1
 
-  '@design-axioms/layout@0.1.0-alpha.14': {}
+  '@design-axioms/layout@0.1.0-alpha.17': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
