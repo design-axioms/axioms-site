@@ -41,7 +41,7 @@ scripts:
         </tr>
         <tr>
           <td><strong>Layout</strong><br /><code class="nowrap">@design-axioms/layout</code></td>
-          <td>Groups (<code data-token="data-axm=Switcher">Switcher</code>, <code data-token="data-axm=Stack">Stack</code>, <code data-token="data-axm=Shelf">Shelf</code>, <code>PairList</code>, <code>Shell</code>), <code data-token="data-axm-atom">data-axm-atom</code>, optional <code>More</code> overflow &amp; <code>InlineSwitcher</code></td>
+          <td>Groups (<code data-token="data-axm=Stack">Stack</code>, <code data-token="data-axm=Shelf">Shelf</code>, <code>Cluster</code>, <code data-token="data-axm=Switcher">Switcher</code>, <code>Grid</code>, <code>PairList</code>, <code>Shell</code>), <code data-token="data-axm-atom">data-axm-atom</code>, optional <code>More</code> overflow &amp; <code>InlineSwitcher</code></td>
           <td>Per-group inline-size measurement and DOM-preserving overflow reparenting</td>
           <td>Zero dependencies</td>
         </tr>
