@@ -63,8 +63,7 @@
         "createReactiveTheme",
         "createThemeBuilder",
         "getSystemStyleSheet"
-      ],
-      "Slider Element": ["registerColorSlider", "ColorSlider"]
+      ]
     },
     "color/ui": {
       "Theme Store & Popover": [
