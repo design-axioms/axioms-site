@@ -51,6 +51,12 @@ scripts:
           <td>Dev-time Playwright auditor (<code data-token="audit()">audit(page)</code>) plus documented HTML/CSS patterns</td>
           <td>0 KB client runtime (devDependency)</td>
         </tr>
+        <tr>
+          <td><strong>DevTools</strong><br /><code class="nowrap">@design-axioms/devtools</code></td>
+          <td>Your existing app routes — audited in CI via <code>auditUrl()</code> / <code>axm-devtools</code> or inspected live via <code>&lt;axm-devtools&gt;</code></td>
+          <td>Multi-viewport overflow, <code>200%</code> zoom readiness, Spacing Algebra gap provenance, path-independence latches, coarse-pointer interaction checks, and opt-in nightly heuristics</td>
+          <td>0 KB production runtime (devDependency + Shadow DOM overlay)</td>
+        </tr>
       </tbody>
     </table>
   </div>

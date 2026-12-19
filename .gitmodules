@@ -7,3 +7,6 @@
 [submodule "pillars/color"]
 	path = pillars/color
 	url = https://github.com/design-axioms/axiomatic-color.git
+[submodule "pillars/devtools"]
+	path = pillars/devtools
+	url = https://github.com/design-axioms/axiomatic-devtools.git

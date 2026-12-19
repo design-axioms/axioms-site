@@ -33,6 +33,11 @@
     "pillars/layout/packages/layout/inline.ts",
     "pillars/interaction/packages/interaction/index.ts",
     "pillars/interaction/packages/interaction/playwright.ts",
-    "pillars/interaction/packages/interaction/auditor.ts"
+    "pillars/interaction/packages/interaction/auditor.ts",
+    "pillars/devtools/packages/devtools/env.d.ts",
+    "pillars/devtools/packages/devtools/index.ts",
+    "pillars/devtools/packages/devtools/playwright.ts",
+    "pillars/devtools/packages/devtools/overlay.ts",
+    "pillars/devtools/packages/features/index.ts"
   ]
 }

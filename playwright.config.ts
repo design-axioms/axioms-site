@@ -24,6 +24,7 @@ export default defineConfig({
         webServer: {
           command: "node scripts/serve.ts --port 8176 --once",
           url: previewURL,
+          timeout: 120_000,
         },
       }),
 });

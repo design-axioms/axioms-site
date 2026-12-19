@@ -9,17 +9,20 @@ importers:
   .:
     devDependencies:
       '@design-axioms/color':
-        specifier: 0.1.0-alpha.3
-        version: 0.1.0-alpha.3
+        specifier: 0.1.0-alpha.5
+        version: 0.1.0-alpha.5
       '@design-axioms/color-ui':
-        specifier: 0.1.0-alpha.7
-        version: 0.1.0-alpha.7
+        specifier: 0.1.0-alpha.9
+        version: 0.1.0-alpha.9
+      '@design-axioms/devtools':
+        specifier: 0.1.0-alpha.6
+        version: 0.1.0-alpha.6(@playwright/test@1.64.0)
       '@design-axioms/interaction':
-        specifier: 0.1.0-alpha.3
-        version: 0.1.0-alpha.3
+        specifier: 0.1.0-alpha.6
+        version: 0.1.0-alpha.6
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.17
-        version: 0.1.0-alpha.17
+        specifier: 0.1.0-alpha.19
+        version: 0.1.0-alpha.19
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -59,19 +62,32 @@ importers:
 
 packages:
 
-  '@design-axioms/color-ui@0.1.0-alpha.7':
-    resolution: {integrity: sha512-XBe9HliIOzhRA9jLkdI695g9Klcq/hx8omYHJ5bv8axb6YuWUyIOgRaATWCD8TBy0xfG5VWxOIA8w55ZBysCpw==}
+  '@design-axioms/color-ui@0.1.0-alpha.9':
+    resolution: {integrity: sha512-mW2vcje5EkimHwqrtM86Yopc7VeR27JKZCv5sncJXMDSk2RDv1+yVFp8rK5LQrMCeW6hFgCxoBDDiQ1DKiNOyw==}
     engines: {node: '>=24'}
 
   '@design-axioms/color@0.1.0-alpha.3':
     resolution: {integrity: sha512-CmZhq6sEsF7aG38DjZk8eXGjx9Ui2wFyzIIaOAiU1e0D7YM3tyA6/fIct+RHBzfI1KNY6HMnUKEQgwAUUn2cAQ==}
     engines: {node: '>=24'}
 
-  '@design-axioms/interaction@0.1.0-alpha.3':
-    resolution: {integrity: sha512-RkjHwueLKSY/OCO0unrfW6Ur0iPlpI2rVrVy80Axv+D3oWB5Qpmyw9Urgsh8hIu8BUyM6U1SiKE06peonbBqQQ==}
+  '@design-axioms/color@0.1.0-alpha.5':
+    resolution: {integrity: sha512-JBw+SOaUPBBNomcGdkxcf+YZ9uhuvbQTA2ffUPP9kKtxNPvUmptfqXB8mLdaeBAPHjdpAm21kddpuMnFQkcELg==}
+    engines: {node: '>=24'}
 
-  '@design-axioms/layout@0.1.0-alpha.17':
-    resolution: {integrity: sha512-hVsLbbXwXo4PoB+UVbM0PRhAyGelA2Xuw4lLwErbZhkBUSgLi5hzQFB3JebgekhRirwiThTyBmhNZcZmgj0JJg==}
+  '@design-axioms/devtools@0.1.0-alpha.6':
+    resolution: {integrity: sha512-L3I1PcYDOxFjjowvn6jPUwHZ3O4yKm4JJg6rtn7jx/2qb00pbCdE+QamgZa9PwhsN3OP/mHDSJxEnhd6VdyFBg==}
+    hasBin: true
+    peerDependencies:
+      '@playwright/test': '>=1.40.0'
+    peerDependenciesMeta:
+      '@playwright/test':
+        optional: true
+
+  '@design-axioms/interaction@0.1.0-alpha.6':
+    resolution: {integrity: sha512-rmJexP3ZvqcTRYjNtB0gGTnCVGW/Lqb3KhmwfaitUb9YNuCmMKQHo0vBXRjYodCwfim8tpTTSJBEwNezYF12NA==}
+
+  '@design-axioms/layout@0.1.0-alpha.19':
+    resolution: {integrity: sha512-kGmrNBtzqoLzFiiKFHwSRJ02ZJY8JSJrVTN3U2feEuyE5tvUJ7VFezFNCOlJmQaS8YaGkR/zk7JZPZLg9D/Oxw==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -673,9 +689,9 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color-ui@0.1.0-alpha.7':
+  '@design-axioms/color-ui@0.1.0-alpha.9':
     dependencies:
-      '@design-axioms/color': 0.1.0-alpha.3
+      '@design-axioms/color': 0.1.0-alpha.5
       apca-w3: 0.1.9
       culori: 4.0.2
       lit: 3.3.3
@@ -685,11 +701,22 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.1
 
-  '@design-axioms/interaction@0.1.0-alpha.3':
+  '@design-axioms/color@0.1.0-alpha.5':
+    dependencies:
+      apca-w3: 0.1.9
+      culori: 4.0.1
+
+  '@design-axioms/devtools@0.1.0-alpha.6(@playwright/test@1.64.0)':
+    dependencies:
+      '@design-axioms/interaction': 0.1.0-alpha.6
+    optionalDependencies:
+      '@playwright/test': 1.64.0
+
+  '@design-axioms/interaction@0.1.0-alpha.6':
     dependencies:
       dom-accessibility-api: 0.7.1
 
-  '@design-axioms/layout@0.1.0-alpha.17': {}
+  '@design-axioms/layout@0.1.0-alpha.19': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true

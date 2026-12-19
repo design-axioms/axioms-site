@@ -3,7 +3,7 @@
  * and Interaction docs + isolated Layer 2 Rig from pinned submodules into
  * `.assembled/` (gitignored).
  *
- * Never mutates `pillars/{color,layout,interaction}` and never commits
+ * Never mutates `pillars/{color,layout,interaction,devtools}` and never commits
  * duplicated pillar content into `axioms-site`.
  */
 import fs from "node:fs";
@@ -19,6 +19,7 @@ function assertSubmodulesPresent(root: string): void {
     "pillars/color/docs/index.md",
     "pillars/layout/documentation/index.md",
     "pillars/interaction/documentation/index.md",
+    "pillars/devtools/packages/devtools/features.json",
   ];
   for (const rel of required) {
     if (!fs.existsSync(path.join(root, rel))) {

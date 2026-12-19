@@ -9,7 +9,11 @@
     "entries/layout-inline.ts",
     "entries/interaction.ts",
     "entries/interaction-playwright.ts",
-    "entries/interaction-auditor.ts"
+    "entries/interaction-auditor.ts",
+    "entries/devtools.ts",
+    "entries/devtools-playwright.ts",
+    "entries/devtools-overlay.ts",
+    "entries/features.ts"
   ],
   "readme": "../.assembled/pages/home.md",
   "projectDocuments": [

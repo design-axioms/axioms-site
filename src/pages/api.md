@@ -35,6 +35,15 @@ Dev-time read-only interaction auditing for Playwright and in-browser snapshots 
 - **[Interaction · Playwright](/modules/interaction/playwright.html)** (`@design-axioms/interaction/playwright` · _Node / test runner_) — `audit(page, options)` for Layer 1a static invariants and Layer 1b resize, close-request, and focus-return probes.
 - **[Interaction · Auditor](/modules/interaction/auditor.html)** (`@design-axioms/interaction/auditor` · _Read-only browser snapshot_) — Zero-mutation snapshot and geometry helpers (`auditSnapshot()`, `computeTargetSeparation()`, `wcag258CircleCollides()`, `buildAgentYaml()`, `AUDIT_RULES`).
 
+## DevTools & Feature Channels
+
+Cross-pillar layout, zoom, overflow, and interaction auditing plus build-time stability channels (_0 KB production runtime_).
+
+- **[DevTools](/modules/devtools.html)** (`@design-axioms/devtools` · _Browser-injectable audit engine_) — Pure `runEngineAudit()` checks (`checkOverflow()`, `checkZoomReadiness()`, `checkLayoutAndGaps()`, `checkInteraction()`) and the unified `DevtoolsFinding` / `CheckStatus` contract.
+- **[DevTools · Playwright](/modules/devtools/playwright.html)** (`@design-axioms/devtools/playwright` · _Node / test runner_) — `auditPage()` and `auditUrl()` across `DEFAULT_VIEWPORTS` (desktop, split, tablet, coarse-pointer mobile, and `200%` zoom) with path-independence latch and `ResizeObserver` loop checks.
+- **[DevTools · Overlay](/modules/devtools/overlay.html)** (`@design-axioms/devtools/overlay` · _Zero-dependency Shadow DOM_) — Live in-browser `<axm-devtools>` inspector (`defineAxiomaticDevtools()`, `mountAxiomaticDevtools()`) rendering exact bounding-box highlights for findings and live `[data-axm]` layout groups.
+- **[Features](/modules/features.html)** (`@design-axioms/features` · _Build-time manifest compiler_) — Tri-state `features.json` validator (`validateManifest()`, `loadManifest()`, `resolveChannelFlags()`, `esbuildDefines()`) enforcing physical stripping of nightly-only features from stable builds.
+
 ## Source Explorer
 
 - **[Browse published source files](/files/index.html)** — Inspect the TypeScript modules directly with live type inspection and cross-referenced symbol definitions.
