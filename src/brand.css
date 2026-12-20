@@ -23,13 +23,6 @@
     letter-spacing: -0.025em;
   }
 
-  /* Keep wide Markdown tables from overflowing narrow mobile and zoomed viewports. */
-  .prose table {
-    display: block;
-    max-inline-size: 100%;
-    overflow-x: auto;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
