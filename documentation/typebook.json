@@ -8,7 +8,8 @@
   "githubRepositories": {
     "pillars/color": "design-axioms/axiomatic-color",
     "pillars/layout": "design-axioms/axiomatic-layout",
-    "pillars/interaction": "design-axioms/axiomatic-interaction"
+    "pillars/interaction": "design-axioms/axiomatic-interaction",
+    "pillars/devtools": "design-axioms/axiomatic-devtools"
   },
   "sections": [
     {
@@ -112,6 +113,30 @@
       "file": "entries/interaction-auditor.ts",
       "title": "Interaction · Auditor",
       "githubRepository": "design-axioms/axiomatic-interaction"
+    },
+    {
+      "module": "devtools",
+      "file": "entries/devtools.ts",
+      "title": "DevTools",
+      "githubRepository": "design-axioms/axiomatic-devtools"
+    },
+    {
+      "module": "devtools/playwright",
+      "file": "entries/devtools-playwright.ts",
+      "title": "DevTools · Playwright",
+      "githubRepository": "design-axioms/axiomatic-devtools"
+    },
+    {
+      "module": "devtools/overlay",
+      "file": "entries/devtools-overlay.ts",
+      "title": "DevTools · Overlay",
+      "githubRepository": "design-axioms/axiomatic-devtools"
+    },
+    {
+      "module": "features",
+      "file": "entries/features.ts",
+      "title": "Features",
+      "githubRepository": "design-axioms/axiomatic-devtools"
     }
   ],
   "passthrough": [

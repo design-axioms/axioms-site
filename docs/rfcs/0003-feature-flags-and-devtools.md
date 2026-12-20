@@ -1,18 +1,18 @@
 ---
-stage: proposal
+stage: available
 ---
 
 # RFC: Cross-Org Feature Stability Channels and `@design-axioms/devtools`
 
 ## Summary
 
-Establish a shared cross-organization feature-flag and stability-channel architecture across `@design-axioms/*` (`color`, `layout`, `interaction`, `devtools`, and `axioms-site`), combining Ember's tri-state `features.json` lifecycle with Rust's explicit stability and tracking contracts so experimental capabilities are physically absent from stable artifacts and docs while available for opt-in evaluation on a `nightly` channel. Apply this model immediately to `@design-axioms/devtools`: ship 5 high-signal v0 checks on the release channel and 5 experimental nightly-only checks behind canonical `AXM_DEVTOOLS_*` flags.
+Establish a shared cross-organization feature-flag and stability-channel architecture across `@design-axioms/*` (`color`, `layout`, `interaction`, `devtools`, and `axioms-site`), combining Ember's tri-state `features.json` lifecycle with Rust's explicit stability and tracking contracts so experimental capabilities are physically absent from stable artifacts and docs while available for opt-in evaluation on a `nightly` channel. Apply this model immediately to `@design-axioms/devtools` (`0.1.0-alpha.6`): ship the core browser-injectable engine, Playwright/CLI runner (with coarse-pointer mobile emulation), and live Shadow DOM `<axm-devtools>` overlay on the release channel, plus 3 implemented `exploring` checks (`AXM_DEVTOOLS_STICKY_VIEWPORT`, `AXM_DEVTOOLS_SIBLING_COHERENCE`, `AXM_DEVTOOLS_OPTICAL_GROUPING`) and 3 deferred `proposed` placeholders (`AXM_DEVTOOLS_TRACK_MISMATCH`, `AXM_DEVTOOLS_CONTENT_STRESS`, `AXM_DEVTOOLS_ATOM_CONTRACT`) in `features.json`.
 
 ## Motivation
 
 Real-app dogfooding on `daily` (and initial audits of `axioms.design` and `locald-dashboard`) exposed two recurring organizational needs:
 
-1. **Accumulating evidence without prematurely freezing public contracts.** Axiomatic ships across four independent package repositories plus `axioms-site`. We want to experiment with ambitious capabilities — cohort `Switcher`s in Layout, Forced-Colors surface borders in Color, and heuristic/mutating layout checks in DevTools — without bloating release bundles, silently breaking stable consumers, or cluttering `axioms.design` with half-baked APIs.
+1. **Accumulating evidence without prematurely freezing public contracts.** Axiomatic ships across four independent package repositories plus `axioms-site`. We want to experiment with ambitious capabilities — heuristic layout checks in DevTools and future experimental primitives such as cohort `Switcher`s in Layout — without bloating release bundles, silently breaking stable consumers, or cluttering `axioms.design` with half-baked APIs. (Meanwhile, straightforward baseline fixes such as Forced-Colors inverted-surface borders in `@design-axioms/color@0.1.0-alpha.5` ship directly on the release channel without needing a feature flag.)
 2. **Automating the cross-pillar checks we had to run by hand.** During `daily` dogfooding, manual Playwright scripts caught `+63px` mobile overflow, fixed `px` root fonts that defeated `200%` text scaling, container-level rail clipping invisible to document `scrollWidth`, Spacing Algebra `inner >= outer` gap inversions, and path-dependent `Switcher[allocation="equal"]` latches. Turning those into a reusable `@design-axioms/devtools` engine (Playwright/CLI first, live `<axm-devtools>` browser overlay second) keeps every real-app pass grounded in objective measurements.
 
 Without a shared stability-channel contract, each repo will either invent ad-hoc runtime flags (leaking experimental bytes and behavior into release builds) or hold experiments on long-lived branches where nobody can dogfood them together.
@@ -38,7 +38,7 @@ A nightly feature can be **available** in `@design-axioms/devtools@nightly` with
 
 ### Federated ownership with one canonical vocabulary
 
-Each repository owns its own `features.json` manifest so experiments never block on a central registry release. A tiny zero-runtime-dependency dev package (`@design-axioms/features`) provides the shared schema, naming validator, channel resolver, and `esbuild` entrypoint/define helper. `axioms-site` aggregates every repo's `features.json` into a searchable `/nightly/features/` catalog.
+Each repository owns its own `features.json` manifest so experiments never block on a central registry release. A tiny zero-runtime-dependency dev package (`@design-axioms/features`) provides the shared schema, naming validator, channel resolver, and `esbuild` entrypoint/define helper. `axioms-site` reads pinned submodule `features.json` manifests (starting with `pillars/devtools/packages/devtools/features.json`) directly into `axioms.design/nightly/`.
 
 Canonical flag names follow one org-wide pattern:
 
@@ -47,13 +47,13 @@ AXM_<DOMAIN>_<CAPABILITY>
 ```
 
 For example:
-- `AXM_DEVTOOLS_TRACK_MISMATCH`
-- `AXM_DEVTOOLS_SIBLING_COHERENCE`
-- `AXM_DEVTOOLS_STICKY_VIEWPORT`
-- `AXM_DEVTOOLS_CONTENT_STRESS`
-- `AXM_DEVTOOLS_ATOM_CONTRACT`
-- `AXM_LAYOUT_COHORT_SWITCHER`
-- `AXM_COLOR_FORCED_SURFACE_BORDER`
+- `AXM_DEVTOOLS_STICKY_VIEWPORT` (`exploring`, implemented on `nightly`)
+- `AXM_DEVTOOLS_SIBLING_COHERENCE` (`exploring`, implemented on `nightly`)
+- `AXM_DEVTOOLS_OPTICAL_GROUPING` (`exploring`, implemented on `nightly`)
+- `AXM_DEVTOOLS_TRACK_MISMATCH` (`proposed`, deferred pending real-app evidence)
+- `AXM_DEVTOOLS_CONTENT_STRESS` (`proposed`, deferred pending real-app evidence)
+- `AXM_DEVTOOLS_ATOM_CONTRACT` (`proposed`, deferred pending real-app evidence)
+- `AXM_LAYOUT_COHORT_SWITCHER` (future Layout candidate, deferred pending real-app evidence)
 
 Flag names describe the capability's owning domain (never `EXPERIMENTAL`, `NIGHTLY`, or a version number) and stay stable through graduation. Retired flag names are never recycled.
 
@@ -61,14 +61,14 @@ Flag names describe the capability's owning domain (never `EXPERIMENTAL`, `NIGHT
 
 `@design-axioms/devtools` is built as a two-layer architecture over one pure browser-injectable audit engine (`engine.ts` / `engine.iife.js`):
 
-1. **Layer 1 (v0, release channel):** Playwright runner (`@design-axioms/devtools/playwright`) and CLI (`axm-devtools audit <url> [--json]`) running 5 deterministic checks across 4 viewports (`1440`, `1024`, `768`, `390`) plus `200%` root font scaling:
+1. **Layer 1 (shipped on release channel):** Playwright runner (`@design-axioms/devtools/playwright`) and CLI (`axm-devtools audit <url> [--json]`) running deterministic checks across `DEFAULT_VIEWPORTS` (`1440`, `1024`, `768`, `390` with coarse-pointer touch emulation on Chromium, plus `200%` root font scaling):
    - Document + container-level horizontal overflow attribution
-   - Zoom readiness (`px` vs. `rem` stylesheet audit + `200%` body font-size delta)
+   - Zoom readiness (`px` vs. `rem` stylesheet audit including `adoptedStyleSheets` + `200%` body font-size delta)
    - Spacing Algebra gap provenance (`inner > outer` without an enclosure) + live `[data-axm]` group telemetry
    - Path-independence latch & `ResizeObserver` loop detection
-   - Unified `@design-axioms/interaction` visible-only target and accessibility audit pass
-2. **Layer 2 (planned, release channel):** Live in-browser `<axm-devtools>` overlay rendering the exact same `engine.ts` findings on any running app.
-3. **Nightly laboratory (`nightly` channel, explicit opt-in):** 5 experimental checks whose measurements are valuable immediately but whose heuristics and false-positive boundaries need real-app calibration before graduation.
+   - Unified `@design-axioms/interaction` visible-only, pointer-regime-aware target and accessibility audit pass
+2. **Layer 2 (shipped on release channel):** Zero-dependency Shadow DOM `<axm-devtools>` browser overlay (`@design-axioms/devtools/overlay`) rendering the exact same `runEngineAudit(document)` findings and live `[data-axm]` layout groups with non-enumerable `element` refs for exact bounding-box highlighting without polluting host DOM or styles.
+3. **Nightly laboratory (`nightly` channel, explicit opt-in):** 3 implemented `exploring` checks (`sticky-viewport`, `sibling-coherence`, `optical-grouping`) plus 3 `proposed` placeholders (`track-mismatch`, `content-stress`, `atom-contract`) whose calibration and implementation priority are gated by real-app dogfooding evidence.
 
 ## Reference-Level Explanation
 
@@ -122,19 +122,23 @@ Gate the **module graph first** and individual branches second:
 
 ### Typebook documentation integration
 
-- **Source annotations:** TypeScript APIs use `@experimental AXM_<DOMAIN>_<CAPABILITY>`; Markdown guides and CSS reference pages use frontmatter `feature: AXM_<DOMAIN>_<CAPABILITY>`. Status, tracking links, and opt-in instructions are pulled from `features.json` rather than duplicated in prose.
-- **Stable docs (`axioms.design`):** Omit nightly-only exports, attributes, nav entries, and search hits; expose one quiet link to **Nightly experiments**.
-- **Nightly docs (`axioms.design/nightly/`):** Built against actual `nightly` artifacts by `axioms-site`'s assembly pipeline (`scripts/build.ts`), rendering a banner with channel, stage, canonical flag name, tracking issue, and graduation criteria, plus a filterable `/nightly/features/` catalog.
+- **Stable docs (`axioms.design` — shipped):** Stable API pages omit nightly-only exports and check identifiers (enforced via `ExperimentalCheckId = string & {}`, ambient `env.d.ts` compile-time defines, and CI boundary checks), while exposing a quiet link to **Nightly experiments** (`/nightly/`).
+- **Nightly catalog (`axioms.design/nightly/` — shipped):** `axioms-site` reads `pillars/devtools/packages/devtools/features.json` directly during `scripts/assemble-pillars.ts` and renders every `enabled: null` flag with its stage, activation path, and tracking issue.
+- **Native Typebook `@experimental` tagging (evidence-gated follow-up):** Upstream `@experimental AXM_<DOMAIN>_<CAPABILITY>` doc-comment parsing and frontmatter `feature:` filtering in Typebook remain deferred until a second pillar repository adopts `features.json` and warrants native compiler integration.
 
-### `@design-axioms/devtools` experimental nightly checks
+### `@design-axioms/devtools` finding contract & nightly checks
 
-All 5 experimental checks emit a shared `Finding<Evidence>` payload carrying `schemaVersion: 1`, `check`, `rule`, `feature`, `severity`, `confidence` (`"heuristic" | "observed" | "confirmed"`), `target`, `environment` (viewport + actual `slotInlineSize` + zoom method), `evidence`, `summary`, `remediation`, and `fingerprint`, alongside a per-check `CheckStatus` (`"complete" | "partial" | "unsupported" | "skipped" | "inconclusive"`) so missing coverage is never reported as "0 findings":
+Every check—stable in-page, nightly experimental, or Playwright runner—emits the shared `DevtoolsFinding<E>` payload (`schemaVersion: 1`, `check`, `rule`, optional `feature`, `severity`, `confidence` (`"confirmed" | "observed" | "heuristic"`), `selector`, `message`, optional structured `evidence`, and a non-enumerable `element` reference on live same-document audits for exact `<axm-devtools>` highlighting without affecting JSON/IPC serialization), alongside per-check `CheckStatus` (`"complete" | "partial" | "unsupported" | "skipped" | "inconclusive"`) so missing coverage is never reported as "0 findings":
 
-1. **`AXM_DEVTOOLS_TRACK_MISMATCH` (`track-mismatch`):** Compares occupied visual grid/flex columns against declared `@media` topology expectations (or confirmed decoration defects like stray column dividers) across width sweeps.
+**Implemented on `nightly` (`stage: "exploring"`):**
+1. **`AXM_DEVTOOLS_STICKY_VIEWPORT` (`sticky-viewport`):** Measures sticky header height as a share of viewport height under normal and `200%` zoom, and verifies `scroll-padding-top` covers sticky chrome so anchored targets are not obscured.
 2. **`AXM_DEVTOOLS_SIBLING_COHERENCE` (`sibling-coherence`):** Advisory check detecting repeated rows/cards in one list or grid where sibling `Switcher`s or flex rows wrapped inconsistently (e.g., 1 of 6 headers staying `row` while 5 flip to `column`).
-3. **`AXM_DEVTOOLS_STICKY_VIEWPORT` (`sticky-viewport`):** Measures sticky header height as a share of viewport height under normal and `200%`/`400%` zoom, and verifies `scroll-padding-top` covers sticky chrome so anchored targets are not obscured.
-4. **`AXM_DEVTOOLS_CONTENT_STRESS` (`content-stress`):** Explicitly activated, isolated mutation pass injecting long unbreakable tokens and `N ± 1` item counts to surface hidden overflow and balanced-grid re-columning churn.
-5. **`AXM_DEVTOOLS_ATOM_CONTRACT` (`atom-contract`):** Detects application CSS overrides that break `[data-axm-atom]` contracts, observed boxes resized by their own decision's write, and `ResizeObserver` slot-depth violations.
+3. **`AXM_DEVTOOLS_OPTICAL_GROUPING` (`optical-grouping`):** Measures optical ink-to-ink vertical air vs. CSS gap across dense sibling clusters to surface visual-grouping collapse when hit-box padding swallows the separation between groups (exempting 2-edge indent steps and rail cues).
+
+**Deferred placeholders (`stage: "proposed"`, evidence-gated):**
+4. **`AXM_DEVTOOLS_TRACK_MISMATCH` (`track-mismatch`):** Comparing occupied visual grid/flex columns against declared `@media` topology expectations across width sweeps.
+5. **`AXM_DEVTOOLS_CONTENT_STRESS` (`content-stress`):** Explicitly activated, isolated mutation pass injecting long unbreakable tokens and `N ± 1` item counts.
+6. **`AXM_DEVTOOLS_ATOM_CONTRACT` (`atom-contract`):** Detecting application CSS overrides that break `[data-axm-atom]` contracts or `ResizeObserver` slot-depth invariants.
 
 ## Drawbacks
 
@@ -156,14 +160,17 @@ All 5 experimental checks emit a shared `Finding<Evidence>` payload carrying `sc
 
 ## Unresolved Questions
 
-- **Settled for Stage 1→2:**
-  - `@design-axioms/features` starts as `packages/features` inside `design-axioms/axiomatic-devtools` (sharing workspace + CI) and can be extracted to `design-axioms/axiomatic-features` later if a second pillar repo wants independent ownership.
-  - Build-time stripping uses generated typed boolean constants (`features.generated.ts`) + channel-filtered `esbuild` `define` maps, building `./experimental/*` entrypoints only when `AXM_CHANNEL=nightly` and verifying physical absence in `stable` builds via CI.
-  - The live `<axm-devtools>` overlay ships as a zero-dependency Shadow DOM custom element at `@design-axioms/devtools/overlay` so it works on any app without polluting host styles or `engine.ts` audits.
-- **During Stage 3:** Which of the 5 nightly DevTools checks achieve low enough false-positive rates on `daily`, `axioms.design`, and `locald-dashboard` to graduate first (starting with `AXM_DEVTOOLS_STICKY_VIEWPORT` and `AXM_DEVTOOLS_SIBLING_COHERENCE`).
+- **Settled during implementation (`stage: available`):**
+  - `@design-axioms/features` lives at `packages/features` inside `design-axioms/axiomatic-devtools` (sharing workspace + CI) and can be extracted to `design-axioms/axiomatic-features` later if a second pillar repo wants independent ownership.
+  - Build-time stripping uses ambient compile-time declarations (`env.d.ts`) + channel-filtered `esbuild` `define` maps and `ExperimentalCheckId = string & {}`, building `./experimental/*` entrypoints only when `AXM_CHANNEL=nightly` and verifying zero nightly tokens leak into any stable `dist/` JS or `.d.ts` file via CI.
+  - The live `<axm-devtools>` overlay shipped as a zero-dependency Shadow DOM custom element at `@design-axioms/devtools/overlay` so it works on any app without polluting host styles or `engine.ts` audits.
+  - `axiomatic-devtools` is mounted as the 4th submodule (`pillars/devtools`) in `axioms-site`, feeding `/nightly/` directly from `packages/devtools/features.json` and `/api/` from its TypeScript entrypoints.
+- **Observe before `recommended` (Stage `3→4`):**
+  - Calibrate false-positive rates for `AXM_DEVTOOLS_STICKY_VIEWPORT`, `AXM_DEVTOOLS_SIBLING_COHERENCE`, and `AXM_DEVTOOLS_OPTICAL_GROUPING` across real apps (`locald-dashboard`, `typebook`, `daily`, `axioms.design`) before graduating any of them to `enabled: true`.
+  - Gather real-app friction evidence before deciding whether to implement the 3 deferred `proposed` checks (`TRACK_MISMATCH`, `CONTENT_STRESS`, `ATOM_CONTRACT`), add first-class Color checks to DevTools, or wire native `@experimental` parsing into Typebook.
 
 ## Future Possibilities
 
-- Live in-browser `<axm-devtools>` overlay mounting on any page via a dev script or bookmarklet, reusing `engine.ts` and `@design-axioms/color-ui`'s Light-DOM controls.
-- Upstream Typebook native `@experimental` badge & channel-filter support once `axioms-site`'s assembly-level integration proves the workflow.
-- Adopting `features.json` in `axiomatic-layout` (e.g., `AXM_LAYOUT_COHORT_SWITCHER`, pure-CSS `Grid` `round()` fast path) and `axiomatic-color` (`AXM_COLOR_FORCED_SURFACE_BORDER`).
+- Upstream Typebook native `@experimental` badge & channel-filter support once a second pillar repository adopts `features.json`.
+- First-class Color contrast/regime checks and optional Layer 1b interaction probes in `@design-axioms/devtools` grounded in real dogfooding failures.
+- Adopting `features.json` in `axiomatic-layout` (e.g., `AXM_LAYOUT_COHORT_SWITCHER`) if real-app evidence warrants an experimental layout primitive.

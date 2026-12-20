@@ -29,14 +29,13 @@ function discoverManifestPaths(root: string): string[] {
     path.join(root, "pillars/interaction/features.json"),
     path.join(root, "pillars/devtools/packages/devtools/features.json"),
     path.join(root, "node_modules/@design-axioms/devtools/features.json"),
-    path.join(root, "documentation/nightly-manifests.json"),
   ];
   return candidates.filter((p) => fs.existsSync(p));
 }
 
 function loadManifests(root: string): FeatureManifest[] {
-  // Ordered highest-to-lowest precedence: live submodule/installed manifests
-  // win over the checked-in `documentation/nightly-manifests.json` snapshot.
+  // Ordered highest-to-lowest precedence: pinned submodule manifests win over
+  // installed package copies.
   const byPackage = new Map<string, FeatureManifest>();
   for (const p of discoverManifestPaths(root)) {
     const raw = JSON.parse(fs.readFileSync(p, "utf8")) as
@@ -56,9 +55,8 @@ function loadManifests(root: string): FeatureManifest[] {
 
 /**
  * Stages `axioms.design/nightly/` by aggregating per-package `features.json`
- * manifests (from pillar submodules, installed packages, or the pinned
- * `documentation/nightly-manifests.json` snapshot) into a calm, searchable
- * Nightly Features Catalog (RFC 0003).
+ * manifests (directly from pinned pillar submodules or installed packages)
+ * into a calm, searchable Nightly Features Catalog (RFC 0003).
  */
 export function stageNightlyCatalog(root: string, assembled: string): void {
   const pagesDir = path.join(assembled, "pages");

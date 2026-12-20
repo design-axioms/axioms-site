@@ -24,6 +24,10 @@
       "interaction",
       "interaction/playwright",
       "interaction/auditor",
+      "devtools",
+      "devtools/playwright",
+      "devtools/overlay",
+      "features",
       ".assembled/pages/nightly.md"
     ]
   },
@@ -62,11 +66,33 @@
       "Reactive Theme": [
         "createReactiveTheme",
         "createThemeBuilder",
-        "getSystemStyleSheet"
+        "getSystemStyleSheet",
+        "ReactiveTheme",
+        "ThemeBuilderOptions"
+      ],
+      "Re-exported Core Solver": [
+        "solve",
+        "generateCSS",
+        "generateHTML",
+        "DEFAULT_CONFIG",
+        "contrastForPair",
+        "parseKeyColor",
+        "formatOklchHex",
+        "deriveHcScale",
+        "TEXT_GRADES",
+        "TEXT_GRADES_HIGH_CONTRAST",
+        "DISTINCTION_THRESHOLD_DEFAULT",
+        "SAFETY_MARGINS",
+        "DEAD_ZONE",
+        "Context",
+        "Oklch",
+        "SolverOutput",
+        "SurfaceRole"
       ]
     },
     "color/ui": {
       "Theme Store & Popover": [
+        "createThemeStore",
         "getThemeStore",
         "initReactiveThemeController",
         "mountEnvironmentControl",
@@ -76,11 +102,17 @@
         "DEFAULT_ACCENT",
         "NEUTRAL_HEX",
         "ColorSchemeChoice",
-        "AccessibilityRegime"
+        "AccessibilityRegime",
+        "ThemeStore",
+        "ThemeStoreOptions",
+        "ReactiveThemeControllerOptions",
+        "MountEnvironmentControlOptions"
       ],
       "Static Token & APCA Kit": [
         "compileColorDocMarkup",
         "classifyColorToken",
+        "ClassifiedColorToken",
+        "CompileColorDocOptions",
         "renderTokenPillHtml",
         "createTokenPill",
         "renderApcaBadgeHtml",
@@ -107,13 +139,28 @@
         "defineAxiomaticLayout",
         "registerAuthoredComposition"
       ],
-      "Shell Events": ["ShellChangeDetail"]
+      "Shell Events": [
+        "ShellChangeDetail",
+        "ShellRegionLayout",
+        "ShellRegionState"
+      ]
     },
     "layout/more": {
-      "Overflow Row": ["installMore", "partAttribute", "disclosingAttribute"]
+      "Overflow Row": [
+        "installMore",
+        "More",
+        "RowParts",
+        "partAttribute",
+        "disclosingAttribute"
+      ]
     },
     "layout/inline": {
-      "Inline Breaking": ["installInline", "InlineMode"]
+      "Inline Breaking": [
+        "installInline",
+        "InlineMode",
+        "InlineOptions",
+        "InlineRegistration"
+      ]
     },
     "interaction": {
       "Entry Points": [
@@ -122,10 +169,50 @@
         "serializeAuditSnapshot",
         "buildAgentYaml",
         "AUDIT_RULES"
+      ],
+      "Playwright Types": ["PlaywrightPageLike", "AuditOptions", "AuditReport"],
+      "Snapshot & Finding Types": [
+        "AuditSnapshotResult",
+        "AuditResultItem",
+        "AuditFinding",
+        "AuditRuleMeta",
+        "AuditRuleId",
+        "AuditCategory",
+        "AuditScope",
+        "SerializedAuditSnapshot",
+        "BoxRect",
+        "TargetSeparationResult",
+        "HashDestinationAudit",
+        "SwitchScanStats"
+      ],
+      "Target & Geometry Helpers": [
+        "computeTargetSeparation",
+        "wcag258CircleCollides",
+        "circleIntersectsRect",
+        "computeSpatialNavNext",
+        "computeHashDestinationAudit",
+        "computeSwitchScanStats"
+      ],
+      "DOM & Semantics Recovery": [
+        "recoverAuditSurface",
+        "AuditSurface",
+        "INTERACTIVE_SELECTOR",
+        "describeElement",
+        "getEffectiveRole",
+        "getAccessibleName",
+        "isElementVisible",
+        "isElementDisabled",
+        "isNativelyDisabled",
+        "isAriaDisabled"
       ]
     },
     "interaction/playwright": {
-      "Playwright Runner": ["audit"]
+      "Playwright Runner": [
+        "audit",
+        "PlaywrightPageLike",
+        "AuditOptions",
+        "AuditReport"
+      ]
     },
     "interaction/auditor": {
       "Snapshot & Reporting": [
@@ -135,9 +222,12 @@
         "AUDIT_RULES",
         "AuditSnapshotResult",
         "AuditResultItem",
+        "AuditFinding",
+        "AuditRuleMeta",
         "AuditRuleId",
         "AuditCategory",
-        "AuditScope"
+        "AuditScope",
+        "SerializedAuditSnapshot"
       ],
       "Target & Geometry Checks": [
         "computeTargetSeparation",
@@ -155,12 +245,75 @@
         "recoverAuditSurface",
         "AuditSurface",
         "INTERACTIVE_SELECTOR",
+        "describeElement",
         "getEffectiveRole",
         "getAccessibleName",
         "isElementVisible",
         "isElementDisabled",
         "isNativelyDisabled",
         "isAriaDisabled"
+      ]
+    },
+    "devtools": {
+      "Audit Engine": [
+        "runEngineAudit",
+        "checkOverflow",
+        "checkZoomReadiness",
+        "checkLayoutAndGaps",
+        "checkInteraction",
+        "availableExperimentalChecks",
+        "buildChannel",
+        "describeElement",
+        "isElementVisible"
+      ],
+      "Findings & Types": [
+        "DevtoolsFinding",
+        "EngineAuditOptions",
+        "EngineAuditResult",
+        "CheckStatus",
+        "CheckStatusKind",
+        "CheckId",
+        "StableCheckId",
+        "ExperimentalCheckId",
+        "Severity",
+        "Confidence",
+        "InPageCheck",
+        "LayoutGroupSnapshot",
+        "ZoomReadinessReport"
+      ]
+    },
+    "devtools/playwright": {
+      "Playwright Runner": ["auditPage", "auditUrl", "DEFAULT_VIEWPORTS"],
+      "Options & Reports": [
+        "ViewportSpec",
+        "PointerRegime",
+        "NavigationWaitUntil",
+        "PageAuditOptions",
+        "UrlAuditOptions",
+        "PageAuditReport"
+      ]
+    },
+    "devtools/overlay": {
+      "Live Browser Overlay": [
+        "AxiomaticDevtoolsElement",
+        "defineAxiomaticDevtools",
+        "mountAxiomaticDevtools"
+      ]
+    },
+    "features": {
+      "Manifest & Channel Compiler": [
+        "loadManifest",
+        "validateManifest",
+        "resolveChannelFlags",
+        "esbuildDefines",
+        "activeExperimentalEntries",
+        "generateFeaturesModule"
+      ],
+      "Types": [
+        "BuildChannel",
+        "FeatureStage",
+        "FeatureEntry",
+        "FeatureManifest"
       ]
     }
   }

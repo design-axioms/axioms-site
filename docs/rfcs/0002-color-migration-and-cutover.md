@@ -1,5 +1,5 @@
 ---
-stage: available
+stage: recommended
 ---
 
 # RFC: Color Migration, Interactive Instruments, Live Type Unfolding, and Subdomain Cutovers
@@ -64,11 +64,11 @@ Replacing the interactive grids and curves with static screenshots would be fast
 
 Keeping a separate standalone Typebook preview script inside axiomatic-color would duplicate site-assembly glue for a single repo. Holding only source Markdown and packages in axiomatic-color and previewing through axioms-site keeps one build pipeline and zero duplicated config.
 
-## Unresolved Questions
+## Settled Decisions (Production Observation)
 
-- **Per-page bundle splitting (settle during implementation):** How should axioms-site split the instrument entry points so Color pages without heavy SVG or matrix instruments only download the scripts they use?
-- **Serverless query budgets (settle during cutover):** What cold-start latency and memory footprint does `typebook vercel-output` show on a Vercel preview with all three pillars mounted?
-- **Cross-pillar DevTools lift-up (observe after launch):** Once all three pillars are live together, which parts of `@design-axioms/color-ui`, the Atmosphere popover, and the home page's inspection lenses belong in a dedicated Axiomatic DevTools package?
+- **Instrument bundle splitting (settled):** Static Color pages ship `0 KB` of instrument JavaScript, while interactive Color pages share one lazy, browser-cached `assets/color-instruments.js` chunk (`69 KB` raw / `21.8 KB` gzipped, mounted only on pages containing `<axm-surface-tile>`, `<axm-surface-map>`, `<axm-taper-curve>`, `<axm-preferences-preview>`, `<axm-validity-grid>`, or `<axm-palette-grid>`). Splitting six micro-chunks would add round-trips across adjacent Color chapters without meaningfully shrinking the shared Lit + `ReactiveThemeController` baseline.
+- **Serverless query budgets (verified in production):** Live production measurements against `axioms.design/_reader/expansion?declaration=color.solve&level=1` on Vercel Build Output API v3 (Fluid Compute) with all pillars mounted returned `HTTP 200` (`858 B`) at **`1.54 s` cold-start TTFB**, **`202 ms` first warm hit**, and **`73 ms` steady-state warm TTFB**.
+- **Cross-pillar DevTools lift-up (handed off to RFC 0003):** Cross-pillar inspection and automated auditing graduated into the dedicated `@design-axioms/devtools` package (Playwright/CLI runner + zero-dependency Shadow DOM `<axm-devtools>` overlay), leaving `@design-axioms/color-ui` focused cleanly on Color tokens, Atmosphere controls, and Color teaching instruments.
 
 ## Future Possibilities
 
