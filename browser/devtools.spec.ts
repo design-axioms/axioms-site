@@ -49,18 +49,8 @@ for (const route of DEVTOOLS_ROUTES) {
       });
       reports.push(report);
 
-      // Typebook's sidebar template (typebook-docs@0.1.0-alpha.5) still wraps
-      // section overview links inside `<summary><a ...>`. Exclude only that
-      // known upstream sidebar pattern here until Typebook fixes its nav tree;
-      // every other interaction, overflow, spacing, zoom, and latch error
-      // anywhere on the page remains a hard CI failure.
       const errorFindings = report.findings.filter(
-        (finding) =>
-          finding.severity === "error" &&
-          !(
-            finding.rule === "interaction.no-nested-interactive" &&
-            finding.evidence?.ancestorSelector === "summary"
-          ),
+        (finding) => finding.severity === "error",
       );
       expect(
         errorFindings,
