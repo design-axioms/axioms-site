@@ -108,7 +108,7 @@ const PILLAR_SHAPES_FIGURE = `<figure class="manifesto-figure" aria-labelledby="
     <div class="manifesto-pillar-card">
       <span class="manifesto-pillar-title">Layout</span>
       <span class="manifesto-pillar-weight">CSS + 1 shared observer</span>
-      <p class="manifesto-pillar-copy">CSS owns geometry and gaps; tiny JS only for atomic fit.</p>
+      <p class="manifesto-pillar-copy">CSS owns geometry and gaps; tiny JS only for atomic fit and one platform bridge.</p>
       <span class="manifesto-pillar-tokens">Switcher · More · Inline</span>
     </div>
     <div class="manifesto-pillar-card">

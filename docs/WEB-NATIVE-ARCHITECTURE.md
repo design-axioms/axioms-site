@@ -17,7 +17,7 @@ Axiomatic takes the inverse bet: **authors declare relationships and user intent
 "Web-native" is not a slogan against JavaScript, nor does it pretend the platform has no gaps. It is a **division of labor** with a strict burden of proof:
 
 - **Color** solves perceptual contrast up front and emits CSS (`oklch()`, `light-dark()`, `@property`, `@layer`, `@media (prefers-contrast)`, `@media (forced-colors: active)`). Consumption requires zero runtime JS outside explicitly scoped exceptions (such as nested inverted-polarity `color-scheme` flipping).
-- **Layout** lets CSS own placement, sizing, flow, and relational attachment spacing (`Stack`, `Shelf`, `Switcher`), confining runtime TypeScript to the narrow intrinsic coordination CSS cannot express atomically today (`Switcher` all-row/all-column switching, `More` overflow admission and focus protection).
+- **Layout** lets CSS own placement, sizing, flow, and relational attachment spacing (`Stack`, `Shelf`, `Switcher`), confining runtime TypeScript to the narrow intrinsic coordination CSS cannot express atomically today (`Switcher` all-row/all-column switching, `More` overflow admission and focus protection), plus Baseline-holdout bridges admitted under §4.1 (today, one: keyboard-focusable scrollers).
 - **Interaction** is **documented web-native HTML/CSS patterns + a read-only devDependency verification harness** (`audit(page, opts)`), not a parallel UI widget runtime. Authors write standard HTML controls and top-layer surfaces directly; small copyable recipes fill genuine Baseline gaps until platform primitives replace the requirement.
 
 The symmetry across the three pillars is **one of complementary artifact roles, not three identical runtime libraries**: Color generates CSS; Layout coordinates CSS with a minimal intrinsic runtime; Interaction documents web-native patterns and verifies rendered pages.
@@ -106,7 +106,7 @@ Every diagnostic, doc claim, and test verdict must distinguish four categories a
 
 ## 4. Gate: Before Adding Runtime JS, ARIA, or an Auditor Rule
 
-Parallel to Layout's runtime gate, any new shim, custom element, custom ARIA pattern, or auditor rule must answer seven questions before merging:
+Parallel to Layout's runtime gate, any new shim, custom element, custom ARIA pattern, or auditor rule must answer seven questions before merging. Runtime code that reproduces native platform behavior must also pass §4.1.
 
 - **Q0 — Consumer:** Who needs this besides our own demo page?
 - **Q1 — Behavior preserved:** What concrete user experience across modalities fails without it?
@@ -115,3 +115,22 @@ Parallel to Layout's runtime gate, any new shim, custom element, custom ARIA pat
 - **Q4 — Sunset condition:** Which platform capability *and verified contract replacement* (not mere API availability) allows deleting this code?
 - **Q5 — Verification boundary:** What can automated browser checks prove, what can automated desktop/emulator AT CI prove, and what stays an explicit manual hardware check?
 - **Q6 — No-JS / pattern threshold:** What does the user get before upgrade or without JS, and what would an author write if we shipped nothing? If the pattern is under ~20 lines of plain HTML/CSS/DOM, **ship it as a documented recipe, not a runtime library.**
+
+### 4.1 Baseline-Holdout Bridges
+
+Runtime code that reproduces *platform behavior*, as opposed to coordinating a cross-element relationship, is a shadow-platform widget runtime and is rejected. There is one exception: a **Baseline-holdout bridge**. A bridge must satisfy all four conditions below in addition to Q0–Q6. Each is falsifiable, and failing one rejects the code.
+
+| Condition | Contract | Rejected if |
+| :--- | :--- | :--- |
+| **B1 — Converged** | The behavior is specified, or ships natively and interoperably in ≥2 engines. Exactly one engine holds out, tracked by a public bug cited in source and docs. | We are choosing the behavior; only one engine ships it; there is no bug to cite. |
+| **B2 — Domain-blind** | The trigger is a pure predicate over DOM state and geometry, matching the native one. | It takes behavioral configuration, exposes a widget API or events, holds app state, or performs any app-meaning continuation (moving focus, closing, selecting). |
+| **B3 — Composable** | The same predicate runs in every engine with zero UA sniffing. The only writes are standard attributes the bridge owns and removes. Authored markup always wins. | It overwrites authored attributes, synthesizes roles or names, intercepts events, or changes how surrounding HTML/CSS composes. |
+| **B4 — Sunsettable** | The bridge is an isolated module whose deletion trigger is the cited bug plus a passing behavioral check in the holdout engine. | Deleting it changes any public API, markup, or CSS that authors wrote. |
+
+**Admitted today: keyboard-focusable scrollers** (`<axiomatic-scroll>`, `Shelf`, `registerScrollable(el)`).
+
+- **B1:** Chromium (`KeyboardFocusableScrollers`) and Firefox make an overflowing scroll container with no focusable descendant sequentially focusable. WebKit does not: [#190870](https://bugs.webkit.org/show_bug.cgi?id=190870), [#277290](https://bugs.webkit.org/show_bug.cgi?id=277290).
+- **B2:** `overflowing && !hasSequentialFocusableDescendant`, evaluated on the scrollable axis only. `registerScrollable(el)` takes no behavioral options.
+- **B3:** Sets `tabindex="0"` while the predicate holds and removes only its own attribute otherwise. If the predicate stops holding while the scroller itself has focus, the bridge holds its own attribute at `-1` until focus leaves, so the user keeps their place (Axiom 3). An authored `tabindex` (including the `-1` opt-out) is never touched, and no `role` or `aria-label` is added. Static `tabindex="0"` is not a bridge: it leaves a dead Tab stop whenever content fits.
+- **B4:** Deleted when WebKit ships and the behavioral `Tab` probe passes in WebKit CI without it. The element and its CSS remain; `registerScrollable(el)` becomes a no-op.
+- **Q5:** The static audit reports `warn` for an unbridged overflowing scroller; only the behavioral probe reports `fail` (Axiom 7).
