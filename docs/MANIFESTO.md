@@ -108,7 +108,18 @@ A unified philosophy does not require every domain to ship the same shape of Jav
 
 The dividing line is simple: **introduce relational abstractions for cross-element invariants the platform cannot express natively** (contrast budgets across surfaces, hierarchical spacing across nested groups), **not as wrappers around single elements the browser already models faithfully.**
 
-That is why Axiomatic's packages do not look alike. Color solves contrast math ahead of time into plain CSS with zero runtime JavaScript required for ordinary use. Layout ships a small runtime coordinator only where CSS cannot yet express intrinsic row-to-column switching and overflow admission atomically, built to shrink as the platform catches up. Interaction ships zero client runtime at all: copyable native HTML patterns paired with a read-only auditor that verifies rendered geometry and live behavior without getting between your markup and the browser.
+The same line rules out the opposite mistake. A library that rebuilds a control, an overlay, or a focus model the browser already has is a shadow platform, however small it starts: it grows its own API and its own state, and it breaks in every modality it never simulated. Axiomatic ships none.
+
+One narrow kind of runtime code is different: a bridge for behavior the web has already settled and a single engine has yet to ship. A bridge has to pass four tests, and failing any one of them makes it a widget runtime:
+
+- **Converged.** The behavior is specified, or ships natively in at least two engines, and the holdout is a tracked engine bug. We never bridge toward behavior we wish the platform had.
+- **Domain-blind.** The trigger is a predicate over DOM and geometry, nothing more. The bridge has no widget API, holds no application state, and never decides what the app means or where the user goes next.
+- **Composable.** It runs the same predicate in every engine, writes only standard markup, and yields to anything the author wrote. Ordinary HTML and CSS around it behave as if it were not there.
+- **Sunsettable.** When the holdout ships, we delete the bridge and no author changes a line.
+
+Keyboard-focusable scrollers are the worked example. Chromium and Firefox put an overflowing scroll container in the Tab order when nothing inside it can take focus, so a keyboard user can always scroll it. WebKit does not yet ([bug 190870](https://bugs.webkit.org/show_bug.cgi?id=190870)), which leaves a wide table in Safari out of reach without a pointer. Layout's scroll container adds `tabindex="0"` exactly when its content overflows and no descendant is focusable, and removes it otherwise. It leaves an authored `tabindex` alone, invents no role or label, and goes away the day WebKit ships.
+
+That is why Axiomatic's packages do not look alike. Color solves contrast math ahead of time into plain CSS with zero runtime JavaScript required for ordinary use. Layout ships a small runtime coordinator only where CSS cannot yet express intrinsic row-to-column switching and overflow admission atomically, plus that one bridge, and both are built to shrink as the platform catches up. Interaction ships zero client runtime at all: copyable native HTML patterns paired with a read-only auditor that verifies rendered geometry and live behavior without getting between your markup and the browser.
 
 ### 7. Passing a DOM check doesn't prove it works
 
