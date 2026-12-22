@@ -7,6 +7,7 @@
     "entries/layout.ts",
     "entries/layout-more.ts",
     "entries/layout-inline.ts",
+    "entries/layout-scroll.ts",
     "entries/interaction.ts",
     "entries/interaction-playwright.ts",
     "entries/interaction-auditor.ts",

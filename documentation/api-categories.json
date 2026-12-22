@@ -21,6 +21,7 @@
       "layout",
       "layout/more",
       "layout/inline",
+      "layout/scroll",
       "interaction",
       "interaction/playwright",
       "interaction/auditor",
@@ -137,7 +138,12 @@
       "Custom Element & Registration": [
         "AxiomaticLayout",
         "defineAxiomaticLayout",
-        "registerAuthoredComposition"
+        "registerAuthoredComposition",
+        "AxiomaticScroll",
+        "defineAxiomaticScroll",
+        "registerScrollable",
+        "ScrollableRegistration",
+        "ScrollAxis"
       ],
       "Shell Events": [
         "ShellChangeDetail",
@@ -160,6 +166,15 @@
         "InlineMode",
         "InlineOptions",
         "InlineRegistration"
+      ]
+    },
+    "layout/scroll": {
+      "Scroll Reachability": [
+        "AxiomaticScroll",
+        "defineAxiomaticScroll",
+        "registerScrollable",
+        "ScrollableRegistration",
+        "ScrollAxis"
       ]
     },
     "interaction": {
@@ -260,6 +275,7 @@
         "checkOverflow",
         "checkZoomReadiness",
         "checkLayoutAndGaps",
+        "checkSiblingCoherence",
         "checkInteraction",
         "availableExperimentalChecks",
         "buildChannel",
@@ -268,6 +284,8 @@
       ],
       "Findings & Types": [
         "DevtoolsFinding",
+        "SiblingCoherenceFinding",
+        "SiblingCoherenceEvidence",
         "EngineAuditOptions",
         "EngineAuditResult",
         "CheckStatus",
@@ -302,6 +320,10 @@
     },
     "features": {
       "Manifest & Channel Compiler": [
+        "CHANNEL_ORDER",
+        "BUILD_CHANNELS",
+        "isBuildChannel",
+        "isChannelIncluded",
         "loadManifest",
         "validateManifest",
         "resolveChannelFlags",
@@ -310,8 +332,8 @@
         "generateFeaturesModule"
       ],
       "Types": [
+        "FeatureChannel",
         "BuildChannel",
-        "FeatureStage",
         "FeatureEntry",
         "FeatureManifest"
       ]

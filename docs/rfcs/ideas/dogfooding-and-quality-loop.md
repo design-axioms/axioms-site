@@ -23,7 +23,7 @@ Real app dogfooding
 ```
 
 1. **Ground the specimen first:** Capture baseline screenshots across 4 real viewports (`1440px` desktop, `1024px` split-screen, `768px` tablet, `390px` mobile) plus `200%` text zoom.
-2. **Adopt semantic knobs on one real view at a time:** Replace hand-rolled layout/spacing CSS with `@design-axioms/layout` (`Stack`, `Switcher`, `BalancedGrid`, `Inline`, `data-axm-attachment`, `data-axm-enclosure`, `data-axm-framing`, `--axm-density`) and `@design-axioms/interaction`. Keep a friction log of every place semantic knobs fall short.
+2. **Adopt semantic knobs on one real view at a time:** Replace hand-rolled layout/spacing CSS with `@design-axioms/layout` (`Stack`, `Shelf`, `Switcher`, `Grid`, `Cluster`, `PairList`, `Shell`, `InlineSwitcher`, `<axiomatic-scroll>`, `data-axm-attachment`, `data-axm-enclosure`, `data-axm-framing`, `--axm-density`) and `@design-axioms/interaction`. Keep a friction log of every place semantic knobs fall short.
 3. **Blind multi-model critique in parallel (`glade-board`):**
    - **Astra 6.3 (`work-astra`):** visual hierarchy, rhythm, Gestalt grouping, optical balance, and whether a senior designer would leave the spacing to the algorithm across all 4 viewports.
    - **Fable (`work-fable`):** structural edge cases, mode-flip transitions (`row → column`, `4 → 2 → 1`), spacing-algebra law violations (inner vs. outer separation), and Interaction target/focus collisions.
@@ -35,6 +35,7 @@ Real app dogfooding
 
 ## App sequence
 
-1. **`daily`** (`daily.localhost`) — primary zero-blast-radius specimen. Already uses `@design-axioms/color` and has dense, multi-region personal command-center UI (`CurrentFocusBand`, `ActiveDelegatesBand`, `CommitmentsColumn`, `CalendarHorizon`, `PrFlowRail`, `PersonalSignalRail`).
-2. **`locald-dashboard`** — multi-user developer tool (service lists, status chrome, logs, terminal panes). Stronger real-world product testbed once the spacing model stabilizes on `daily`.
-3. **`exo3/ui`** — board, RFC rows, and rich prose views as a third distinct UI shape.
+1. **`daily`** (`daily.localhost`) — primary zero-blast-radius specimen. Already uses `@design-axioms/color`, `@design-axioms/layout`, and `@design-axioms/devtools`, with dense multi-region personal command-center UI (`CurrentFocusBand`, `ActiveDelegatesBand`, `CommitmentsColumn`, `CalendarHorizon`, `PrFlowRail`, `PersonalSignalRail`).
+2. **`locald-dashboard`** — multi-user developer tool (service lists, status chrome, logs, terminal panes). Real-world product testbed for dense chrome, nested inputs, and `200%` zoom.
+3. **`cut-studio`** — high-density creative timeline and canvas workspace (split panes, tool rails, forced-colors control boundaries). Run read-only calibration alongside active feature work and coordinate fixes with the app's maintainers.
+4. **`exo3/ui`** — board, RFC rows, and rich prose views as a fourth distinct UI shape.

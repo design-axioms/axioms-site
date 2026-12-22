@@ -146,6 +146,7 @@ else {
     "dist/modules/layout.html",
     "dist/modules/layout/more.html",
     "dist/modules/layout/inline.html",
+    "dist/modules/layout/scroll.html",
     "dist/modules/interaction.html",
     "dist/modules/interaction/playwright.html",
     "dist/modules/interaction/auditor.html",

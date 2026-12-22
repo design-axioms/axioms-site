@@ -22,7 +22,7 @@ scripts:
 
 <section class="arch-section specimen-wide border-decorative" id="packages" aria-labelledby="packages-heading">
   <h2 id="packages-heading">What you write, and what the system computes</h2>
-  <div class="data-table-wrap">
+  <axiomatic-scroll class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr>
@@ -59,7 +59,7 @@ scripts:
         </tr>
       </tbody>
     </table>
-  </div>
+  </axiomatic-scroll>
 </section>
 
 <section class="arch-section specimen-wide border-decorative" id="overflow-seam" aria-labelledby="seam-heading">
@@ -113,7 +113,7 @@ scripts:
   <p class="text-strong">Detailed recipes, auditor rules, research notes, and verification ledgers live directly inside their owning pillars so each contract has one canonical home:</p>
   <div class="card-links" style="margin-block-start: 0.75rem">
     <a href="/interaction/patterns/index.html">Interaction Patterns &amp; Proofs &rarr;</a>
-    <a href="/interaction/auditor/index.html">Auditor &amp; 10 Rules &rarr;</a>
+    <a href="/interaction/auditor/index.html">Auditor &amp; 11 Rules &rarr;</a>
     <a href="/interaction/verification/index.html">Verification Ledger &rarr;</a>
     <a href="/layout/research/css-first-axioms.html">Layout CSS-First Axioms &rarr;</a>
     <a href="/api/index.html">TypeScript API Reference &rarr;</a>
