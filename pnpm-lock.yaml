@@ -15,8 +15,8 @@ importers:
         specifier: 0.1.0-alpha.9
         version: 0.1.0-alpha.9
       '@design-axioms/devtools':
-        specifier: 0.1.0-alpha.8
-        version: 0.1.0-alpha.8(@playwright/test@1.64.0)
+        specifier: 0.1.0-alpha.9
+        version: 0.1.0-alpha.9(@playwright/test@1.64.0)
       '@design-axioms/interaction':
         specifier: 0.1.0-alpha.9
         version: 0.1.0-alpha.9
@@ -70,17 +70,14 @@ packages:
     resolution: {integrity: sha512-JBw+SOaUPBBNomcGdkxcf+YZ9uhuvbQTA2ffUPP9kKtxNPvUmptfqXB8mLdaeBAPHjdpAm21kddpuMnFQkcELg==}
     engines: {node: '>=24'}
 
-  '@design-axioms/devtools@0.1.0-alpha.8':
-    resolution: {integrity: sha512-5ToXNGMh1Cc/5EAyXChPFxfI5h0F7iqfzFSXKG8rdypNWDBrZBPnvl1Lfnd/frrAlJp1+fs2Nt8rcMdDM3kReA==}
+  '@design-axioms/devtools@0.1.0-alpha.9':
+    resolution: {integrity: sha512-CBB+fVYfrQjKwm7EoJeeb9dJY2V7q7UsPaA6vxaBlzDIzvAQB4E1xQsU/ukbiqm72D9hHre63nRm4tMq/feLQw==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.40.0'
     peerDependenciesMeta:
       '@playwright/test':
         optional: true
-
-  '@design-axioms/interaction@0.1.0-alpha.8':
-    resolution: {integrity: sha512-pS2qUF1sGjuqNI8gB4jqXqqkVaB2/kd8TI175Sis/01ZF8iO8NW/tiAlHabacawM97dCYEbdNug0RSxbmj8l2A==}
 
   '@design-axioms/interaction@0.1.0-alpha.9':
     resolution: {integrity: sha512-2/z8dszFe3L0RfSldsSf/X7jcFSY6QdIWkutj27ysqcv2fo+mqTfk9Bk1JLT9QQWNiOHJK96owt9zbYh98n5AA==}
@@ -861,15 +858,11 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.1
 
-  '@design-axioms/devtools@0.1.0-alpha.8(@playwright/test@1.64.0)':
+  '@design-axioms/devtools@0.1.0-alpha.9(@playwright/test@1.64.0)':
     dependencies:
-      '@design-axioms/interaction': 0.1.0-alpha.8
+      '@design-axioms/interaction': 0.1.0-alpha.9
     optionalDependencies:
       '@playwright/test': 1.64.0
-
-  '@design-axioms/interaction@0.1.0-alpha.8':
-    dependencies:
-      dom-accessibility-api: 0.7.1
 
   '@design-axioms/interaction@0.1.0-alpha.9':
     dependencies:
