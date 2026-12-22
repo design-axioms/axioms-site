@@ -6,7 +6,7 @@ stage: available
 
 ## Summary
 
-Establish a shared cross-organization feature-flag and stability-channel architecture across `@design-axioms/*` (`color`, `layout`, `interaction`, `devtools`, and `axioms-site`), combining Ember's compile-time `features.json` dead-code-stripping with Rust's explicit capability naming and tracking contracts so lower-channel experiments are physically absent from higher-channel artifacts and default docs. `@design-axioms/features` (`schemaVersion: 2`) models every code-backed flag on one ordered channel ladder (`off < nightly < alpha < beta < stable`, with a future `lts` soak channel above `stable` before removing a graduated flag from source). Applied to `@design-axioms/devtools` (`0.1.0-alpha.8`): the core browser-injectable engine, Playwright/CLI runner, and live Shadow DOM `<axm-devtools>` overlay ship on the release channel, with `AXM_DEVTOOLS_SIBLING_COHERENCE` at `channel: "alpha"` and three nightly checks (`AXM_DEVTOOLS_STICKY_VIEWPORT`, `AXM_DEVTOOLS_OPTICAL_GROUPING`, `AXM_DEVTOOLS_FORCED_COLORS_STATE`) at `channel: "nightly"`, each carrying a real GitHub tracking issue (`#21`–`#24`). Unbuilt ideas remain in RFCs and issues rather than `features.json`.
+Establish a shared cross-organization feature-flag and stability-channel architecture across `@design-axioms/*` (`color`, `layout`, `interaction`, `devtools`, and `axioms-site`), combining Ember's compile-time `features.json` dead-code-stripping with Rust's explicit capability naming and tracking contracts so lower-channel experiments are physically absent from higher-channel artifacts and default docs. `@design-axioms/features` (`schemaVersion: 2`) models every code-backed flag on one ordered channel ladder (`off < nightly < alpha < beta < stable`, with a future `lts` soak channel above `stable` before removing a graduated flag from source). Applied to `@design-axioms/devtools` (`0.1.0-alpha.9`): the core browser-injectable engine, Playwright/CLI runner, and live Shadow DOM `<axm-devtools>` overlay ship on the release channel, with two checks at `channel: "alpha"` (`AXM_DEVTOOLS_SIBLING_COHERENCE` `#24`, `AXM_DEVTOOLS_FORCED_COLORS_STATE` `#23`) and two checks remaining at `channel: "nightly"` (`AXM_DEVTOOLS_STICKY_VIEWPORT` `#21`, `AXM_DEVTOOLS_OPTICAL_GROUPING` `#22`), each carrying a real GitHub tracking issue (`#21`–`#24`). Unbuilt ideas remain in RFCs and issues rather than `features.json`.
 
 ## Motivation
 
@@ -29,7 +29,7 @@ Every code-backed feature flag in Axiomatic separates two manifest concerns from
 | **Activation** | Does an application opt into running it? | `features.json` `activation` (`explicit` vs. `default`) + explicit import/option |
 | **Design acceptance** | Has the concept been approved and calibrated? | RFC stage and GitHub tracking issue (`tracking`) |
 
-A nightly feature can be **available** in `@design-axioms/devtools@nightly` without being **activated** by default (for instance, `forced-colors-state` requires explicit opt-in and reports `CheckStatus: "skipped"` when `forced-colors: active` is not emulated). Conversely, a flag at `channel: "alpha"` compiles into `nightly` and `alpha` builds while remaining physically stripped from `beta` and `stable` builds.
+A nightly feature can be **available** in `@design-axioms/devtools@nightly` without being **activated** by default (for instance, `sticky-viewport` and `optical-grouping` require explicit opt-in via `experimental: true` or the overlay's `Nightly` toggle). Conversely, a flag at `channel: "alpha"` (such as `forced-colors-state`, which runs by default when `forced-colors: active` is emulated and reports `CheckStatus: "skipped"` otherwise) compiles into `nightly` and `alpha` builds while remaining physically stripped from `beta` and `stable` builds.
 
 ### Ordered channel ladder (`schemaVersion: 2`)
 
@@ -68,9 +68,9 @@ Flag names describe the capability's owning domain (never `EXPERIMENTAL`, `NIGHT
    - Spacing Algebra gap provenance (`inner > outer` without an enclosure) + live `[data-axm]` group telemetry
    - Path-independence latch & `ResizeObserver` loop detection
    - Unified `@design-axioms/interaction` visible-only, pointer-regime-aware target, scroll-reachability, and accessibility audit pass
-   - `AXM_DEVTOOLS_SIBLING_COHERENCE` (`channel: "alpha"`, `activation: "default"`, `#24`) — included in `alpha` and `nightly`, physically stripped from `beta` and `stable`
+   - `AXM_DEVTOOLS_SIBLING_COHERENCE` (`channel: "alpha"`, `activation: "default"`, `#24`) and `AXM_DEVTOOLS_FORCED_COLORS_STATE` (`channel: "alpha"`, `activation: "default"`, `#23`) — included in `alpha` and `nightly`, physically stripped from `beta` and `stable`
 2. **Layer 2 (release channel):** Zero-dependency Shadow DOM `<axm-devtools>` browser overlay (`@design-axioms/devtools/overlay`) rendering the exact same `runEngineAudit(document)` findings and live `[data-axm]` layout groups with non-enumerable `element` refs for exact bounding-box highlighting without polluting host DOM or styles.
-3. **Nightly laboratory (`channel: "nightly"`, `activation: "explicit"`):** Three implemented experimental checks (`AXM_DEVTOOLS_STICKY_VIEWPORT` `#21`, `AXM_DEVTOOLS_OPTICAL_GROUPING` `#22`, `AXM_DEVTOOLS_FORCED_COLORS_STATE` `#23`) calibrated against real apps before advancing to `alpha`.
+3. **Nightly laboratory (`channel: "nightly"`, `activation: "explicit"`):** Two implemented experimental checks (`AXM_DEVTOOLS_STICKY_VIEWPORT` `#21`, `AXM_DEVTOOLS_OPTICAL_GROUPING` `#22`) undergoing real-app calibration and refinement before advancing to `alpha`.
 
 ## Reference-Level Explanation
 
@@ -84,13 +84,13 @@ Each participating package repository places a `features.json` at its root (or p
   "schemaVersion": 2,
   "package": "@design-axioms/devtools",
   "features": {
-    "AXM_DEVTOOLS_FORCED_COLORS_STATE": {
+    "AXM_DEVTOOLS_STICKY_VIEWPORT": {
       "channel": "nightly",
-      "title": "Forced-Colors state distinction & control-boundary audit",
-      "tracking": "https://github.com/design-axioms/axiomatic-devtools/issues/23",
+      "title": "Sticky header viewport share & scroll-padding-top audit",
+      "tracking": "https://github.com/design-axioms/axiomatic-devtools/issues/21",
       "activation": "explicit",
       "entries": {
-        "js": "./experimental/forced-colors-state"
+        "js": "./experimental/sticky-viewport"
       },
       "introduced": "0.1.0-nightly"
     }
@@ -133,9 +133,9 @@ Every check—release in-page, nightly experimental, or Playwright runner—emit
 
 **Code-backed flags in `packages/devtools/features.json`:**
 1. **`AXM_DEVTOOLS_SIBLING_COHERENCE` (`channel: "alpha"`, `activation: "default"`, `#24`):** Advisory check detecting repeated rows/cards in one list or grid where sibling `Switcher`s diverged between `row` and `column` (e.g., 1 of 6 headers staying `row` while 5 flip to `column`).
-2. **`AXM_DEVTOOLS_STICKY_VIEWPORT` (`channel: "nightly"`, `activation: "explicit"`, `#21`):** Measures sticky header height as a share of viewport height under normal and `200%` zoom, and verifies `scroll-padding-top` covers sticky chrome so anchored targets are not obscured.
-3. **`AXM_DEVTOOLS_OPTICAL_GROUPING` (`channel: "nightly"`, `activation: "explicit"`, `#22`):** Measures optical ink-to-ink vertical air vs. CSS gap across dense sibling clusters to surface visual-grouping collapse when hit-box padding swallows separation between groups (exempting 2-edge indent steps and rail cues).
-4. **`AXM_DEVTOOLS_FORCED_COLORS_STATE` (`channel: "nightly"`, `activation: "explicit"`, `#23`):** Verifies selected/pressed/current state distinction and control boundaries under `forced-colors: active` (reporting `CheckStatus: "skipped"` when `forced-colors: active` is inactive).
+2. **`AXM_DEVTOOLS_FORCED_COLORS_STATE` (`channel: "alpha"`, `activation: "default"`, `#23`):** Graduated from `nightly` in `0.1.0-alpha.9` after 4-app calibration; verifies selected/pressed/current state distinction (including visible descendant cues) and control boundaries under `forced-colors: active` (reporting `CheckStatus: "skipped"` when `forced-colors: active` is inactive).
+3. **`AXM_DEVTOOLS_STICKY_VIEWPORT` (`channel: "nightly"`, `activation: "explicit"`, `#21`):** Measures sticky header height as a share of viewport height under normal and `200%` zoom, and verifies `scroll-padding-top` covers sticky chrome so anchored targets are not obscured.
+4. **`AXM_DEVTOOLS_OPTICAL_GROUPING` (`channel: "nightly"`, `activation: "explicit"`, `#22`):** Measures optical ink-to-ink vertical air vs. CSS gap across dense sibling clusters to surface visual-grouping collapse when hit-box padding swallows separation between groups (exempting 2-edge indent steps and rail cues).
 
 **Future candidate ideas (not in `features.json` until code exists):**
 - **Track mismatch:** Comparing occupied visual grid/flex columns against declared `@media` topology expectations across width sweeps.
@@ -168,7 +168,7 @@ Every check—release in-page, nightly experimental, or Playwright runner—emit
   - The live `<axm-devtools>` overlay shipped as a zero-dependency Shadow DOM custom element at `@design-axioms/devtools/overlay` so it works on any app without polluting host styles or `engine.ts` audits.
   - `axiomatic-devtools` is mounted as the 4th submodule (`pillars/devtools`) in `axioms-site`, feeding `/nightly/` directly from `packages/devtools/features.json` and `/api/` from its TypeScript entrypoints.
 - **Observe before `recommended` (Stage `3→4`):**
-  - Calibrate false-positive rates for `AXM_DEVTOOLS_STICKY_VIEWPORT`, `AXM_DEVTOOLS_OPTICAL_GROUPING`, and `AXM_DEVTOOLS_FORCED_COLORS_STATE` (and validate `AXM_DEVTOOLS_SIBLING_COHERENCE` on `alpha`) across the canonical dogfooding roster (`daily`, `locald-dashboard`, `cut-studio`, `exo3/ui`) plus `axioms.design` before advancing `RFC 0003` to `recommended`.
+  - `AXM_DEVTOOLS_FORCED_COLORS_STATE` graduated from `nightly` → `alpha` in `0.1.0-alpha.9` after 4-app calibration (`#23`). Complete the recorded calibration refinements for `AXM_DEVTOOLS_STICKY_VIEWPORT` (`#21`: guard `scroll-padding` on document scrollability and test compact fixed-toolbar app shells) and `AXM_DEVTOOLS_OPTICAL_GROUPING` (`#22`: support `display: block` / wrapper-sibling lists and group-level indent cues), and soak `AXM_DEVTOOLS_SIBLING_COHERENCE` + `AXM_DEVTOOLS_FORCED_COLORS_STATE` on `alpha` across the canonical dogfooding roster (`daily`, `locald-dashboard`, `cut-studio`, `exo3/ui`) plus `axioms.design` before advancing `RFC 0003` to `recommended`.
   - Gather real-app friction evidence before deciding whether to implement any deferred candidate checks (track mismatch, content stress, atom contract), add first-class Color checks to DevTools, or wire native `@experimental` parsing into Typebook.
 
 ## Future Possibilities

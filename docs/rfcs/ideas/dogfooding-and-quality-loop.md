@@ -16,7 +16,7 @@ Every layout primitive, Spacing Algebra rule, and `@design-axioms/devtools` insp
 
 ```
 Real app dogfooding
-   ├── exposes a layout or spacing gap ──▶ axiomatic-layout (BalancedGrid, dynamic Spacing Algebra)
+   ├── exposes a layout or spacing gap ──▶ axiomatic-layout (Grid, PairList, Cluster, dynamic Spacing Algebra)
    │                                           └── dogfood back into the app + axioms.design
    └── exposes an authoring blind spot ──▶ @design-axioms/devtools
                                                └── use it directly to debug the app
