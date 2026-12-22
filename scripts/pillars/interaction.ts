@@ -93,7 +93,7 @@ export async function stageInteractionPillar(
       category: "Interaction",
       children: {
         "Interactive Patterns Cookbook": "patterns.md",
-        "Playwright Auditor & 10 Rules": "auditor.md",
+        "Playwright Auditor & 11 Rules": "auditor.md",
         "Verification Ledger": "verification.md",
         "Layer 2 Physical-Device Protocol": "layer2-protocol.md",
         "6-Projection Modality Study": "modality-study.md",
@@ -150,8 +150,8 @@ export async function stageInteractionPillar(
   writeText(
     path.join(outDocs, "auditor.md"),
     yamlFrontmatter({
-      title: "Playwright Auditor & 10 Rules",
-      navigationTitle: "Auditor & 10 Rules",
+      title: "Playwright Auditor & 11 Rules",
+      navigationTitle: "Auditor & 11 Rules",
       permalink: "/interaction/auditor/index.html",
       layout: "reader",
       section: "interaction",

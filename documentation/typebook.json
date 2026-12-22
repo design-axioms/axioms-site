@@ -97,6 +97,12 @@
       "githubRepository": "design-axioms/axiomatic-layout"
     },
     {
+      "module": "layout/scroll",
+      "file": "entries/layout-scroll.ts",
+      "title": "Layout · Scroll",
+      "githubRepository": "design-axioms/axiomatic-layout"
+    },
+    {
       "module": "interaction",
       "file": "entries/interaction.ts",
       "title": "Interaction",

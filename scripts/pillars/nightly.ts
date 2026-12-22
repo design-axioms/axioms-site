@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { writeText, yamlFrontmatter } from "./io.ts";
 
+type FeatureChannel = "off" | "nightly" | "alpha" | "beta" | "stable";
+
 interface FeatureEntry {
-  readonly enabled: boolean | null;
-  readonly stage: string;
+  readonly channel: FeatureChannel;
   readonly title: string;
   readonly tracking: string;
   readonly activation: "explicit" | "default";
@@ -14,10 +15,11 @@ interface FeatureEntry {
   };
   readonly docs?: string;
   readonly introduced?: string;
+  readonly since?: string;
 }
 
 interface FeatureManifest {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly package: string;
   readonly features: Record<string, FeatureEntry>;
 }
@@ -43,7 +45,7 @@ function loadManifests(root: string): FeatureManifest[] {
       | FeatureManifest[];
     const entries = Array.isArray(raw) ? raw : [raw];
     for (const manifest of entries) {
-      if (manifest && manifest.schemaVersion === 1 && manifest.features) {
+      if (manifest && manifest.schemaVersion === 2 && manifest.features) {
         if (!byPackage.has(manifest.package)) {
           byPackage.set(manifest.package, manifest);
         }
@@ -68,7 +70,7 @@ export function stageNightlyCatalog(root: string, assembled: string): void {
 
   for (const manifest of manifests) {
     for (const [flag, entry] of Object.entries(manifest.features)) {
-      if (entry.enabled !== null) continue;
+      if (entry.channel !== "nightly") continue;
       totalNightly++;
       const optIn = entry.entries?.js
         ? `${manifest.package}/${entry.entries.js.replace(/^\.\//, "")}`
@@ -78,7 +80,7 @@ export function stageNightlyCatalog(root: string, assembled: string): void {
           `<article class="surface-card border-decorative" style="padding: 1rem 1.15rem; border: 1px solid var(--axm-border-decorative); border-radius: 0.5rem; margin-block: 0.75rem;">`,
           `  <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 0.75rem; margin-block-end: 0.35rem;">`,
           `    <code style="font-weight: 600; overflow-wrap: anywhere;">${flag}</code>`,
-          `    <span class="text-subtle" style="font-size: 0.8125rem;">${manifest.package} · ${entry.stage}</span>`,
+          `    <span class="text-subtle" style="font-size: 0.8125rem;">${manifest.package} · ${entry.channel}</span>`,
           `  </div>`,
           `  <p style="margin: 0 0 0.5rem;">${entry.title}</p>`,
           `  <div class="text-subtle" style="display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8125rem; overflow-wrap: anywhere;">`,
@@ -94,7 +96,7 @@ export function stageNightlyCatalog(root: string, assembled: string): void {
   const body = [
     "# Nightly Experiments",
     "",
-    "Capabilities listed here are **physically absent from stable (`alpha` / `latest`) builds** and default documentation. They ship only on the `nightly` npm dist-tag (`X.Y.Z-nightly.YYYYMMDD.N`) behind explicit opt-in activation, following [RFC 0003](https://github.com/design-axioms/axioms-site/blob/main/docs/rfcs/0003-feature-flags-and-devtools.md).",
+    "Capabilities listed here are **physically absent from `alpha`, `beta`, and `stable` builds** and default documentation. They ship only on the `nightly` npm dist-tag (`X.Y.Z-nightly.YYYYMMDD.N`) behind explicit opt-in activation, following [RFC 0003](https://github.com/design-axioms/axioms-site/blob/main/docs/rfcs/0003-feature-flags-and-devtools.md).",
     "",
     `## Active Nightly Flags (${totalNightly})`,
     "",
@@ -104,9 +106,12 @@ export function stageNightlyCatalog(root: string, assembled: string): void {
     "",
     "## How Channels Work",
     "",
-    "- **Stable (`alpha` / `latest`):** Includes only graduated capabilities (`enabled: true`). Nightly modules and CSS selectors are stripped at build time.",
-    "- **Nightly (`@design-axioms/*@nightly`):** Includes graduated capabilities plus `enabled: null` experiments. Installing a nightly build never activates an experiment until you explicitly import or opt into it.",
-    "- **Graduation:** Each nightly flag keeps its canonical `AXM_<DOMAIN>_<CAPABILITY>` name through graduation and requires real-app evidence before moving to `enabled: true`.",
+    "Every code-backed feature flag sits on one ordered channel ladder: `off` < `nightly` < `alpha` < `beta` < `stable` (with a planned `lts` soak channel above `stable` before removing a graduated flag from source). Building for channel `C` compiles in every flag at `channel >= C` and dead-code-strips every flag below `C`:",
+    "",
+    "- **Nightly (`@design-axioms/*@nightly`):** Includes `nightly`, `alpha`, `beta`, and `stable` flags. Installing a nightly build never activates an explicit experiment until you import or opt into it.",
+    "- **Alpha (`@design-axioms/*@alpha`):** Includes `alpha`, `beta`, and `stable` flags. Nightly modules and CSS selectors are stripped at build time.",
+    "- **Beta & Stable (`@design-axioms/*@beta` / `@latest`):** Include only flags that have advanced to `beta` / `stable`; lower-channel flags are physically absent.",
+    "- **Graduation:** Each flag keeps its canonical `AXM_<DOMAIN>_<CAPABILITY>` name as it climbs the ladder and requires real-app evidence before advancing.",
     "",
   ].join("\n");
 

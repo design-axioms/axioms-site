@@ -26,6 +26,7 @@ Intrinsic responsive layout primitives, DOM-preserving overflow admission, and p
 - **[Layout](/modules/layout.html)** (`@design-axioms/layout` · _Pure CSS + tiny shared observer_) — `<axiomatic-layout>`, `defineAxiomaticLayout()`, and `registerAuthoredComposition()` coordinating the six core primitives (`Stack`, `Shelf`, `Cluster`, `Switcher`, `Grid`, `PairList`) plus `Shell`.
 - **[Layout · More](/modules/layout/more.html)** (`@design-axioms/layout/more` · _Optional overflow module_) — `installMore()` for native `popover="auto"` overflow rows using `ParentNode.moveBefore()` where available.
 - **[Layout · Inline](/modules/layout/inline.html)** (`@design-axioms/layout/inline` · _Optional inline module_) — `installInline()` for proportional and monospace Wadler-Lindig inline breaking without DOM text mutation.
+- **[Layout · Scroll](/modules/layout/scroll.html)** (`@design-axioms/layout/scroll` · _Keyboard scrollport bridge_) — `<axiomatic-scroll>` and `registerScrollable()` for keyboard-reachable overflowing CSS scrollports across Chromium, Firefox, and WebKit.
 
 ## Interaction
 
@@ -42,7 +43,7 @@ Cross-pillar layout, zoom, overflow, and interaction auditing plus build-time st
 - **[DevTools](/modules/devtools.html)** (`@design-axioms/devtools` · _Browser-injectable audit engine_) — Pure `runEngineAudit()` checks (`checkOverflow()`, `checkZoomReadiness()`, `checkLayoutAndGaps()`, `checkInteraction()`) and the unified `DevtoolsFinding` / `CheckStatus` contract.
 - **[DevTools · Playwright](/modules/devtools/playwright.html)** (`@design-axioms/devtools/playwright` · _Node / test runner_) — `auditPage()` and `auditUrl()` across `DEFAULT_VIEWPORTS` (desktop, split, tablet, coarse-pointer mobile, and `200%` zoom) with path-independence latch and `ResizeObserver` loop checks.
 - **[DevTools · Overlay](/modules/devtools/overlay.html)** (`@design-axioms/devtools/overlay` · _Zero-dependency Shadow DOM_) — Live in-browser `<axm-devtools>` inspector (`defineAxiomaticDevtools()`, `mountAxiomaticDevtools()`) rendering exact bounding-box highlights for findings and live `[data-axm]` layout groups.
-- **[Features](/modules/features.html)** (`@design-axioms/features` · _Build-time manifest compiler_) — Tri-state `features.json` validator (`validateManifest()`, `loadManifest()`, `resolveChannelFlags()`, `esbuildDefines()`) enforcing physical stripping of nightly-only features from stable builds.
+- **[Features](/modules/features.html)** (`@design-axioms/features` · _Build-time manifest compiler_) — Ordered-channel `features.json` (`schemaVersion: 2`: `off < nightly < alpha < beta < stable`) validator (`validateManifest()`, `loadManifest()`, `resolveChannelFlags()`, `esbuildDefines()`) enforcing physical stripping of lower-channel features from higher-channel builds.
 
 ## Source Explorer
 
