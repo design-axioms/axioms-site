@@ -15,14 +15,14 @@ importers:
         specifier: 0.1.0-alpha.9
         version: 0.1.0-alpha.9
       '@design-axioms/devtools':
-        specifier: 0.1.0-alpha.9
-        version: 0.1.0-alpha.9(@playwright/test@1.64.0)
+        specifier: 0.1.0-alpha.12
+        version: 0.1.0-alpha.12(@playwright/test@1.64.0)
       '@design-axioms/interaction':
-        specifier: 0.1.0-alpha.9
-        version: 0.1.0-alpha.9
+        specifier: 0.1.0-alpha.10
+        version: 0.1.0-alpha.10
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.20
-        version: 0.1.0-alpha.20
+        specifier: 0.1.0-alpha.21
+        version: 0.1.0-alpha.21
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -54,8 +54,8 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       typebook-docs:
-        specifier: 0.1.0-alpha.8
-        version: 0.1.0-alpha.8
+        specifier: 0.1.0-alpha.10
+        version: 0.1.0-alpha.10
       typescript:
         specifier: 7.1.0-beta
         version: 7.1.0-beta
@@ -70,8 +70,8 @@ packages:
     resolution: {integrity: sha512-JBw+SOaUPBBNomcGdkxcf+YZ9uhuvbQTA2ffUPP9kKtxNPvUmptfqXB8mLdaeBAPHjdpAm21kddpuMnFQkcELg==}
     engines: {node: '>=24'}
 
-  '@design-axioms/devtools@0.1.0-alpha.9':
-    resolution: {integrity: sha512-CBB+fVYfrQjKwm7EoJeeb9dJY2V7q7UsPaA6vxaBlzDIzvAQB4E1xQsU/ukbiqm72D9hHre63nRm4tMq/feLQw==}
+  '@design-axioms/devtools@0.1.0-alpha.12':
+    resolution: {integrity: sha512-BJKSu/J+f7yss4zNnEDzwj7X1qVdz1kPtuaw1mHAuGR9ri9rRqD9Ow/cT/o29wIZOiifk40q0qd7iqhxlB9ErQ==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.40.0'
@@ -79,11 +79,11 @@ packages:
       '@playwright/test':
         optional: true
 
-  '@design-axioms/interaction@0.1.0-alpha.9':
-    resolution: {integrity: sha512-2/z8dszFe3L0RfSldsSf/X7jcFSY6QdIWkutj27ysqcv2fo+mqTfk9Bk1JLT9QQWNiOHJK96owt9zbYh98n5AA==}
+  '@design-axioms/interaction@0.1.0-alpha.10':
+    resolution: {integrity: sha512-em+Gbb51Oi66VGwflBBjcMMnFI3rKQAUzYyLZMExD0eGVNdLpC+9vPjEJrbjMQ3bTHYwwha0CSm7ADU04MRY2Q==}
 
-  '@design-axioms/layout@0.1.0-alpha.20':
-    resolution: {integrity: sha512-C9BTSZY38crRNto7d+1vWnsn9bFv6+54wBUXCDAdZ5llRXPqlpaDfR4AlEj/BaZf5Gul9Ei8IM1uQY4yT8A04Q==}
+  '@design-axioms/layout@0.1.0-alpha.21':
+    resolution: {integrity: sha512-cYuy7muf1rw7hbfXgCfm+ZKF3MkBTJaW9ZDDof7nu9woBScl/Nu87uBUdrJKKyUdFonIEvJch8tEBx2tAFcSBg==}
 
   '@esbuild/aix-ppc64@0.25.12':
     resolution: {integrity: sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==}
@@ -796,8 +796,8 @@ packages:
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
-  typebook-docs@0.1.0-alpha.8:
-    resolution: {integrity: sha512-Yb9aEh6wJUQ9HeXkkU6/wA4pd7aPntvyW/yXm1U6PqXr9BjoMDk2NYWxoAgHMj5yKw1L2NqNNvO6LExeJU6ZUA==}
+  typebook-docs@0.1.0-alpha.10:
+    resolution: {integrity: sha512-OYBpnstWdDzs6Ute5mcFD3bQ/bDERaJwLh7nmzhfB6GC2lZdy166v+fBZ4uZoMZUdbMXU4mgOvrIh2RSk3P7uQ==}
     engines: {node: 24.x}
     hasBin: true
 
@@ -858,17 +858,17 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.1
 
-  '@design-axioms/devtools@0.1.0-alpha.9(@playwright/test@1.64.0)':
+  '@design-axioms/devtools@0.1.0-alpha.12(@playwright/test@1.64.0)':
     dependencies:
-      '@design-axioms/interaction': 0.1.0-alpha.9
+      '@design-axioms/interaction': 0.1.0-alpha.10
     optionalDependencies:
       '@playwright/test': 1.64.0
 
-  '@design-axioms/interaction@0.1.0-alpha.9':
+  '@design-axioms/interaction@0.1.0-alpha.10':
     dependencies:
       dom-accessibility-api: 0.7.1
 
-  '@design-axioms/layout@0.1.0-alpha.20': {}
+  '@design-axioms/layout@0.1.0-alpha.21': {}
 
   '@esbuild/aix-ppc64@0.25.12':
     optional: true
@@ -1461,7 +1461,7 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  typebook-docs@0.1.0-alpha.8:
+  typebook-docs@0.1.0-alpha.10:
     dependencies:
       '@design-axioms/color': 0.1.0-alpha.5
       esbuild: 0.25.12

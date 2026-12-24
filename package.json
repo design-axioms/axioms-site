@@ -22,9 +22,9 @@
   "devDependencies": {
     "@design-axioms/color": "0.1.0-alpha.5",
     "@design-axioms/color-ui": "0.1.0-alpha.9",
-    "@design-axioms/devtools": "0.1.0-alpha.9",
-    "@design-axioms/interaction": "0.1.0-alpha.9",
-    "@design-axioms/layout": "0.1.0-alpha.20",
+    "@design-axioms/devtools": "0.1.0-alpha.12",
+    "@design-axioms/interaction": "0.1.0-alpha.10",
+    "@design-axioms/layout": "0.1.0-alpha.21",
     "@playwright/test": "1.64.0",
     "@types/node": "24.19.2",
     "@vercel/routing-utils": "6.6.1",
@@ -35,7 +35,7 @@
     "lit": "3.3.3",
     "prettier": "3.10.1",
     "shiki": "4.0.2",
-    "typebook-docs": "0.1.0-alpha.8",
+    "typebook-docs": "0.1.0-alpha.10",
     "typescript": "7.1.0-beta"
   },
   "pnpm": {
