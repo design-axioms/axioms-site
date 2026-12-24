@@ -4,11 +4,7 @@
 
 | Idea | Proposal | Accepted | Available | Recommended | Withdrawn |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0 | 1 | 2 | 0 |
-
-## Available (Stage 3)
-
-- [0003: Cross-Org Feature Stability Channels and `@design-axioms/devtools`](0003-feature-flags-and-devtools.md)
+| 1 | 0 | 0 | 0 | 3 | 0 |
 
 ## Ideas (Stage 0)
 
@@ -18,3 +14,4 @@
 
 - [0001: `@design-axioms/color-ui` — Shared Static Token Kit and Lazy Lit Environment Popover](0001-shared-ui-kit.md)
 - [0002: Color Migration, Interactive Instruments, Live Type Unfolding, and Subdomain Cutovers](0002-color-migration-and-cutover.md)
+- [0003: Cross-Org Feature Stability Channels and `@design-axioms/devtools`](0003-feature-flags-and-devtools.md)

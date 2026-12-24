@@ -180,12 +180,21 @@
     "interaction": {
       "Entry Points": [
         "audit",
+        "collectProbes",
         "auditSnapshot",
         "serializeAuditSnapshot",
         "buildAgentYaml",
         "AUDIT_RULES"
       ],
-      "Playwright Types": ["PlaywrightPageLike", "AuditOptions", "AuditReport"],
+      "Playwright Types": [
+        "PlaywrightPageLike",
+        "PlaywrightLocatorLike",
+        "AuditOptions",
+        "AuditProbeSummary",
+        "AuditReport",
+        "CollectProbesOptions",
+        "CollectProbesResult"
+      ],
       "Snapshot & Finding Types": [
         "AuditSnapshotResult",
         "AuditResultItem",
@@ -224,9 +233,14 @@
     "interaction/playwright": {
       "Playwright Runner": [
         "audit",
+        "collectProbes",
         "PlaywrightPageLike",
+        "PlaywrightLocatorLike",
         "AuditOptions",
-        "AuditReport"
+        "AuditProbeSummary",
+        "AuditReport",
+        "CollectProbesOptions",
+        "CollectProbesResult"
       ]
     },
     "interaction/auditor": {
@@ -276,6 +290,8 @@
         "checkZoomReadiness",
         "checkLayoutAndGaps",
         "checkSiblingCoherence",
+        "checkForcedColorsState",
+        "checkStickyViewport",
         "checkInteraction",
         "availableExperimentalChecks",
         "buildChannel",
@@ -286,6 +302,11 @@
         "DevtoolsFinding",
         "SiblingCoherenceFinding",
         "SiblingCoherenceEvidence",
+        "ForcedColorsStateFinding",
+        "ForcedColorsStateEvidence",
+        "StickyViewportFinding",
+        "StickyViewportEvidence",
+        "StickyViewportOptions",
         "EngineAuditOptions",
         "EngineAuditResult",
         "CheckStatus",
@@ -306,6 +327,7 @@
         "ViewportSpec",
         "PointerRegime",
         "NavigationWaitUntil",
+        "InteractionProbeOptions",
         "PageAuditOptions",
         "UrlAuditOptions",
         "PageAuditReport"

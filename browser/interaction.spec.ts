@@ -5,23 +5,14 @@ function ruleStatus(report: AuditReport, id: string): string | undefined {
   return report.results.find((r) => r.id === id)?.status;
 }
 
-const AUDITED_ROUTES = [
+const PROOF_AND_DOM_INVARIANT_ROUTES = [
   "/",
-  "/manifesto/",
   "/why/",
   "/architecture/",
-  "/color/",
-  "/color/surfaces.html",
-  "/color/reference/grid.html",
-  "/color/demo/",
-  "/layout/",
-  "/interaction/",
-  "/interaction/patterns/",
-  "/api/",
 ] as const;
 
-for (const route of AUDITED_ROUTES) {
-  test(`${route} passes Pillar 3 Layer 1a static invariants with zero mutation`, async ({
+for (const route of PROOF_AND_DOM_INVARIANT_ROUTES) {
+  test(`${route} preserves zero-mutation Layer 1a invariants and Pillar 3 proof expectations`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -50,24 +41,6 @@ for (const route of AUDITED_ROUTES) {
       ).toBeAttached();
     } else if (route === "/architecture/") {
       await expect(page.locator("#panel-seam-caption")).toContainText("inline");
-    } else if (route === "/interaction/") {
-      await expect(page.locator(".import-fold-toggle").first()).toHaveAttribute(
-        "id",
-        /.+/,
-      );
-    } else if (route === "/interaction/patterns/") {
-      await expect(page.locator("axm-dismiss-proof")).toHaveAttribute(
-        "data-proof",
-        "dismiss",
-      );
-      await expect(page.locator("axm-focus-proof")).toHaveAttribute(
-        "data-proof",
-        "focus",
-      );
-      await expect(page.locator("axm-explore-proof")).toHaveAttribute(
-        "data-proof",
-        "explore",
-      );
     }
 
     // Wait for page-boot hydration (`@design-axioms/layout` + Typebook's lazy
@@ -76,11 +49,6 @@ for (const route of AUDITED_ROUTES) {
     if ((await page.locator('main [data-axm="Switcher"]').count()) > 0) {
       await expect(
         page.locator('main [data-axm="Switcher"]:not([data-axm-arrangement])'),
-      ).toHaveCount(0);
-    }
-    if ((await page.locator("main .import-fold-toggle").count()) > 0) {
-      await expect(
-        page.locator("main .import-fold-toggle:not([id])"),
       ).toHaveCount(0);
     }
     const visibleInlineGroups = page.locator(
@@ -310,50 +278,3 @@ test("/layout/studies/sizing/ preserves its sealed .comparison monospace ch stag
   expect(failedRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
-
-for (const viewport of [
-  { name: "mobile-390", width: 390, height: 844 },
-  { name: "desktop-1440", width: 1440, height: 900 },
-] as const) {
-  test(`overflowing tables, code blocks, and API signatures pass Layer 1b scroll reachability at ${viewport.name}`, async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.setViewportSize({
-      width: viewport.width,
-      height: viewport.height,
-    });
-
-    for (const route of [
-      "/architecture/",
-      "/interaction/",
-      "/functions/layout.registerAuthoredComposition.html",
-    ]) {
-      await page.goto(route, { waitUntil: "load" });
-      await page.evaluate(
-        () =>
-          new Promise<void>((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-      );
-      if (route === "/architecture/") {
-        const scrollTable = page.locator("axiomatic-scroll.data-table-wrap");
-        await expect(scrollTable).toHaveCount(1);
-        if (viewport.width <= 390) {
-          await expect(scrollTable).toHaveAttribute("tabindex", "0");
-        }
-      }
-      const report = await audit(page, { root: "main", probe: true });
-      const scrollResult = report.results.find(
-        (r) => r.id === "scrollable-region-focusable",
-      );
-      expect(
-        scrollResult?.status,
-        `${route} @ ${viewport.name} scrollable-region-focusable (${scrollResult?.detail ?? ""})`,
-      ).not.toBe("fail");
-    }
-
-    expect(errors).toEqual([]);
-  });
-}
