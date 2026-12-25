@@ -9,20 +9,20 @@ importers:
   .:
     devDependencies:
       '@design-axioms/color':
-        specifier: 0.1.0-alpha.5
-        version: 0.1.0-alpha.5
+        specifier: 0.1.0-beta.0
+        version: 0.1.0-beta.0
       '@design-axioms/color-ui':
-        specifier: 0.1.0-alpha.9
-        version: 0.1.0-alpha.9
+        specifier: 0.1.0-beta.0
+        version: 0.1.0-beta.0
       '@design-axioms/devtools':
-        specifier: 0.1.0-alpha.13
-        version: 0.1.0-alpha.13(@playwright/test@1.64.0)
+        specifier: 0.1.0-beta.0
+        version: 0.1.0-beta.0(@playwright/test@1.64.0)
       '@design-axioms/interaction':
-        specifier: 0.1.0-alpha.10
-        version: 0.1.0-alpha.10
+        specifier: 0.1.0-beta.0
+        version: 0.1.0-beta.0
       '@design-axioms/layout':
-        specifier: 0.1.0-alpha.21
-        version: 0.1.0-alpha.21
+        specifier: 0.1.0-beta.0
+        version: 0.1.0-beta.0
       '@playwright/test':
         specifier: 1.64.0
         version: 1.64.0
@@ -62,16 +62,20 @@ importers:
 
 packages:
 
-  '@design-axioms/color-ui@0.1.0-alpha.9':
-    resolution: {integrity: sha512-mW2vcje5EkimHwqrtM86Yopc7VeR27JKZCv5sncJXMDSk2RDv1+yVFp8rK5LQrMCeW6hFgCxoBDDiQ1DKiNOyw==}
+  '@design-axioms/color-ui@0.1.0-beta.0':
+    resolution: {integrity: sha512-p5ZtPPMa048632xGQY2mogsRqKwZXee6QKC2zYMs4RCbRED+/q/atjkFalic9JnCrc4DKIgl2P7Mfing3E9odA==}
     engines: {node: '>=24'}
 
   '@design-axioms/color@0.1.0-alpha.5':
     resolution: {integrity: sha512-JBw+SOaUPBBNomcGdkxcf+YZ9uhuvbQTA2ffUPP9kKtxNPvUmptfqXB8mLdaeBAPHjdpAm21kddpuMnFQkcELg==}
     engines: {node: '>=24'}
 
-  '@design-axioms/devtools@0.1.0-alpha.13':
-    resolution: {integrity: sha512-1F3sz4TKnm1UnGwXQoFNFKF5Wl13SJrrcO/G9NxdxllR4M+uOp4Cn79sSEjmsaVA0F6hFm9hziGmj7tuZaLipQ==}
+  '@design-axioms/color@0.1.0-beta.0':
+    resolution: {integrity: sha512-pyuDvhDIgFXKamwhA/5QcPK2P+QphQUr2lZ67xm0D80Vxzi60dOdp4CdMuv+u5XfKp4rOe1epvkn9uRJlktTVg==}
+    engines: {node: '>=24'}
+
+  '@design-axioms/devtools@0.1.0-beta.0':
+    resolution: {integrity: sha512-yJFnEsABXccW9ZDyCKA/8rNnxhQo+wuKF5zzbq1v2TKJnDLXdBDZqCoRQ4dNLq94jMdh2G5z/CrTAOauKdqC0A==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.40.0'
@@ -79,11 +83,11 @@ packages:
       '@playwright/test':
         optional: true
 
-  '@design-axioms/interaction@0.1.0-alpha.10':
-    resolution: {integrity: sha512-em+Gbb51Oi66VGwflBBjcMMnFI3rKQAUzYyLZMExD0eGVNdLpC+9vPjEJrbjMQ3bTHYwwha0CSm7ADU04MRY2Q==}
+  '@design-axioms/interaction@0.1.0-beta.0':
+    resolution: {integrity: sha512-U+xZL8UBaRzpwpR8pQ5G4j4JKBIdOa0t3YZQxWd6evxCbbHo9FOuioQWJBwdZ5ku5+M6z3aza+AxdUW1ONBGbw==}
 
-  '@design-axioms/layout@0.1.0-alpha.21':
-    resolution: {integrity: sha512-cYuy7muf1rw7hbfXgCfm+ZKF3MkBTJaW9ZDDof7nu9woBScl/Nu87uBUdrJKKyUdFonIEvJch8tEBx2tAFcSBg==}
+  '@design-axioms/layout@0.1.0-beta.0':
+    resolution: {integrity: sha512-9n9oL3MtbTu9PmaMBBPWEgDSaJbQA3aZ+LmzDMhjL84krNE+eFhjyl8LIrtPGkuciqxOW1uUHrHiELZeYbWx3Q==}
 
   '@esbuild/aix-ppc64@0.25.12':
     resolution: {integrity: sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==}
@@ -846,9 +850,9 @@ packages:
 
 snapshots:
 
-  '@design-axioms/color-ui@0.1.0-alpha.9':
+  '@design-axioms/color-ui@0.1.0-beta.0':
     dependencies:
-      '@design-axioms/color': 0.1.0-alpha.5
+      '@design-axioms/color': 0.1.0-beta.0
       apca-w3: 0.1.9
       culori: 4.0.2
       lit: 3.3.3
@@ -858,17 +862,22 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.1
 
-  '@design-axioms/devtools@0.1.0-alpha.13(@playwright/test@1.64.0)':
+  '@design-axioms/color@0.1.0-beta.0':
     dependencies:
-      '@design-axioms/interaction': 0.1.0-alpha.10
+      apca-w3: 0.1.9
+      culori: 4.0.1
+
+  '@design-axioms/devtools@0.1.0-beta.0(@playwright/test@1.64.0)':
+    dependencies:
+      '@design-axioms/interaction': 0.1.0-beta.0
     optionalDependencies:
       '@playwright/test': 1.64.0
 
-  '@design-axioms/interaction@0.1.0-alpha.10':
+  '@design-axioms/interaction@0.1.0-beta.0':
     dependencies:
       dom-accessibility-api: 0.7.1
 
-  '@design-axioms/layout@0.1.0-alpha.21': {}
+  '@design-axioms/layout@0.1.0-beta.0': {}
 
   '@esbuild/aix-ppc64@0.25.12':
     optional: true
