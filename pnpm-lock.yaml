@@ -15,8 +15,8 @@ importers:
         specifier: 0.1.0-alpha.9
         version: 0.1.0-alpha.9
       '@design-axioms/devtools':
-        specifier: 0.1.0-alpha.12
-        version: 0.1.0-alpha.12(@playwright/test@1.64.0)
+        specifier: 0.1.0-alpha.13
+        version: 0.1.0-alpha.13(@playwright/test@1.64.0)
       '@design-axioms/interaction':
         specifier: 0.1.0-alpha.10
         version: 0.1.0-alpha.10
@@ -70,8 +70,8 @@ packages:
     resolution: {integrity: sha512-JBw+SOaUPBBNomcGdkxcf+YZ9uhuvbQTA2ffUPP9kKtxNPvUmptfqXB8mLdaeBAPHjdpAm21kddpuMnFQkcELg==}
     engines: {node: '>=24'}
 
-  '@design-axioms/devtools@0.1.0-alpha.12':
-    resolution: {integrity: sha512-BJKSu/J+f7yss4zNnEDzwj7X1qVdz1kPtuaw1mHAuGR9ri9rRqD9Ow/cT/o29wIZOiifk40q0qd7iqhxlB9ErQ==}
+  '@design-axioms/devtools@0.1.0-alpha.13':
+    resolution: {integrity: sha512-1F3sz4TKnm1UnGwXQoFNFKF5Wl13SJrrcO/G9NxdxllR4M+uOp4Cn79sSEjmsaVA0F6hFm9hziGmj7tuZaLipQ==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.40.0'
@@ -858,7 +858,7 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.1
 
-  '@design-axioms/devtools@0.1.0-alpha.12(@playwright/test@1.64.0)':
+  '@design-axioms/devtools@0.1.0-alpha.13(@playwright/test@1.64.0)':
     dependencies:
       '@design-axioms/interaction': 0.1.0-alpha.10
     optionalDependencies:
