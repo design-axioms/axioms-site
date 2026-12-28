@@ -1,6 +1,6 @@
 # Color UI Contract (`@design-axioms/color-ui`)
 
-`@design-axioms/color-ui` (`packages/ui` in `design-axioms/axiomatic-color`, currently `0.1.0-alpha.9`) owns the reusable Color UI primitives consumed by `axioms-site`, Axiomatic Color documentation, and standalone apps. `@design-axioms/color` core remains zero-UI-framework.
+`@design-axioms/color-ui` (`packages/ui` in `design-axioms/axiomatic-color`, currently `0.1.0-beta.0`) owns the reusable Color UI primitives consumed by `axioms-site`, Axiomatic Color documentation, and standalone apps. `@design-axioms/color` core remains zero-UI-framework.
 
 ## Static Light-DOM Token Pills, APCA Badges, and Doc Compilers
 

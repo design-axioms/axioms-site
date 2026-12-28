@@ -53,7 +53,7 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       { text: "</article>", target: "card" },
     ],
     install:
-      "Color and Layout: `pnpm add @design-axioms/color@alpha @design-axioms/layout@alpha`",
+      "Color and Layout: `pnpm add @design-axioms/color@beta @design-axioms/layout@beta`",
   },
   "home-interaction": {
     lang: "html",
@@ -121,7 +121,7 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       { text: "});" },
     ],
     install:
-      "Install as a devDependency: `pnpm add -D @design-axioms/interaction@alpha`. Without `{ probe: true }`, behavioral checks report `not-probed`.",
+      "Install as a devDependency: `pnpm add -D @design-axioms/interaction@beta`. Without `{ probe: true }`, behavioral checks report `not-probed`.",
   },
   "why-axe": {
     lang: "ts",

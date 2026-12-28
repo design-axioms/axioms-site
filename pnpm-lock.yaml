@@ -15,11 +15,11 @@ importers:
         specifier: 0.1.0-beta.0
         version: 0.1.0-beta.0
       '@design-axioms/devtools':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0(@playwright/test@1.64.0)
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1(@playwright/test@1.64.0)
       '@design-axioms/interaction':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0
+        specifier: 0.1.0-beta.1
+        version: 0.1.0-beta.1
       '@design-axioms/layout':
         specifier: 0.1.0-beta.0
         version: 0.1.0-beta.0
@@ -74,8 +74,8 @@ packages:
     resolution: {integrity: sha512-pyuDvhDIgFXKamwhA/5QcPK2P+QphQUr2lZ67xm0D80Vxzi60dOdp4CdMuv+u5XfKp4rOe1epvkn9uRJlktTVg==}
     engines: {node: '>=24'}
 
-  '@design-axioms/devtools@0.1.0-beta.0':
-    resolution: {integrity: sha512-yJFnEsABXccW9ZDyCKA/8rNnxhQo+wuKF5zzbq1v2TKJnDLXdBDZqCoRQ4dNLq94jMdh2G5z/CrTAOauKdqC0A==}
+  '@design-axioms/devtools@0.1.0-beta.1':
+    resolution: {integrity: sha512-Bx9EWa9kQF1lXoeSDEnGc6TbU3NKzlfo8I/cVXWmMbjlIlG9bb/UboYyBkwtDjzqa+0d/GjqoMSasDNqwzvnsw==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.40.0'
@@ -83,8 +83,8 @@ packages:
       '@playwright/test':
         optional: true
 
-  '@design-axioms/interaction@0.1.0-beta.0':
-    resolution: {integrity: sha512-U+xZL8UBaRzpwpR8pQ5G4j4JKBIdOa0t3YZQxWd6evxCbbHo9FOuioQWJBwdZ5ku5+M6z3aza+AxdUW1ONBGbw==}
+  '@design-axioms/interaction@0.1.0-beta.1':
+    resolution: {integrity: sha512-xTusU2F+sGa8iy0bCYKD7KVD4pQ0HbBYLKqpwe4q2QH80SXtubMji3A9cYpkrWM4qk4taD/O3vqqDo3e87VHMA==}
 
   '@design-axioms/layout@0.1.0-beta.0':
     resolution: {integrity: sha512-9n9oL3MtbTu9PmaMBBPWEgDSaJbQA3aZ+LmzDMhjL84krNE+eFhjyl8LIrtPGkuciqxOW1uUHrHiELZeYbWx3Q==}
@@ -867,13 +867,13 @@ snapshots:
       apca-w3: 0.1.9
       culori: 4.0.1
 
-  '@design-axioms/devtools@0.1.0-beta.0(@playwright/test@1.64.0)':
+  '@design-axioms/devtools@0.1.0-beta.1(@playwright/test@1.64.0)':
     dependencies:
-      '@design-axioms/interaction': 0.1.0-beta.0
+      '@design-axioms/interaction': 0.1.0-beta.1
     optionalDependencies:
       '@playwright/test': 1.64.0
 
-  '@design-axioms/interaction@0.1.0-beta.0':
+  '@design-axioms/interaction@0.1.0-beta.1':
     dependencies:
       dom-accessibility-api: 0.7.1
 

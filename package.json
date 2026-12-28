@@ -22,8 +22,8 @@
   "devDependencies": {
     "@design-axioms/color": "0.1.0-beta.0",
     "@design-axioms/color-ui": "0.1.0-beta.0",
-    "@design-axioms/devtools": "0.1.0-beta.0",
-    "@design-axioms/interaction": "0.1.0-beta.0",
+    "@design-axioms/devtools": "0.1.0-beta.1",
+    "@design-axioms/interaction": "0.1.0-beta.1",
     "@design-axioms/layout": "0.1.0-beta.0",
     "@playwright/test": "1.64.0",
     "@types/node": "24.19.2",
