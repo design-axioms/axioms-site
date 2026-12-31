@@ -4,12 +4,15 @@
 
 | Idea | Proposal | Accepted | Available | Recommended | Withdrawn |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 2 | 0 | 0 | 3 | 0 |
+| 1 | 1 | 1 | 0 | 3 | 0 |
+
+## Accepted (Stage 2)
+
+- [0005: Axiomatic Instruments (`@design-axioms/instruments`)](0005-axiomatic-instruments.md)
 
 ## Proposals (Stage 1)
 
 - [0004: Web-Native Elements and HTML: The Good Parts](0004-web-native-elements.md)
-- [0005: Axiomatic Instruments (`@design-axioms/instruments`)](0005-axiomatic-instruments.md)
 
 ## Ideas (Stage 0)
 
