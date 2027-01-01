@@ -14,7 +14,7 @@ That `LineDoc` IR compiles to semantic HTML in one place, serving both static bu
 // 1. Build-time static emission OR cached server endpoint (Node / Worker)
 import { renderCodeBlock } from "@design-axioms/code/render";
 import { fromTextMate } from "@design-axioms/code/textmate";
-import { typescriptProvider } from "@design-axioms/code/providers/ts";
+import type { CodeTypeProvider } from "@design-axioms/code/doc";
 
 // Any language with a VS Code extension or Tree-sitter grammar works untyped:
 const htmlPane = await renderCodeBlock({
@@ -24,13 +24,14 @@ const htmlPane = await renderCodeBlock({
   marks: collectColorTokenMarks(rowMarkup),
 });
 
-// Adding a typed provider attaches UTF-16 NameMarks + LineDoc inspection views
-// through the exact same IR and renderer:
+// Adding any CodeTypeProvider (e.g. Typebook's TypeScript provider initially,
+// later extracted to @design-axioms/code/providers/ts) attaches UTF-16
+// NameMarks + LineDoc inspection views through the exact same IR and renderer:
 const typedPane = await renderCodeBlock({
   source: apiSnippet,
   lang: "ts",
   grammar: fromTextMate({ theme: "github", languageConfig: tsConfig }),
-  typed: typescriptProvider({ program, fileName }),
+  typed: tsTypeProvider satisfies CodeTypeProvider,
 });
 ```
 
@@ -45,7 +46,7 @@ hydrateCodeBlock(preElement); // installs @design-axioms/layout/inline + <axioma
 
 We ran into this failure directly while building `/elements/` (`One row, twenty times`) in `axioms-site`. On an ordinary desktop viewport, the side-by-side `Row r1 HTML` pane (`pre#elements-authored-source`) overflowed horizontally on plain HTML attributes (`<button type="button" command="show-modal" commandfor="r1-rename">`), forcing horizontal scrolling right beside a responsive specimen whose whole point was graceful adaptation to width.
 
-The browser-side layout primitive to fix that already exists and ships in `@design-axioms/layout/inline`. Its `InlineSwitcher` implements Wadler-Lindig `suffixBeforeBreak` group breaking over `[data-axm-inline="group"]` and `[data-axm-inline="break"]` elements while keeping DOM `textContent`, Ctrl+F search, screen-reader reading order, and Copy identical to the authored source. Paired with `<axiomatic-scroll>`, any genuinely unbreakable atom remains keyboard-reachable without breaking page flow.
+The browser-side layout primitive to fix that already exists and ships in `@design-axioms/layout/inline`. Its `InlineSwitcher` implements Wadler-Lindig `suffixBeforeBreak` group breaking over `[data-axm-inline="group"]` and `[data-axm-inline="break"]` elements while keeping Ctrl+F search and screen-reader reading order aligned with the rendered code and letting `extractCanonicalCodeText()` recover the exact LF-normalized authored source for Copy even when flat rendering normalizes whitespace. Paired with `<axiomatic-scroll>`, any genuinely unbreakable atom remains keyboard-reachable without breaking page flow.
 
 The missing piece sits one layer above layout: turning arbitrary source code into those Wadler-Lindig groups without building a parser farm. Right now, the work is fragmented across three places, each exposing a different limitation:
 
@@ -77,7 +78,7 @@ Two empirical surveys run in December 2026 across the **top 100 VS Code language
 3. **Tree-sitter is the modern IDE AST currency, including for languages that skip TextMate.** Ninety of the top 100 VS Code languages (including 100% of mainstream general-purpose languages) ship `nvim-treesitter` parsers. Among 8 high-traction 2024 to 2026 HN language launches (`Gleam`, `Pkl`, `C3`, `Amber`, `GritQL`, `MoonBit`, `Uiua`, `Bend`), 6 ship an official Tree-sitter grammar and 7 appear in Zed. Crucially, 2 of those 8 (`Pkl` and `GritQL`) and 1 of the 14 indie launches (`Fuse`) ship Tree-sitter without any `.tmLanguage.json` at all.
 4. **External C scanners rule out ad-hoc browser compilation.** Nineteen of 24 (79%) of top Tree-sitter grammars rely on a custom C/C++ external `scanner.c` for indentation, raw strings, heredocs, or regex disambiguation. Precompiled `.wasm` or native binaries handle `scanner.c` cleanly at build time or behind a server API, while confirming that the browser should never download or compile arbitrary language parsers.
 
-Together, Tier 1 (VS Code `.tmLanguage.json` + `language-configuration.json`) and Tier 2 (Tree-sitter `.wasm` + standard `.scm` queries) form a symmetrical ingestion pair with zero blind spots and zero per-language authoring.
+Together, Tier 1 (VS Code `.tmLanguage.json` + `language-configuration.json`) and Tier 2 (Tree-sitter `.wasm` + standard `.scm` queries) form a symmetrical ingestion pair covering languages that ship either editor artifact with zero per-language authoring, while Tier 0 provides a heuristic fallback for plain text or nascent languages that have not yet shipped an editor grammar.
 
 ### Three Orthogonal Overlays Over One UTF-16 Coordinate Space
 
@@ -177,6 +178,8 @@ export interface LineDoc {
   readonly nodes: readonly DocNode[];
 }
 
+export type SafeMarkAttrName = `data-${string}` | `aria-${string}` | "role" | "id" | "title";
+
 export interface DocMark {
   readonly start: number;
   readonly end: number;
@@ -186,18 +189,18 @@ export interface DocMark {
   readonly label?: string;
   readonly inspectAt?: number;
   readonly preserveSyntax?: boolean;
-  readonly attrs?: Readonly<Record<string, string>>;
+  readonly attrs?: Readonly<Partial<Record<SafeMarkAttrName, string>>>;
 }
 ```
 
-All offsets (`start`, `end`, `origStart`, `origEnd`) are **document-relative UTF-16 code-unit indices** into the displayed document (computed via `sourceLines()`, which counts CRLF once and recognizes CR, LF, U+2028, and U+2029). Compiler-origin coordinates for excerpts (such as Typebook's `inspectAt` offset into the underlying source file) remain explicit separate fields rather than overloading displayed offsets.
+All offsets (`start`, `end`, `origStart`, `origEnd`) are **document-relative UTF-16 code-unit indices** into the displayed document, matching JavaScript's `source.slice(start, end)`. `sourceLines()` treats `\r\n` as one line break (so the following line starts at `breakIndex + 2`, advancing past both UTF-16 code units, while `\r`, `\n`, U+2028, and U+2029 advance by 1). Compiler-origin coordinates for excerpts (such as Typebook's `inspectAt` offset into the underlying source file) remain explicit separate fields rather than overloading displayed offsets.
 
 Every valid `LineDoc` MUST satisfy four invariants:
 
 1. **Exact source coverage (canonical Copy):** Walking `nodes` in order and concatenating `source.slice(start, end)` for `slice` nodes and `visualOnly ? "" : source.slice(origStart, origEnd)` for `break` nodes equals `source.slice(line.start, line.end)` verbatim (`reconstructSourceText`). Any `visualOnly: true` break MUST satisfy `origStart === origEnd` (enforced by `buildLineDocTree()` throwing `RangeError` so source text can never be silently dropped).
 2. **Strict tree nesting and emitted-event indentation:** `buildLineDocTree()` validates `[line.start, line.end)` containment, sorts candidate `RawGroup`s outermost-first, deduplicates identical spans, drops partial overlaps, emits zero-width boundary breaks outside any child group at `child.start` (before the child) or `child.end` (after the child), and updates child base indentation strictly from **surviving emitted breaks**.
 3. **Opaque protection:** No `break` node may have `origStart` or `origEnd` strictly inside an opaque span (`comment.*`, `string.*` outside embedded/interpolated expressions, or Tree-sitter string/comment nodes), except explicitly opted-in zero-width `visualOnly` interpolation breaks (`${...}`).
-4. **Safe mark composition:** `partitionMarksForSlice()` clips all `DocMark` spans cleanly to each `slice` range (so a mark crossing a `group` or `break` boundary never produces invalid HTML nesting), allows visual marks to compose around syntax spans (`preserveSyntax !== false`) alongside at most one interactive owner (`href` or `inspectAt`), and lets self-wearing Color `.code-pill` marks opt into `preserveSyntax: false` so their `.text-*` class owns contrast.
+4. **Safe mark composition and attribute enforcement:** `partitionMarksForSlice()` clips all `DocMark` spans cleanly to each `slice` range (so a mark crossing a `group` or `break` boundary never produces invalid HTML nesting), allows visual marks to compose around syntax spans (`preserveSyntax !== false`) alongside at most one interactive owner (`href` or `inspectAt`), and lets self-wearing Color `.code-pill` marks opt into `preserveSyntax: false` so their `.text-*` class owns contrast. The serializer enforces the `SafeMarkAttrName` allowlist (`data-*`, `aria-*`, `role`, `id`, `title`) and safe URL scheme validation on `href` (`https:`, `http:`, relative paths, and `#` fragments; rejecting `javascript:`/`data:`) at **every** entry point (both build-time `renderCodeBlock()` and HTTP `@design-axioms/code/server`).
 
 ### Four Monotonic Ingestion Tiers
 
