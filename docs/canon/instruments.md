@@ -6,7 +6,7 @@ Domain-specific application views (protocol timelines, agent turn cards, product
 
 ## Subpath Exports and Runtime Boundaries
 
-Pure static and DOM subpaths import zero `lit` and zero `@design-axioms/color` solver code (enforced in `tests/invariants.test.ts`). Inline `<axm-specimen>` imports zero iframe `postMessage` code.
+The static, CSS, token, theme-store, and specimen subpaths (`./tokens`, `./tokens.css`, `./controls.css`, `./json/presentation`, `./json/structured-string`, `./prose/changes`, `./prose/reading`, `./specimen`, `./specimen-frame`, `./specimen.css`, `./theme-store`, `./standalone.css`) import zero `lit` and zero `@design-axioms/color` solver code (enforced in `tests/invariants.test.ts`). Inline `<axm-specimen>` (`./specimen`) also imports zero iframe `postMessage` code. The Shadow DOM readers (`./json`, `./prose`) depend on `lit`, and `./theme` depends on `lit` plus lazy `@design-axioms/color/browser`.
 
 | Subpath | Runtime Deps | DOM Model | Responsibility |
 | :--- | :--- | :--- | :--- |
