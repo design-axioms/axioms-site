@@ -1,0 +1,136 @@
+/*
+ * Shared provisional `<axm-choice>` Light-DOM contract (RFC 0004 Bin A1).
+ * Imported by both `elements-contract.css` (specimen iframe) and `site.css`
+ * (host `/elements/` proof stage) so every `<axm-choice>` shares one exact
+ * `@scope` contract across regimes.
+ */
+@layer axm.elements {
+  axm-choice {
+    display: inline-block;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  @scope (axm-choice) {
+    fieldset {
+      margin: 0;
+      padding: 2px;
+      min-inline-size: 0;
+      border: 1px solid var(--axm-border-interactive, ButtonText);
+      border-radius: 0.22rem;
+    }
+
+    legend {
+      padding: 0;
+    }
+
+    .choice-track {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 2px;
+    }
+
+    .choice-track[data-wrap] {
+      flex-wrap: wrap;
+    }
+
+    .choice-track[data-wrap] label {
+      flex: 1 1 auto;
+      font-weight: 600;
+    }
+
+    .choice-track[data-axm-arrangement="column"] {
+      flex-direction: column;
+    }
+
+    label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 2.1rem;
+      min-inline-size: 3.25rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 0.15rem;
+      border: 1px solid transparent;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    label > input:is([type="radio"], [type="checkbox"]) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      appearance: none;
+      cursor: pointer;
+      border-radius: inherit;
+    }
+
+    label:has(> input:checked) {
+      background: color-mix(in oklch, currentColor 13%, transparent);
+      @media (forced-colors: active) {
+        background: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
+      }
+      border-color: var(--axm-border-interactive, Highlight);
+      font-weight: 650;
+    }
+
+    label:has(> input:focus-visible) {
+      outline: 2px solid var(--axm-border-interactive, Highlight);
+      outline-offset: 2px;
+    }
+
+    label > input:focus-visible {
+      outline: none;
+    }
+
+    @media (any-pointer: coarse) {
+      label {
+        min-block-size: 2.75rem;
+      }
+    }
+  }
+}
+
+@layer axm.sim {
+  .fc-simulate axm-choice label:has(> input:checked) {
+    background: #1a56db !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+  }
+  .fc-simulate
+    axm-choice
+    label:has(> input:checked):has(> input:focus-visible) {
+    outline: 3px solid #facc15 !important;
+    outline-offset: 2px !important;
+  }
+}
+
+@layer axm.regimes {
+  @media (forced-colors: active) {
+    @scope (axm-choice) {
+      fieldset {
+        border: 1px solid ButtonText;
+      }
+      label:has(> input:checked) {
+        forced-color-adjust: none;
+        border-style: solid;
+      }
+      label:has(> input:focus-visible) {
+        outline: 2px solid CanvasText;
+        outline-offset: 2px;
+      }
+      label:has(> input:checked):has(> input:focus-visible) {
+        outline: 2px solid Highlight;
+        outline-offset: 3px;
+      }
+    }
+  }
+}

@@ -1,0 +1,371 @@
+@layer axm.tokens,
+  axm.surfaces,
+  axm.states,
+  axm.utilities,
+  axm.layout,
+  axm.elements,
+  axm.site,
+  axm.sim,
+  axm.regimes;
+
+@import "@design-axioms/layout/style.css" layer(axm.layout);
+@import "./elements-contract.css";
+
+@layer axm.site {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-block-size: 100%;
+  }
+
+  body {
+    font:
+      0.9375rem / 1.45 system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    padding: 0.9rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .specimen-app {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-block-size: calc(100dvb - 1.8rem);
+  }
+
+  .specimen-bar-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  /* Corner stress positioning inside the real iframe viewport */
+  body[data-corner="top-left"] .specimen-app {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  body[data-corner="top-right"] .specimen-app {
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+  body[data-corner="bottom-left"] .specimen-app {
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  body[data-corner="bottom-right"] .specimen-app {
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  body[data-corner]:not([data-corner="flow"]) .specimen-bar,
+  body[data-corner]:not([data-corner="flow"]) .service-row:not(#r1) {
+    display: none;
+  }
+  body[data-corner]:not([data-corner="flow"]) .service-list {
+    max-inline-size: min(24rem, 100%);
+    inline-size: 100%;
+  }
+
+  .specimen-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.9rem;
+    inline-size: 100%;
+    padding-block-end: 0.7rem;
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+    border-color: var(
+      --axm-border-decorative,
+      color-mix(in oklch, currentColor 16%, transparent)
+    );
+  }
+
+  .specimen-kicker {
+    font:
+      600 0.72rem / 1.2 ui-monospace,
+      "SFMono-Regular",
+      Menlo,
+      monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .specimen-count {
+    font-size: 0.78rem;
+  }
+
+  .specimen-search {
+    flex: 1 1 11rem;
+    max-inline-size: 17rem;
+  }
+
+  .specimen-search input {
+    inline-size: 100%;
+  }
+
+  .service-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+  }
+
+  .service-row {
+    padding-block: 0.85rem;
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-inline-size: 0;
+  }
+
+  .service-row:first-child {
+    padding-block-start: 0.2rem;
+  }
+
+  .service-row:last-child {
+    border-block-end-width: 0;
+  }
+
+  .service-row-top {
+    justify-content: space-between;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .service-row-top[data-axm-arrangement="column"] {
+    align-items: flex-start;
+  }
+
+  .service-identity {
+    min-inline-size: 0;
+  }
+
+  .service-identity h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+
+  .service-status {
+    margin: 0.1rem 0 0;
+    font-size: 0.8rem;
+  }
+
+  .service-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .choice-track {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .choice-track[data-axm-arrangement="column"] {
+    flex-direction: column;
+  }
+
+  /* Controlled experiment: demonstrate what happens when Layout flex/Switcher
+     is placed directly on <fieldset> instead of an inner div inside <axm-choice> */
+  body[data-exp-fieldset-switcher="true"] axm-choice fieldset {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  body[data-exp-fieldset-switcher="true"] axm-choice legend {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    overflow: visible;
+    white-space: normal;
+    font-size: 0.72rem;
+    padding-inline: 0.25rem;
+  }
+
+  .service-logs {
+    min-inline-size: 0;
+  }
+
+  .service-logs:target {
+    outline: 2px solid var(--axm-border-interactive, Highlight);
+    outline-offset: 2px;
+  }
+
+  .service-logs pre {
+    margin: 0;
+    font:
+      0.78rem / 1.45 ui-monospace,
+      "SFMono-Regular",
+      Menlo,
+      monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .service-logs typebook-json {
+    display: block;
+    min-inline-size: 0;
+    margin-inline: -12px;
+    margin-block: -6px;
+    --typebook-evidence-scheme: light dark;
+    --typebook-evidence-fg: var(--axm-text-high);
+    --typebook-evidence-muted: var(--axm-text-subtle);
+    --typebook-evidence-bg: var(--axm-surface);
+    --typebook-evidence-surface: var(--axm-surface);
+    --typebook-evidence-border: var(--axm-border-decorative);
+    --typebook-evidence-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  html[data-theme="light"] .service-logs typebook-json {
+    --typebook-evidence-scheme: light;
+  }
+
+  html[data-theme="dark"] .service-logs typebook-json {
+    --typebook-evidence-scheme: dark;
+  }
+
+  html.hc-simulate .service-logs typebook-json,
+  html.fc-simulate .service-logs typebook-json {
+    --typebook-evidence-fg: var(--axm-text-high);
+    --typebook-evidence-muted: var(--axm-text-high);
+    --typebook-evidence-accent: var(--axm-text-high);
+    --typebook-evidence-positive: var(--axm-text-high);
+    --typebook-evidence-negative: var(--axm-text-high);
+    --typebook-evidence-border: var(--axm-border-interactive);
+  }
+
+  @media (forced-colors: active) {
+    .service-logs typebook-json {
+      --typebook-evidence-fg: CanvasText;
+      --typebook-evidence-muted: CanvasText;
+      --typebook-evidence-bg: Canvas;
+      --typebook-evidence-surface: Canvas;
+      --typebook-evidence-border: ButtonText;
+      --typebook-evidence-accent: CanvasText;
+      --typebook-evidence-positive: CanvasText;
+      --typebook-evidence-negative: CanvasText;
+    }
+  }
+
+  /* Native radio checkedness drives log output directly via CSS :has() */
+  .service-row:has(axm-choice input[value="text"]:checked) [data-log="json"],
+  .service-row:has(axm-choice input[value="json"]:checked) [data-log="text"] {
+    display: none;
+  }
+
+  .dialog-note {
+    margin: 0;
+    font-size: 0.84rem;
+  }
+
+  dialog h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  dialog label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-block-end: 0.25rem;
+  }
+
+  dialog input[type="text"] {
+    inline-size: 100%;
+  }
+
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .specimen-status {
+    margin: 0;
+    min-block-size: 1.25em;
+    font-size: 0.8rem;
+  }
+
+  /* Read-only lens overlay (never intercepts pointer events or mutates specimen) */
+  .lens-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .lens-box {
+    position: fixed;
+    pointer-events: none;
+    border: 1.5px dashed var(--lens-color, #2563eb);
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--lens-color, #2563eb) 7%, transparent);
+  }
+
+  .lens-tag {
+    position: absolute;
+    inset-block-start: -0.95rem;
+    inset-inline-start: 0;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--lens-color, #2563eb);
+    color: #ffffff;
+    font:
+      600 0.65rem / 1.3 ui-monospace,
+      "SFMono-Regular",
+      Menlo,
+      monospace;
+    white-space: nowrap;
+  }
+
+  .lens-svg {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+}

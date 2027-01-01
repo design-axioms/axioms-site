@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { stageColorPillar } from "./pillars/color.ts";
 import { stageEditorialPages } from "./pillars/editorial.ts";
+import { stageElementsSpecimen } from "./pillars/elements.ts";
 import { stageInteractionPillar } from "./pillars/interaction.ts";
 import { stageLayoutPillar } from "./pillars/layout.ts";
 import { stageNightlyCatalog } from "./pillars/nightly.ts";
@@ -44,6 +45,7 @@ export async function assemblePillars(root: string): Promise<void> {
     fs.rmSync(path.join(assembled, sub), { recursive: true, force: true });
   }
   stageEditorialPages(root, assembled);
+  stageElementsSpecimen(root, assembled);
   stageNightlyCatalog(root, assembled);
   await stageColorPillar(root, assembled);
   stageLayoutPillar(root, assembled);

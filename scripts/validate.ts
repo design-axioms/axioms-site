@@ -99,6 +99,9 @@ else {
     "dist/manifesto/index.html",
     "dist/why/index.html",
     "dist/architecture/index.html",
+    "dist/elements/index.html",
+    "dist/elements/specimen/index.html",
+    "dist/elements/specimen/no-script.html",
     "dist/api/index.html",
     "dist/nightly/index.html",
     "dist/files/index.html",
@@ -157,6 +160,9 @@ else {
     "dist/assets/home.js",
     "dist/assets/why.js",
     "dist/assets/architecture.js",
+    "dist/assets/elements.js",
+    "dist/assets/elements-specimen.js",
+    "dist/assets/elements-specimen.css",
     "dist/assets/env-control.js",
     "dist/assets/color-instruments.js",
     "dist/assets/color.css",
@@ -204,6 +210,7 @@ else {
     page.startsWith("/layout/byoc/") ||
     page.startsWith("/layout/playground/") ||
     page.startsWith("/interaction/rig/") ||
+    page.startsWith("/elements/specimen/") ||
     page.startsWith("/files/");
 
   for (const file of built.filter((file) => file.endsWith(".html"))) {
