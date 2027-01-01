@@ -349,6 +349,22 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
       "<axm-popover>",
     );
 
+    // Row controls stay visible on-screen inside the Switcher container atom without horizontal overflow
+    const r1Geometry = await frame.locator("#r1").evaluate((row) => {
+      const doc = row.ownerDocument.documentElement;
+      const choice = row.querySelector("axm-choice");
+      const rect = choice?.getBoundingClientRect();
+      return {
+        overflowX: doc.scrollWidth - doc.clientWidth,
+        choiceWidth: Math.round(rect?.width ?? 0),
+        choiceRight: Math.round(rect?.right ?? 0),
+        clientWidth: doc.clientWidth,
+      };
+    });
+    expect(r1Geometry.overflowX).toBe(0);
+    expect(r1Geometry.choiceWidth).toBeGreaterThanOrEqual(80);
+    expect(r1Geometry.choiceRight).toBeLessThanOrEqual(r1Geometry.clientWidth);
+
     // Experiment 1: native light-dismiss preserves focus on Filter services
     await frame.locator("#r1-actions-trigger").click();
     await expect(frame.locator("#r1-actions")).toBeVisible();
