@@ -45,7 +45,7 @@ scripts:
     </div>
   </div>
   <div class="elements-bench-grid">
-    <div class="elements-stage-pane">
+    <axiomatic-scroll class="elements-stage-pane" axis="inline">
       <div class="elements-frame-shell" id="elements-frame-shell">
         <iframe
           id="elements-specimen-frame"
@@ -54,7 +54,7 @@ scripts:
           title="Live Baseline 2026 service rows specimen"
         ></iframe>
       </div>
-    </div>
+    </axiomatic-scroll>
 <aside class="elements-source-pane surface-page border-decorative" aria-label="Authored HTML for row r1">
       <div class="elements-source-head border-decorative">
         <span class="elements-source-title text-subtle">Row r1 HTML</span>

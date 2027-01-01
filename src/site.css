@@ -1844,7 +1844,8 @@
   }
 
   .elements-frame-shell {
-    inline-size: min(var(--specimen-width, 680px), 100%);
+    flex: 0 0 auto;
+    inline-size: var(--specimen-width, 680px);
     min-inline-size: 0;
     transition: inline-size 80ms ease;
   }

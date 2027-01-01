@@ -7,11 +7,18 @@
 @layer axm.elements {
   axm-choice {
     display: inline-block;
+    flex: 0 0 auto;
     max-inline-size: 100%;
     min-inline-size: 0;
   }
 
   @scope (axm-choice) {
+    axiomatic-layout {
+      container-type: normal;
+      inline-size: max-content;
+      max-inline-size: 100%;
+    }
+
     fieldset {
       margin: 0;
       padding: 2px;

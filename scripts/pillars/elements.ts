@@ -108,21 +108,23 @@ function renderServiceRowHtml(
               <p class="service-status text-subtle">${status}</p>
             </div>
 
-            <div class="service-controls" data-axm-atom>
+            <div class="service-controls" data-axm-atom="container">
               <!-- 1. Local preference: native radios inside <axm-choice> + inner Layout Switcher -->
               <axm-choice data-source-ref="choice">
                 <fieldset>
                   <legend class="sr-only">Log format for ${name}</legend>
-                  <div class="choice-track">
-                    <label data-axm-atom>
-                      <input type="radio" name="format[${id}]" value="text" checked autocomplete="off">
-                      <span>Text</span>
-                    </label>
-                    <label data-axm-atom>
-                      <input type="radio" name="format[${id}]" value="json" autocomplete="off">
-                      <span>JSON</span>
-                    </label>
-                  </div>
+                  <axiomatic-layout>
+                    <div class="choice-track" data-axm="Switcher" data-axm-attachment="fused">
+                      <label data-axm-atom>
+                        <input type="radio" name="format[${id}]" value="text" checked autocomplete="off">
+                        <span>Text</span>
+                      </label>
+                      <label data-axm-atom>
+                        <input type="radio" name="format[${id}]" value="json" autocomplete="off">
+                        <span>JSON</span>
+                      </label>
+                    </div>
+                  </axiomatic-layout>
                 </fieldset>
               </axm-choice>
 
@@ -208,7 +210,7 @@ ${rowsHtml}
     <p class="specimen-status text-subtle" role="status" id="specimen-status" aria-live="polite"></p>
   </main>
 
-  <div class="lens-overlay" id="specimen-lens-overlay" aria-hidden="true"></div>
+  <div class="lens-overlay" id="specimen-lens-overlay" popover="manual" aria-hidden="true"></div>
 
   <script type="module" src="../../assets/elements-specimen.js"></script>
 </body>

@@ -94,7 +94,12 @@ function findRowId(el: Element | null): string | null {
 }
 
 function syncRowVisibility(): void {
-  const query = filterInput?.value.trim().toLowerCase() ?? "";
+  const inCornerMode =
+    Boolean(document.body.dataset.corner) &&
+    document.body.dataset.corner !== "flow";
+  const query = inCornerMode
+    ? ""
+    : (filterInput?.value.trim().toLowerCase() ?? "");
   let shown = 0;
   for (const row of document.querySelectorAll<HTMLElement>("[data-row-id]")) {
     const isExtra = row.hasAttribute("data-extra-row");
@@ -112,7 +117,7 @@ function syncRowVisibility(): void {
 
 function collectMatchedStates(): string[] {
   const states: string[] = [];
-  if (document.querySelector("[popover]:popover-open")) {
+  if (document.querySelector('[popover="auto"]:popover-open')) {
     states.push(":popover-open");
   }
   if (document.querySelector("dialog[open]")) {
@@ -137,7 +142,7 @@ function emitState(sentenceOverride?: string): void {
   if (rowId) activeRowId = rowId;
 
   const openPopover = document.querySelector<HTMLElement>(
-    "[popover]:popover-open",
+    '[popover="auto"]:popover-open',
   );
   const openDialog = document.querySelector<HTMLDialogElement>("dialog[open]");
 
@@ -159,10 +164,43 @@ function emitState(sentenceOverride?: string): void {
   renderLens();
 }
 
+let lensPromoteQueued = false;
+
+function scheduleLensPromotion(): void {
+  if (!lensOverlay || lensPromoteQueued) return;
+  lensPromoteQueued = true;
+  requestAnimationFrame(() => {
+    lensPromoteQueued = false;
+    if (!lensOverlay) return;
+    if (currentLens === "normal") {
+      if (lensOverlay.matches(":popover-open")) {
+        lensOverlay.hidePopover();
+      }
+      return;
+    }
+    try {
+      if (lensOverlay.matches(":popover-open")) {
+        lensOverlay.hidePopover();
+      }
+      lensOverlay.showPopover();
+    } catch {
+      // Ignore transient InvalidStateError if another popover transition is mid-flight.
+    }
+  });
+}
+
 function renderLens(): void {
   if (!lensOverlay) return;
   lensOverlay.innerHTML = "";
-  if (currentLens === "normal") return;
+  if (currentLens === "normal") {
+    scheduleLensPromotion();
+    return;
+  }
+
+  // Re-promote the manual popover to the top of the top-layer stack on the next
+  // frame so lens annotations paint above any open modal <dialog> or auto popover
+  // without re-entering a running popover show/hide algorithm.
+  scheduleLensPromotion();
 
   const addBox = (el: Element, label: string, color: string) => {
     const r = el.getBoundingClientRect();
@@ -248,7 +286,7 @@ function renderLens(): void {
       if (fs) addBox(fs, "role=group (native fieldset)", "#1d4ed8");
       if (btn) addBox(btn, `button "${btn.textContent?.trim()}"`, "#047857");
     }
-    const openPanel = document.querySelector("[popover]:popover-open");
+    const openPanel = document.querySelector('[popover="auto"]:popover-open');
     if (openPanel) {
       addBox(openPanel, "top-layer group (native popover)", "#7c3aed");
     }
@@ -306,7 +344,9 @@ document.addEventListener(
 // `position-visibility: anchors-visible` only tracks *intervening* scroll
 // containers, not root document scroll (observed in both Chromium and WebKit).
 function hidePopoverIfAnchorOffscreen(): void {
-  const panel = document.querySelector<HTMLElement>("[popover]:popover-open");
+  const panel = document.querySelector<HTMLElement>(
+    '[popover="auto"]:popover-open',
+  );
   if (!panel) return;
   const trigger = panel
     .closest("axm-popover")
@@ -329,7 +369,11 @@ document.addEventListener(
   (rawEvent) => {
     const event = rawEvent as ToggleEvent & { source?: HTMLElement | null };
     const panel = event.target;
-    if (!(panel instanceof HTMLElement) || !panel.hasAttribute("popover")) {
+    if (
+      !(panel instanceof HTMLElement) ||
+      panel === lensOverlay ||
+      !panel.hasAttribute("popover")
+    ) {
       return;
     }
     if (event.newState === "open") {
@@ -425,9 +469,24 @@ document.addEventListener("submit", (event) => {
   const row = form.closest<HTMLElement>("[data-row-id]");
   const nextName = input?.value.trim();
   if (row && nextName) {
+    const rowId = row.dataset.rowId ?? row.id;
     const h3 = row.querySelector("h3");
     if (h3) h3.textContent = nextName;
     row.dataset.service = nextName;
+    const legend = row.querySelector("axm-choice fieldset > legend");
+    if (legend) legend.textContent = `Log format for ${nextName}`;
+    const trigger = document.getElementById(`${rowId}-actions-trigger`);
+    if (trigger) trigger.textContent = `${nextName} actions`;
+    const dialogTitle = document.getElementById(`${rowId}-rename-title`);
+    if (dialogTitle) dialogTitle.textContent = `Rename ${nextName}`;
+    if (input) {
+      input.value = nextName;
+      input.defaultValue = nextName;
+    }
+    const downloadBtn = row.querySelector<HTMLButtonElement>(
+      'button[data-action="download"]',
+    );
+    if (downloadBtn) downloadBtn.dataset.service = nextName;
     if (statusEl) {
       statusEl.textContent = `Renamed service to "${nextName}".`;
     }
@@ -497,6 +556,10 @@ window.addEventListener("message", (event) => {
   }
   if (msg.corner) {
     document.body.dataset.corner = msg.corner;
+    if (msg.corner !== "flow" && filterInput && filterInput.value !== "") {
+      filterInput.value = "";
+    }
+    syncRowVisibility();
   }
   if (msg.lens) {
     currentLens = msg.lens;

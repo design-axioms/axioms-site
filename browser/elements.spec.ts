@@ -118,27 +118,13 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
     }
   });
 
-  test("Experiments 1, 2, and 3 work end-to-end inside the Stress Bench iframe", async ({
+  test("#elements-proof keeps geometry locked and pins left/right outcomes across all 4 tabs", async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
     await page.goto("/elements/", { waitUntil: "load" });
-    const frame = page.frameLocator("#elements-specimen-frame");
-    await expect(frame.locator("#r1")).toBeVisible();
-
-    // Experiment 1: native light-dismiss preserves focus on Filter services
-    await frame.locator("#r1-actions-trigger").click();
-    await expect(frame.locator("#r1-actions")).toBeVisible();
-    await frame.locator("#filter-services").click();
-    await expect(frame.locator("#r1-actions")).toBeHidden();
-    await expect(frame.locator("#filter-services")).toBeFocused();
-
-    // Source pane renders the highlighted authored HTML inside an <axiomatic-scroll> region
-    await expect(page.locator("#elements-authored-source code")).toContainText(
-      "<axm-popover>",
-    );
 
     // Cross-state layout coherence: stepping across all four scenarios keeps the
     // scenario rail, action bar, frame height, and 2-up stage baselines locked.
@@ -314,14 +300,72 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
       .locator('#el-proof-pad [data-proof-action="toggle-forced-colors"]')
       .click();
 
-    // Experiment 2: Popover -> Modal with candidate focus handoff returns focus cleanly to trigger
-    await page.locator("#elements-specimen-frame").scrollIntoViewIfNeeded();
+    expect(errors).toEqual([]);
+  });
+
+  test("Experiments 1, 2, and 3 work end-to-end inside the Stress Bench iframe", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto("/elements/", { waitUntil: "load" });
+    const frame = page.frameLocator("#elements-specimen-frame");
+    await expect(frame.locator("#r1")).toBeVisible();
+
+    // Inner <axm-choice> track carries Layout Switcher attributes and hydrates cleanly
+    await expect(frame.locator("#r1 .choice-track")).toHaveAttribute(
+      "data-axm",
+      "Switcher",
+    );
+    await expect(frame.locator("#r1 .choice-track")).toHaveAttribute(
+      "data-axm-arrangement",
+      /^(row|column)$/,
+    );
+
+    // Viewport width readout matches the actual iframe width (including wider widths via horizontal stage scroll)
+    const initialWidth = await page
+      .locator("#elements-width-number")
+      .inputValue();
+    await page.locator("#elements-width-number").fill("800");
+    await expect
+      .poll(async () =>
+        Math.round(
+          (await page.locator("#elements-specimen-frame").boundingBox())
+            ?.width ?? 0,
+        ),
+      )
+      .toBe(800);
+    await page.locator("#elements-width-number").fill(initialWidth);
+    await expect
+      .poll(async () =>
+        Math.round(
+          (await page.locator("#elements-specimen-frame").boundingBox())
+            ?.width ?? 0,
+        ),
+      )
+      .toBe(Number(initialWidth));
+
+    // Source pane renders the highlighted authored HTML inside an <axiomatic-scroll> region
+    await expect(page.locator("#elements-authored-source code")).toContainText(
+      "<axm-popover>",
+    );
+
+    // Experiment 1: native light-dismiss preserves focus on Filter services
+    await frame.locator("#r1-actions-trigger").click();
+    await expect(frame.locator("#r1-actions")).toBeVisible();
+    await frame.locator("#filter-services").click();
+    await expect(frame.locator("#r1-actions")).toBeHidden();
+    await expect(frame.locator("#filter-services")).toBeFocused();
+
+    // Experiment 2: Popover -> Modal with candidate focus handoff + Focus lens top-layer overlay + rename propagation
     await page
       .locator("details.elements-panel summary", {
         hasText: "Change the conditions",
       })
       .click();
     await page.locator("#exp-handoff").check();
+    await page.locator('input[name="el-lens"][value="focus"]').check();
     await frame.locator("#r1-actions-trigger").click();
     await expect(frame.locator("#r1-actions")).toBeVisible();
     await frame
@@ -329,9 +373,40 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
       .getByRole("button", { name: "Rename service" })
       .click();
     await expect(frame.locator("#r1-rename")).toBeVisible();
+    // Focus lens promotes its manual popover to top layer above the open modal dialog
+    await expect(
+      frame.locator("#specimen-lens-overlay:popover-open .lens-box"),
+    ).not.toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(frame.locator("#r1-rename")).toBeHidden();
     await expect(frame.locator("#r1-actions-trigger")).toBeFocused();
+    await page.locator('input[name="el-lens"][value="normal"]').check();
+
+    // Renaming a service updates row-local labels, dialog heading/input, and Download JSON metadata
+    await frame.locator("#r1-actions-trigger").click();
+    await frame
+      .locator("#r1-actions")
+      .getByRole("button", { name: "Rename service" })
+      .click();
+    await frame.locator("#r1-rename-input").fill("gateway");
+    await frame.locator('#r1-rename button[type="submit"]').click();
+    await expect(frame.locator("#r1-name")).toHaveText("gateway");
+    await expect(frame.locator("#r1-actions-trigger")).toHaveText(
+      "gateway actions",
+    );
+    await expect(frame.locator("#r1-rename-title")).toHaveText(
+      "Rename gateway",
+    );
+    await expect(
+      frame.locator('#r1 button[data-action="download"]'),
+    ).toHaveAttribute("data-service", "gateway");
+
+    // Entering corner mode reconciles an active filter so #r1 remains visible
+    await frame.locator("#filter-services").fill("workers");
+    await expect(frame.locator("#r1")).toBeHidden();
+    await page.locator('input[name="el-corner"][value="bottom-right"]').check();
+    await expect(frame.locator("#r1")).toBeVisible();
+    await page.locator('input[name="el-corner"][value="flow"]').check();
 
     // Experiment 3: 20 repeated rows keep independent radios and popovers, and JSON mode upgrades to <typebook-json>
     await page.locator('input[name="el-rows"][value="20"]').check();
@@ -364,7 +439,7 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
     await frame.locator("#r1-actions-trigger").scrollIntoViewIfNeeded();
     await frame.locator("#r1-actions-trigger").click();
     await expect(frame.locator("#r1-actions")).toBeVisible();
-    await frame.locator("#r1-actions").evaluate(() => window.scrollTo(0, 320));
+    await frame.locator("#r1-actions").evaluate(() => window.scrollTo(0, 600));
     await expect(frame.locator("#r1-actions")).toBeHidden();
 
     expect(errors).toEqual([]);

@@ -212,18 +212,18 @@
    Clearly labeled as Preview in the lab; real @media (forced-colors: active)
    lives in axm.regimes and always wins when OS Forced Colors is active. */
 @layer axm.sim {
-  .fc-simulate [popover],
+  .fc-simulate [popover]:not(.lens-overlay),
   .fc-simulate dialog:not([popover]) {
     box-shadow: none !important;
     border: 2px solid currentColor !important;
   }
   /* Controlled regression: remove explicit border on overlays to prove
      what happens when an author relies only on box-shadow or border-color */
-  .fc-simulate[data-exp-strip-border="true"] [popover],
+  .fc-simulate[data-exp-strip-border="true"] [popover]:not(.lens-overlay),
   .fc-simulate[data-exp-strip-border="true"] dialog:not([popover]) {
     border: 0 !important;
   }
-  [data-exp-strip-border="true"] [popover],
+  [data-exp-strip-border="true"] [popover]:not(.lens-overlay),
   [data-exp-strip-border="true"] dialog:not([popover]) {
     border: 0 !important;
   }

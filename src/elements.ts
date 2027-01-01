@@ -555,4 +555,9 @@ copySourceBtn.addEventListener("click", () => {
   });
 });
 
-syncWidth(680);
+const stagePane = frameShell.parentElement as HTMLElement | null;
+const initialWidth =
+  stagePane && stagePane.clientWidth >= 260
+    ? Math.min(680, Math.floor(stagePane.clientWidth / 10) * 10)
+    : 680;
+syncWidth(initialWidth);

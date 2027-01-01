@@ -180,11 +180,21 @@
   }
 
   .service-controls {
+    --axm-start-measure: 15.5rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.5rem;
     min-inline-size: 0;
+  }
+
+  .service-controls axm-popover {
+    white-space: nowrap;
+  }
+
+  .service-row-top[data-axm-arrangement="column"] .service-controls {
+    justify-content: flex-start;
   }
 
   .choice-track {
@@ -328,12 +338,28 @@
     font-size: 0.8rem;
   }
 
-  /* Read-only lens overlay (never intercepts pointer events or mutates specimen) */
+  /* Read-only top-layer lens overlay (never intercepts pointer events or mutates specimen) */
   .lens-overlay {
     position: fixed;
     inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
     pointer-events: none;
     z-index: 9999;
+  }
+
+  @media (forced-colors: active) {
+    .lens-overlay {
+      border: 0;
+      background: transparent;
+    }
   }
 
   .lens-box {
