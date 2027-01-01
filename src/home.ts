@@ -4,7 +4,7 @@ import {
   buildAgentYaml,
 } from "@design-axioms/interaction/auditor";
 import { HIGHLIGHTED_SNIPPETS } from "./snippets.generated.ts";
-import { getThemeStore } from "@design-axioms/color-ui/theme-store";
+import { getThemeStore } from "@design-axioms/instruments/theme-store";
 import {
   renderHighlightedSnippet,
   renderHighlightedYaml,

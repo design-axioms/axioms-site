@@ -7,7 +7,7 @@ import {
   DEFAULT_CARD_APCA,
   HIGHLIGHTED_SNIPPETS,
 } from "./snippets.generated.ts";
-import { getThemeStore } from "@design-axioms/color-ui/theme-store";
+import { getThemeStore } from "@design-axioms/instruments/theme-store";
 import {
   renderApcaBadge,
   renderHighlightedSnippet,

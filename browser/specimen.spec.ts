@@ -96,7 +96,7 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
   await themeTrigger.click();
   await expect(themeMenu).toBeVisible();
   await expect(themeMenu.locator("axm-theme-popover")).toHaveCount(1);
-  const brandHexInput = themeMenu.locator("#site-brand-hex-input");
+  const brandHexInput = themeMenu.getByRole("textbox", { name: "Brand hex" });
   await expect(brandHexInput).toBeVisible();
   await brandHexInput.fill("not-a-color");
   await expect(brandHexInput).toHaveAttribute("aria-invalid", "true");
@@ -121,7 +121,7 @@ test("the same investigation survives width, mode, and lazy #theme-menu atmosphe
   await expect(resetBtn).toHaveAttribute("aria-disabled", "true");
   await expect(resetBtn).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#site-theme-reset-status")).toContainText(
+  await expect(themeMenu.getByRole("status")).toContainText(
     "already at defaults",
   );
 

@@ -4,7 +4,7 @@ import {
   classifyColorToken,
   escapeHtml,
   renderTokenPillHtml,
-} from "@design-axioms/color-ui/tokens";
+} from "@design-axioms/instruments/tokens";
 import { readText, writeText, yamlFrontmatter } from "./io.ts";
 import { injectManifestoDiagrams } from "./manifesto-diagrams.ts";
 

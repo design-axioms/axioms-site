@@ -1,5 +1,5 @@
 @import "@design-axioms/color/slider.css" layer(axm.site.instruments);
-@import "@design-axioms/color-ui/controls.css";
-@import "@design-axioms/color-ui/tokens.css";
-@import "@design-axioms/color-ui/theme-popover.css";
+@import "@design-axioms/instruments/controls.css" layer(axm.site.instruments);
+@import "@design-axioms/instruments/tokens.css" layer(axm.site.instruments);
+@import "@design-axioms/instruments/theme.css" layer(axm.site.instruments);
 @import "@design-axioms/color-ui/instruments.css";

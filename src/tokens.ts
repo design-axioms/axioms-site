@@ -1,7 +1,7 @@
 /**
  * Build-time Shiki dual-theme syntax rendering, YAML accessibility-tree
  * highlighting, rich inline text helpers, and re-exported APCA / token pill
- * helpers from `@design-axioms/color-ui/tokens`.
+ * helpers from `@design-axioms/instruments/tokens`.
  *
  * All DOM updates use safe element creation / textContent (no raw HTML injection).
  */
@@ -9,7 +9,7 @@ import {
   classifyColorToken,
   renderApcaBadge,
   type ApcaStatus,
-} from "@design-axioms/color-ui/tokens";
+} from "@design-axioms/instruments/tokens";
 import type { HighlightedSnippet } from "./snippets.generated.ts";
 
 export { renderApcaBadge };
