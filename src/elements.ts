@@ -81,13 +81,21 @@ function readThemeState(): NonNullable<SpecimenCommandMessage["theme"]> {
     : html.classList.contains("hc-simulate")
       ? "high"
       : "normal";
-  const rawHue = parseFloat(
-    getComputedStyle(html).getPropertyValue("--axm-brand-hue"),
-  );
+  const computed = getComputedStyle(html);
+  const customProps: Record<string, string> = {};
+  for (const prop of [
+    "--axm-key-brand-hue",
+    "--axm-key-brand-chroma",
+    "--axm-key-accent-hue",
+    "--axm-key-accent-chroma",
+  ]) {
+    const val = computed.getPropertyValue(prop).trim();
+    if (val) customProps[prop] = val;
+  }
   return {
     mode,
     contrast,
-    hue: Number.isFinite(rawHue) ? rawHue : 250,
+    tokens: customProps,
   };
 }
 

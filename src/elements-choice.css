@@ -107,16 +107,18 @@
 }
 
 @layer axm.sim {
-  .fc-simulate axm-choice label:has(> input:checked) {
-    background: #1a56db !important;
-    color: #ffffff !important;
-    border: 2px solid #ffffff !important;
-  }
-  .fc-simulate
-    axm-choice
-    label:has(> input:checked):has(> input:focus-visible) {
-    outline: 3px solid #facc15 !important;
-    outline-offset: 2px !important;
+  @media (forced-colors: none) {
+    .fc-simulate axm-choice label:has(> input:checked) {
+      background: #1a56db !important;
+      color: #ffffff !important;
+      border: 2px solid #ffffff !important;
+    }
+    .fc-simulate
+      axm-choice
+      label:has(> input:checked):has(> input:focus-visible) {
+      outline: 3px solid #facc15 !important;
+      outline-offset: 2px !important;
+    }
   }
 }
 

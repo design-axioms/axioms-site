@@ -190,7 +190,7 @@ export function stageElementsSpecimen(root: string, assembled: string): void {
   <link rel="stylesheet" href="../../assets/color.css" />
   <link rel="stylesheet" href="../../assets/elements-specimen.css" />
 </head>
-<body class="surface-page text-high">
+<body class="surface-page text-high hue-brand">
   <main class="specimen-app">
     <header class="specimen-bar">
       <div class="specimen-bar-title">

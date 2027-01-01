@@ -49,7 +49,7 @@ export interface SpecimenCommandMessage {
   readonly theme?: {
     readonly mode: "light" | "dark" | "system";
     readonly contrast: "normal" | "high" | "forced";
-    readonly hue: number;
+    readonly tokens?: Readonly<Record<string, string>>;
   };
 }
 
@@ -189,6 +189,25 @@ function scheduleLensPromotion(): void {
   });
 }
 
+function selectViewportRows(limit: number): HTMLElement[] {
+  const allVisible = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-row-id]:not([hidden])"),
+  );
+  const inViewport = allVisible.filter((row) => {
+    const r = row.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight && r.height > 0;
+  });
+  const selected = inViewport.slice(0, limit);
+  const openPanel = document.querySelector<HTMLElement>(
+    '[popover="auto"]:popover-open',
+  );
+  const openRow = openPanel?.closest<HTMLElement>("[data-row-id]");
+  if (openRow && !openRow.hidden && !selected.includes(openRow)) {
+    selected.push(openRow);
+  }
+  return selected;
+}
+
 function renderLens(): void {
   if (!lensOverlay) return;
   lensOverlay.innerHTML = "";
@@ -228,9 +247,7 @@ function renderLens(): void {
     svg.setAttribute("class", "lens-svg");
     lensOverlay.appendChild(svg);
 
-    const visibleRows = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-row-id]:not([hidden])"),
-    ).slice(0, 4);
+    const visibleRows = selectViewportRows(4);
 
     for (const row of visibleRows) {
       const choice = row.querySelector("axm-choice");
@@ -277,9 +294,7 @@ function renderLens(): void {
       addBox(checked, "SELECTED (:checked)", "#0f766e");
     }
   } else if (currentLens === "agent") {
-    const visibleRows = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-row-id]:not([hidden])"),
-    ).slice(0, 3);
+    const visibleRows = selectViewportRows(3);
     for (const row of visibleRows) {
       const fs = row.querySelector("fieldset");
       const btn = row.querySelector("[popovertarget]");
@@ -594,7 +609,11 @@ window.addEventListener("message", (event) => {
     }
     html.classList.toggle("hc-simulate", msg.theme.contrast === "high");
     html.classList.toggle("fc-simulate", msg.theme.contrast === "forced");
-    html.style.setProperty("--axm-brand-hue", String(msg.theme.hue));
+    if (msg.theme.tokens) {
+      for (const [prop, value] of Object.entries(msg.theme.tokens)) {
+        html.style.setProperty(prop, value);
+      }
+    }
   }
   emitState();
 });

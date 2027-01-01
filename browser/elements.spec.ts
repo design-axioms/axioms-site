@@ -431,7 +431,15 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
       Promise.all(el.getAnimations().map((animation) => animation.finished)),
     );
 
-    // Clicking an in-page link inside a popover menu closes it cleanly
+    // Clicking an in-page link inside a popover menu closes it cleanly, and Structure lens tracks scrolled rows
+    await page.locator('input[name="el-lens"][value="structure"]').check();
+    await expect(
+      frame.locator("#specimen-lens-overlay .lens-tag", {
+        hasText: "#r17-actions (:popover-open)",
+      }),
+    ).toBeVisible();
+    await page.locator('input[name="el-lens"][value="normal"]').check();
+
     await r17Actions.getByRole("link", { name: "View logs" }).click();
     await expect(r17Actions).toBeHidden();
 
