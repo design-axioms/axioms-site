@@ -4,16 +4,19 @@
 
 | Idea | Proposal | Accepted | Available | Recommended | Withdrawn |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 2 | 1 | 0 | 3 | 0 |
+| 1 | 1 | 1 | 1 | 3 | 0 |
 
 ## Accepted (Stage 2)
 
-- [0005: Axiomatic Instruments (`@design-axioms/instruments`)](0005-axiomatic-instruments.md)
+- [0004: Web-Native Elements and HTML: The Good Parts](0004-web-native-elements.md)
 
 ## Proposals (Stage 1)
 
-- [0004: Web-Native Elements and HTML: The Good Parts](0004-web-native-elements.md)
 - [0006: Universal Adaptive Code (`@design-axioms/code`)](0006-universal-adaptive-code.md)
+
+## Available (Stage 3)
+
+- [0005: Axiomatic Instruments (`@design-axioms/instruments`)](0005-axiomatic-instruments.md)
 
 ## Ideas (Stage 0)
 

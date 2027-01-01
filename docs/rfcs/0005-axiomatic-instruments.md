@@ -1,18 +1,18 @@
 ---
-stage: accepted
+stage: available
 ---
 
 # RFC 0005: Axiomatic Instruments (`@design-axioms/instruments`)
 
 ## Summary
 
-Create a new repository, `design-axioms/axiomatic-instruments`, publishing **`@design-axioms/instruments`**: a package of domain-blind reading, inspection, and live specimen surfaces built on Axiomatic's `--axm-*` solved token contract.
+Create a new repository, `design-axioms/axiomatic-instruments`, publishing **`@design-axioms/instruments`**: a package of domain-blind reading, inspection, and live specimen surfaces built on Axiomatic's `--axm-*` solved token contract. Present-tense reference truth now lives in [docs/canon/instruments.md](../canon/instruments.md).
 
 It brings five existing surfaces under one roof: the JSON and prose-diff viewers from `vercel-labs/typebook`, the inline token pills, APCA badges, theme store, and `<axm-theme-popover>` from `@design-axioms/color-ui`, the width controls from `@design-axioms/layout` docs, the proof frames from `@design-axioms/interaction` docs, and the specimen frames and 4-lens inspection bars from `axioms-site`.
 
-Every instrument targets two hosts from day one: static technical documentation (with a 0 KB static HTML floor for inline tokens and badges) and live debug dashboards, including non-Axiomatic Next.js and Tailwind apps bridged through a small pre-solved stylesheet.
+Every instrument targets two hosts from day one: static technical documentation (with a 0 KB static HTML floor for inline tokens and badges) and live debug dashboards, including non-Axiomatic Next.js and Tailwind apps bridged through `standalone.css`.
 
-Five directional decisions are settled here: strictly domain-blind scope, a home in `design-axioms/`, unified consolidation across Typebook and Axiomatic's pillars, the `@design-axioms/instruments` name, and `Apache-2.0` licensing. The split-DOM `--axm-*` token bridge passed its 3-engine Forced Colors and Tailwind `.prose` spike across Chromium, Firefox, and WebKit, leaving Stage 2 calibration items in [Unresolved Questions](#unresolved-questions).
+All Stage 1→2 and Stage 2 calibration items are now built and verified across `@design-axioms/instruments`, `@design-axioms/color-ui`, `vercel-labs/typebook`, and `design-axioms/axioms-site`, including solved `@design-axioms/color@0.1.0-beta.1` state and semantic diff tokens, the dedicated `./specimen-frame` same-origin iframe subpath, and a 6-rule authoring canon calibrated through 4 clean-room fresh-agent trials. Stage 3 observation tracks real-use fit before freezing as Stage 4.
 
 ```html
 <!-- 1. Static technical documentation: 0 KB inline token pill + Light-DOM specimen frame
@@ -169,33 +169,35 @@ Changing `identity` resets per-collection expansion state when the operator swit
 
 ## Reference-Level Explanation
 
-### Settled Decisions vs. Stage 2 Calibration
+### Settled Decisions vs. Stage 3 Observation
 
-| Status | Choice | Rationale / Gate |
+| Status | Choice | Rationale / Evidence |
 | :--- | :--- | :--- |
 | **Committed** | Strictly domain-blind scope | Works identically in docs and debug dashboards; domain-specific widgets stay outside `design-axioms/`. |
 | **Committed** | Home in `design-axioms/axiomatic-instruments` | Avoids split-brain between `axioms.design`/pillar docs and external consumers (`typebook`, `workbench`, `daily`, `locald`, `exo3`, ASEC). |
-| **Committed** | Unified consolidation boundary | Graduates `@typebook/json`, `@typebook/prose`, generic `color-ui` controls, and pillar specimen glue; `color-ui` keeps only math plots and `devtools` keeps audit + overlay. |
+| **Committed** | Unified consolidation boundary | Graduated `@typebook/json`, `@typebook/prose`, generic `color-ui` controls, and pillar specimen glue (adopted in `axiomatic-color#52`, `vercel-labs/typebook#28`, and `axioms-site#50`). |
 | **Committed** | Name & license: `@design-axioms/instruments` (`Apache-2.0`) | Matches Axiomatic vocabulary ([RFC 0001](0001-shared-ui-kit.md), [RFC 0002](0002-color-migration-and-cutover.md)) and `vercel-labs/typebook`'s `Apache-2.0` license; avoids `ui` widget-kit gravity ([RFC 0004](0004-web-native-elements.md)). |
-| **Verified** | Split-DOM over one `--axm-*` token contract + `standalone.css` | Passed 3-engine Playwright spike across Chromium, Firefox 157, and WebKit for Forced Colors, `.hc-simulate`/`.fc-simulate`, and Tailwind `.prose` ([Unresolved Questions](#unresolved-questions)). |
-| **Stage 2** | Dual-surface authoring contract + agent-tested authoring canon | Declarative HTML + reactive JS properties, calibrated via clean-room fresh-agent trials once v0 exists. |
-| **v0 Default** | Single package, zero-Lit static subpaths, extraction-first, unblocked on RFC 0004 | Build on `@design-axioms/color` + `@design-axioms/layout` now; adopt `<axm-popover>` / `<axm-choice>` inside specimen chrome once RFC 0004 Slice 1 ships. |
+| **Verified** | Split-DOM over one `--axm-*` token contract + `standalone.css` | Passed 3-engine Playwright verification across Chromium, Firefox, and WebKit for Forced Colors, `.hc-simulate`/`.fc-simulate`, Tailwind `.prose`, and `@design-axioms/color@0.1.0-beta.1` state & semantic diff tokens. |
+| **Calibrated** | Dual-surface authoring contract + 6-rule authoring canon | Validated via 4-run clean-room fresh-agent trials across docs and debug-dashboard prompts; distilled into [docs/canon/instruments.md](../canon/instruments.md). |
+| **Provisional (Stage 3 check)** | Dedicated `./specimen-frame` subpath for same-origin iframes | Keeps inline `<axm-specimen>` free of `postMessage` code while sharing one typed command/telemetry protocol; observe in Stage 3 (especially once `/elements/` consumes it) to verify the split preserves one coherent specimen story. |
 
-### Provisional v0 Package Layout and Subpath Exports
+### Shipped v0 Package Layout and Subpath Exports
 
-`@design-axioms/instruments` is a single ES module package with strict dependency separation between pure static subpaths and interactive Lit subpaths. Importing any pure or CSS subpath must pull 0 KB of `lit` and 0 KB of `@design-axioms/color/browser` (the exact subpath names below are the provisional v0 layout, subject to Stage 2 ergonomic checks):
+`@design-axioms/instruments` is a single ES module package with strict dependency separation between pure static subpaths and interactive Lit subpaths. Importing any pure or CSS subpath pulls 0 KB of `lit` and 0 KB of `@design-axioms/color/browser`, and inline `./specimen` pulls 0 KB of iframe `postMessage` code (enforced in `tests/invariants.test.ts`):
 
 | Subpath | Runtime Deps | DOM Model | Responsibility |
 | :--- | :--- | :--- | :--- |
-| `@design-axioms/instruments/tokens` | Zero (pure TS) | Light DOM (HTML string + DOM builders) | `classifyColorToken`, `renderTokenPillHtml`, `createTokenPill`, `renderApcaBadgeHtml`, `renderApcaBadge`, status badge helpers (graduated from `@design-axioms/color-ui/tokens`). |
+| `@design-axioms/instruments/tokens` | Zero (pure TS) | Light DOM (HTML string + DOM builders) | `classifyColorToken`, `renderTokenPillHtml`, `createTokenPill`, `renderApcaBadgeHtml`, `renderApcaBadge`, Markdown compiler helpers (graduated from `@design-axioms/color-ui/tokens`). |
 | `@design-axioms/instruments/tokens.css` | CSS only | Light DOM (`@layer axm.instruments`) | Static styles for `.axm-token-pill` and `.apca-badge` / status badges, including Forced Colors edges and `--axm-*` fallbacks. |
-| `@design-axioms/instruments/json` | `lit` (pure helpers also exported) | Shadow DOM (`adoptedStyleSheets`) | `<axm-json>` (`AxmJsonElement`), `EvidenceReader` protocol (`evidenceReaders`, `visibleEvidenceReader`), pure presentation and structured-string helpers. |
-| `@design-axioms/instruments/prose` | `lit` (pure helpers also exported) | Shadow DOM (`adoptedStyleSheets`) | `<axm-prose>` (`AxmProseElement`), pure sequence-diff and prose-block parsing helpers. |
-| `@design-axioms/instruments/specimen` | Zero `lit` (pure DOM / native controls) | Light DOM | `<axm-specimen>` frame, width control (`widthControl`, `clampWidth`), 4-lens inspection bar, and optional iframe telemetry bridge. |
-| `@design-axioms/instruments/specimen.css` | CSS only | Light DOM (`@layer axm.instruments` + donut `@scope`) | Specimen chrome, comparison/proof frame (`.axm-proof` successor), width grip, lens bar, and telemetry strip. |
+| `@design-axioms/instruments/controls.css` | CSS only | Light DOM (`@layer axm.instruments`) | Segmented native `<input type="radio">` groups (`.segmented`, `.seg-radio`), `.sr-only`, `.mono`. |
+| `@design-axioms/instruments/json` | `lit` | Shadow DOM (`adoptedStyleSheets`) | `<axm-json>` (`AxmJsonElement`), `EvidenceReader` protocol (`evidenceReaders`, `visibleEvidenceReader`); pure helpers also live at `./json/presentation` and `./json/structured-string`. |
+| `@design-axioms/instruments/prose` | `lit` | Shadow DOM (`adoptedStyleSheets`) | `<axm-prose>` (`AxmProseElement`); pure helpers also live at `./prose/changes` and `./prose/reading`. |
+| `@design-axioms/instruments/specimen` | Zero `lit` / zero `postMessage` | Light DOM | `<axm-specimen>` frame, width control (`widthControl`, `clampWidth`), 4-lens inspection bar, and `data-epistemic` badge. |
+| `@design-axioms/instruments/specimen-frame` | Zero `lit` | Same-origin `<iframe>` bridge | `connectSpecimenFrame`, `createSpecimenIframeBridge`, `applySpecimenTheme`, `snapshotThemeStore` speaking `SpecimenCommandMessage` / `SpecimenStateMessage`. |
+| `@design-axioms/instruments/specimen.css` | CSS only | Light DOM (`@layer axm.instruments` + donut `@scope`) | Specimen chrome isolated via donut `@scope`, width grip, lens bar, and `.axm-specimen-stage > iframe.axm-specimen-iframe` sizing. |
 | `@design-axioms/instruments/theme-store` | Zero (pure TS) | None (DOM state store) | Zero-solver `createThemeStore` / `getThemeStore` managing `scheme`, `regime` (`.hc-simulate`, `.fc-simulate`), and custom Brand/Accent persistence. |
-| `@design-axioms/instruments/theme` | `lit` + lazy `@design-axioms/color/browser` | Light DOM | Lazy `<axm-theme-popover>` and `mountEnvironmentControl`, plus `ReactiveThemeController` (graduated from `@design-axioms/color-ui`). |
-| `@design-axioms/instruments/standalone.css` | CSS only | Host root bridge | Build-generated pre-solved Axiomatic `--axm-*` token defaults, `@layer` preamble, `light-dark()` surfaces, Forced Colors system-color overrides, and `.dark` / `[data-theme="dark"]` `color-scheme` helpers for non-Axiomatic hosts. |
+| `@design-axioms/instruments/theme` & `./theme.css` | `lit` + lazy `@design-axioms/color/browser` | Light DOM | Lazy `<axm-theme-popover>`, `mountEnvironmentControl`, and `ReactiveThemeController` (graduated from `@design-axioms/color-ui`). |
+| `@design-axioms/instruments/standalone.css` | CSS only | Host root bridge | Build-generated from `@design-axioms/color`: pre-solved `--axm-*` tokens (including solved state & semantic diff channels), `@layer` preamble, High Contrast, Forced Colors, and `.dark` / `[data-theme="dark"]` `color-scheme` helpers. |
 
 Pure presentation subpaths (such as pure JSON formatting, structured-string detection, and prose diff/block parsers) remain free of `lit` and `HTMLElement` references so Node build scripts and SSR servers can pre-render or analyze structured payloads directly.
 
@@ -242,13 +244,13 @@ For Shadow-DOM data-in viewers (`<axm-json>`, `<axm-prose>`), all instances shar
 | Viewer background (`-bg`) | `--axm-surface` (inherited surface context) | `Canvas` |
 | Toolbar / inset surface (`-surface`) | Surface step derived from `--axm-surface` / `--axm-border-decorative` | `Canvas` with explicit `1px solid CanvasText` divider |
 | Structural hairline (`-border`) | `--axm-border-decorative` (and `--axm-border-interactive` on controls) | `CanvasText` / `ButtonText` (avoid `ButtonBorder`, which WebKit resolves to white-on-white in light Forced Colors) |
-| Focus outline & links (`-accent`) | `--axm-text-link` / `--axm-border-interactive` (moving to Color's `Focus` channel once shipped) | `Highlight` / `LinkText` |
-| Positive diff & string literals (`-positive`) | Provisional semantic hue bridge (`--axm-key-success-hue` / solved `.hue-success` tokens) | `CanvasText` + underline / `+` marker (never color-only) |
-| Negative diff (`-negative`) | Provisional semantic hue bridge (`--axm-key-error-hue` / solved `.hue-error` tokens) | `CanvasText` + `line-through` / `−` marker (never color-only) |
+| Focus outline & links (`-accent`) | `--axm-focus` for focus outlines; `--axm-text-link` for links | `Highlight` / `LinkText` |
+| Positive diff & string literals (`-positive`) | `--axm-positive` (solved by `@design-axioms/color@0.1.0-beta.1`) | `CanvasText` + underline / `+` marker (never color-only) |
+| Negative diff (`-negative`) | `--axm-negative` (solved by `@design-axioms/color@0.1.0-beta.1`) | `CanvasText` + `line-through` / `−` marker (never color-only) |
 
 Typography remains host-inheritable (`--axm-font-sans`, `--axm-font-mono`, falling back to `inherit` and `ui-monospace`) so embedded instruments match the reading host's typeface rather than hardcoding `Geist`.
 
-Because `@design-axioms/color` currently emits solved surface, text, and border tokens (`--axm-surface`, `--axm-text-high`, `--axm-text-strong`, `--axm-text-subtle`, `--axm-text-subtlest`, `--axm-text-link`, `--axm-text-disabled`, `--axm-border-decorative`, `--axm-border-interactive`, `--axm-border-critical`, plus inheriting `@property` `--axm-hue` and `--axm-chroma`) but has not yet shipped its Stage 2 algebraic state channels or semantic diff foreground tokens, the exact positive/negative/focus mapping is tracked explicitly under [Unresolved Questions](#unresolved-questions). Under real `forced-colors: active`, diff additions and deletions must never rely on background tint alone: `<ins>` retains underline and `+ Added` labeling, `<del>` retains strikethrough and `− Removed` labeling, and toolbar/source containers draw real `1px solid CanvasText` borders.
+`@design-axioms/color@0.1.0-beta.1` emits the full solved surface, text, border, algebraic state, and semantic diff token set (`--axm-focus`, `--axm-arrival`, `--axm-selection-surface`, `--axm-selection-text`, `--axm-selection-border`, `--axm-positive`, `--axm-negative`, `--axm-warning`, `--axm-invalid`), and `scripts/generate-standalone-css.ts` reads those solved declarations directly from `@design-axioms/color`'s `generateCSS()` output. Under real `forced-colors: active`, diff additions and deletions never rely on background tint alone: `<ins>` retains underline and `+ Added` labeling, `<del>` retains strikethrough and `− Removed` labeling, selection upgrades to `SelectedItem` / `SelectedItemText` inside `@supports`, and toolbar/source containers draw real `1px solid CanvasText` borders.
 
 For hosts that do not run `@design-axioms/color`, `@design-axioms/instruments/standalone.css` is generated at build time from `@design-axioms/color` so its pre-solved defaults never drift from the solver. It defines APCA-verified `--axm-*` defaults on `:root` using `light-dark()`, includes the `@layer` preamble, maps `@media (prefers-contrast: more)` and `@media (forced-colors: active)` system colors, and ships `.dark, [data-theme="dark"] { color-scheme: dark; }` alongside `[data-theme="light"] { color-scheme: light; }`. When `@design-axioms/color` utility classes (`.surface-*`, `.text-*`, `.border-*`) are not loaded on the page, `tokens.css` and `specimen.css` fall back to those inherited `--axm-*` custom properties directly (while full nested surface polarity and live Brand/Accent Atmosphere come from loading `@design-axioms/color`).
 
@@ -350,21 +352,16 @@ Outside Axiomatic, three patterns inform the tradeoffs. Browser DevTools object 
 1. **Cross-engine Shadow-DOM Forced Colors and `.prose` spike (passed 3/3 engines):** A Playwright spike across Chromium, Firefox 157, and WebKit verified that Shadow-DOM `<axm-json>` (shared `adoptedStyleSheets`, zero `:host-context()`) inherits light, dark, Brand Atmosphere (`--axm-hue` / `--axm-chroma`), `.hc-simulate`, `.fc-simulate` (light and dark), and real `@media (forced-colors: active)` via `--axm-*` tokens and `color-scheme`, while blocking unlayered Tailwind `.prose` rules completely. Two concrete rules follow from the spike: use `ButtonText` or `CanvasText` rather than `ButtonBorder` on buttons under Forced Colors (WebKit resolves `ButtonBorder` to `rgb(255, 255, 255)` in light Forced Colors), and require `.not-prose` around Light-DOM `<axm-specimen>` frames inside unlayered Tailwind `.prose` containers (where donut `@scope` then isolates chrome and stage across all three engines).
 2. **Package licensing (`Apache-2.0`):** `design-axioms/axiomatic-instruments` uses `Apache-2.0`, matching `vercel-labs/typebook` (`@typebook/json`, `@typebook/prose`) and staying compatible with existing `@design-axioms/*` packages. `@design-axioms/color-ui` retains thin compatibility re-exports during transition so landing `0.1.0` stable across the existing seven packages is not blocked on `axiomatic-instruments`.
 
-### During Stage 2 (Implementation & Empirical Calibration)
+### Stage 2 Outcomes (Settled)
 
-#### 1. Exact `--axm-*` Semantic Token Mapping
+1. **Solved `--axm-*` semantic & state tokens (shipped):** `@design-axioms/color@0.1.0-beta.1` shipped solved `--axm-focus`, `--axm-arrival`, `--axm-selection-{surface,text,border}`, `--axm-positive`, `--axm-negative`, `--axm-warning`, and `--axm-invalid` across base, High Contrast, `.fc-simulate`, and real Forced Colors (`@supports SelectedItem`). `axiomatic-instruments#6` aligned `standalone.css`, `evidenceStyles`, `controls.css`, `specimen.css`, and `theme-popover.css` directly onto those solved tokens.
+2. **Dual-surface authoring contract & 6-rule authoring canon (calibrated):** Four clean-room fresh-agent trials compared bare API docs against a 4-rule canon across documentation and debug-dashboard prompts. Without the canon, agents omitted Light-DOM JS-off fallbacks (`0/4`), omitted `.not-prose` inside Tailwind `.prose` (`0/1`), and mislabeled hardcoded JSON as `data-epistemic="observed"`. With the canon, all 4 declarative viewers included Light-DOM fallbacks, `.not-prose` was applied cleanly, and runtime `fetch()` telemetry was separated from `illustrative` and `simulated` fixtures. The trials also uncovered two sharper rules now codified in [docs/canon/instruments.md](../canon/instruments.md): never place top-layer `<dialog>` inline inside `<axm-specimen>` (use `./specimen-frame`), and never wrap static JSON `<pre>` payloads in `<axm-specimen>` (use `<axm-json data-epistemic="simulated|illustrative">`).
+3. **Inline `<axm-specimen>` vs. `./specimen-frame` subpath (provisionally settled):** `axiomatic-instruments#6` moved same-origin iframe `postMessage` orchestration (`connectSpecimenFrame`, `createSpecimenIframeBridge`, `applySpecimenTheme`) into `@design-axioms/instruments/specimen-frame`, keeping inline `<axm-specimen>` zero-`postMessage`.
 
-`@design-axioms/color` does not yet emit solved `--axm-positive`, `--axm-negative`, or algebraic `Focus` state tokens (tracked alongside [RFC 0004](0004-web-native-elements.md) Gate A). Settle the interim token names and fallback strategy in `evidenceStyles` and `standalone.css` so instruments adopt Color's final state tokens without a breaking rename.
+### In Stage 3 (Real-Use Observation)
 
-#### 2. Dual-Surface Authoring Contract and Agent-Trial Authoring Canon *(Provisional Working Default)*
-
-Once the extraction-first v0 elements exist, settle two authoring seams empirically rather than by upfront guesswork. First, finalize the Light-DOM fallback convention for JS-off readers of `<axm-json>` and `<axm-prose>`, and verify whether keeping Typebook's `text` and `previous` property names (with `previous` defaulting to `null` for single-document reading) reads cleanly across declarative JSON payloads and reactive JS dashboards.
-
-Second, run clean-room fresh-agent authoring trials modeled on [RFC 0004](0004-web-native-elements.md)'s 6-run pilot across documentation and debug-dashboard prompts. Handing coding agents `<axm-json>`, `<axm-prose>`, and `<axm-specimen>` tags risks turning prose into "card-soup" filled with raw JSON dumps or illustrative snapshots dressed up as live telemetry. Recurring structural mistakes (omitting `data-epistemic`, dropping JS-off fallbacks) should feed back into element defaults and DevTools checks; recurring editorial mistakes (embedding viewers where plain prose is clearer) should shape the published content-authoring guide.
-
-#### 3. Inline Light-DOM vs. Same-Origin Iframe Mode in `<axm-specimen>`
-
-Most specimens (`axioms.design` homepage, Color/Layout examples, Interaction proofs) compose best as inline Light DOM inside `.axm-specimen-stage`, while viewport-edge popover flipping, `@media` queries, and isolated top-layer focus experiments (`src/elements-specimen.ts`) need a real browsing context (`<iframe>`). During Stage 2 extraction, decide whether `<axm-specimen>` accepts an optional `src` attribute speaking a documented `SpecimenCommandMessage` / `SpecimenStateMessage` protocol, or keeps iframe orchestration in a separate subpath (`@design-axioms/instruments/specimen-frame`) if messaging code adds meaningful weight to inline-only pages.
+1. **Story coherence of the `./specimen-frame` split:** Observe how `./specimen` and `./specimen-frame` feel together once `axioms-site`'s `/elements/` Stress Bench and external dashboards adopt both, verifying the subpath split does not fracture the unified specimen story before freezing RFC 0005 at Stage 4.
+2. **Post-`typebook-docs` release cleanup:** Once `typebook-docs` publishes a release containing `vercel-labs/typebook#28` (declaring `axm.instruments` in `cascadeLayerOrder`), remove the temporary `layer(axm.site.instruments)` wrappers in `axioms-site`'s `src/site.css`.
 
 ## Future Possibilities
 
