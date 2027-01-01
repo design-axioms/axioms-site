@@ -17,6 +17,9 @@ importers:
       '@design-axioms/devtools':
         specifier: 0.1.0-beta.1
         version: 0.1.0-beta.1(@playwright/test@1.64.0)
+      '@design-axioms/instruments':
+        specifier: 0.1.0-beta.0
+        version: 0.1.0-beta.0
       '@design-axioms/interaction':
         specifier: 0.1.0-beta.1
         version: 0.1.0-beta.1
@@ -82,6 +85,10 @@ packages:
     peerDependenciesMeta:
       '@playwright/test':
         optional: true
+
+  '@design-axioms/instruments@0.1.0-beta.0':
+    resolution: {integrity: sha512-oUNHlT6hc1zDiCrJrg95sj+VY4hFkQCv9K08SXrVN73NOx+ElQx20hRDS42+nAyKdoGmzzcLuTVSr3le7Mxh0Q==}
+    engines: {node: '>=24'}
 
   '@design-axioms/interaction@0.1.0-beta.1':
     resolution: {integrity: sha512-xTusU2F+sGa8iy0bCYKD7KVD4pQ0HbBYLKqpwe4q2QH80SXtubMji3A9cYpkrWM4qk4taD/O3vqqDo3e87VHMA==}
@@ -872,6 +879,11 @@ snapshots:
       '@design-axioms/interaction': 0.1.0-beta.1
     optionalDependencies:
       '@playwright/test': 1.64.0
+
+  '@design-axioms/instruments@0.1.0-beta.0':
+    dependencies:
+      '@design-axioms/color': 0.1.0-beta.0
+      lit: 3.3.3
 
   '@design-axioms/interaction@0.1.0-beta.1':
     dependencies:

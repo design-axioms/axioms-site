@@ -1,7 +1,7 @@
 /**
  * Lazy `@design-axioms/color/browser` ReactiveTheme runtime.
  *
- * Delegates to `@design-axioms/color-ui/theme-controller` configured with
+ * Delegates to `@design-axioms/instruments/theme` configured with
  * `card: 2` and `@layer axm.*` so editorial cards and live Atmosphere controls
  * share one singleton `ReactiveTheme` stylesheet.
  */
@@ -14,7 +14,7 @@ import {
 import {
   initReactiveThemeController,
   type ReactiveThemeController,
-} from "@design-axioms/color-ui/theme-controller";
+} from "@design-axioms/instruments/theme";
 
 export { contrastForPair, formatOklchHex, parseKeyColor };
 
