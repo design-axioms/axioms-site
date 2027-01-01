@@ -14,9 +14,7 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
     const r1 = page.locator("#r1");
     await expect(r1.locator('[data-log="text"]')).toBeVisible();
     await expect(r1.locator('[data-log="json"]')).toBeHidden();
-    await r1
-      .locator('input[type="radio"][value="json"]')
-      .check({ force: true });
+    await r1.locator("label", { hasText: "JSON" }).click();
     await expect(r1.locator('[data-log="json"]')).toBeVisible();
     await expect(r1.locator('[data-log="text"]')).toBeHidden();
 
@@ -412,9 +410,8 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
     await page.locator('input[name="el-rows"][value="20"]').check();
     const r17 = frame.locator("#r17");
     await expect(r17).toBeVisible();
-    await r17
-      .locator('input[type="radio"][value="json"]')
-      .check({ force: true });
+    await r17.scrollIntoViewIfNeeded();
+    await r17.locator("label", { hasText: "JSON" }).click();
     const r17Json = r17.locator('typebook-json[data-log="json"]');
     await expect(r17Json).toBeVisible();
     await expect
