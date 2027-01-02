@@ -1,5 +1,5 @@
 ---
-stage: proposal
+stage: accepted
 ---
 
 # RFC 0006: Universal Adaptive Code (`@design-axioms/code`)
@@ -223,7 +223,13 @@ An exploratory Tier-1 prototype developed on the local `feat/elements-playable-l
 
 #### Tier 2: Tree-sitter `.wasm` + standard ecosystem queries
 
-Consumes precompiled `.wasm` Tree-sitter grammars alongside standard query files shipped by `nvim-treesitter` (`highlights.scm`, `indents.scm`, `injections.scm`) and Zed (`highlights.scm`, `indents.scm`, `injections.scm`, `config.toml`, and Zed's per-language `brackets.scm` where present, falling back to `language-configuration.json` bracket pairs or CST delimiter matching when `brackets.scm` is absent). Because Tier 2 targets `LineDoc` / `buildLineDocTree()` directly from the CST rather than flattening to lexing facts, it resolves grammar-homograph ambiguities structurally (Rust `closure_parameters` vs. `binary_expression`, `<T>` generics vs. `<`, `where` clauses, match arms, Python conditional expressions, and language injections such as `<script>` / `<style>` inside HTML or SQL inside strings) and handles Tree-sitter-only languages (`Pkl`, `GritQL`, `Fuse`).
+Consumes precompiled `.wasm` Tree-sitter grammars (or native `tree-sitter` Node bindings where prebuilt `.wasm` files are absent) alongside optional standard query files shipped by `nvim-treesitter` (`highlights.scm`, `indents.scm`, `injections.scm`) and Zed (`highlights.scm`, `indents.scm`, `injections.scm`, `config.toml`, and `brackets.scm` where present). Because Tier 2 targets `LineDoc` / `buildLineDocTree()` directly from the CST rather than flattening to lexing facts, it resolves grammar-homograph ambiguities structurally (Rust `closure_parameters` vs. `binary_expression`, `<T>` generics vs. `<`, `where` clauses, match arms, Python conditional expressions, and language injections such as `<script>` / `<style>` inside HTML or SQL inside strings) and handles Tree-sitter-only languages (`Pkl`, `GritQL`, `Fuse`).
+
+A pre-Stage-2 clean-room spike exercised one ~270-line strictly language-agnostic CST lowerer across 9 languages (`TypeScript`, `Rust`, `Python`, `HTML`, `CSS`, `Elixir`, `Bash`, plus Tree-sitter-only `Apple Pkl` and `GritQL`) plus multi-line containers and non-ASCII emoji/CJK fixtures (10/10 passing, 100% canonical copy fidelity, ≤40ch reflow at 40ch) and established three binding Stage 2 contract requirements:
+
+1. **CST-shape-first lowering (no mandatory `indents.scm` / `brackets.scm`):** Real Tree-sitter-only grammars (`@apple/tree-sitter-pkl`, `tree-sitter-gritql`) ship only `highlights.scm` and `injections.scm`, and some grammars skip `;`/`,` as Tree-sitter `extras` between consecutive named children inside `{ ... }`. Tier 2 MUST derive delimiter, separator, chain, accessor, and markup breaks directly from CST node shape (including `;`/`,` gaps between adjacent named block children) and treat `indents.scm`/`brackets.scm` strictly as optional refinements.
+2. **Explicit `offsetEncoding: "utf16" | "utf8"` (defaulting `"utf16"` for JS bindings):** Both `web-tree-sitter` (WASM) and native `tree-sitter` Node bindings report `startIndex`/`endIndex` in UTF-16 code units matching JS `String.prototype.slice()` (verified empirically on surrogate-pair emoji + CJK), whereas raw C/Rust Tree-sitter adapters report UTF-8 byte offsets. `@design-axioms/code/treesitter` MUST default `offsetEncoding` to `"utf16"` for both JavaScript bindings, provide an opt-in `"utf8"` byte-to-UTF-16 mapping table for UTF-8 adapters, and guard both paths with surrogate-pair emoji/CJK regression fixtures.
+3. **Pinned `web-tree-sitter` / `.wasm` ABI compatibility:** `web-tree-sitter@0.27.3` fails `getDylinkMetadata` when loading older Emscripten dynamic-linked grammars such as `tree-sitter-wasms@0.1.13`, whereas `web-tree-sitter@0.22.6` loads them cleanly. Stage 2 MUST pin a tested runtime/grammar ABI pair and document how build-time consumers compile or load `.wasm` grammars for Tree-sitter-only packages that ship only `grammar.js` / `src/parser.c`.
 
 #### Tier 3: Typed provider contract (`CodeTypeProvider`)
 
@@ -330,9 +336,9 @@ Outside Axiomatic, the layout algebra descends from Philip Wadler's *A Prettier 
 
 ## Unresolved Questions
 
-### Generic Tree-sitter CST to `LineDoc` Lowering
+### Generic Tree-sitter CST to `LineDoc` Lowering *(Resolved at Stage 1→2)*
 
-We have prototyped Tier 1 across six languages on `feat/elements-playable-lab`, and Tier 2's generic CST lowerer still needs a clean-room spike before Stage 2 locks its API. Specifically, we need to test how well one language-agnostic walk over Tree-sitter CST nodes plus standard `indents.scm` queries (and optional Zed `brackets.scm` / `language-configuration.json` bracket pairs) handles diverse grammars (`TypeScript`, `Rust`, `HTML`, `Apple Pkl`, `GritQL`, `Python`), and verify whether `where` clauses, argument lists, and method chains fall out cleanly from CST node shape alone or benefit from a small optional convention over query capture names.
+The clean-room Tier-2 spike validated one zero-language-branch CST lowerer across 9 languages (`TypeScript`, `Rust`, `Python`, `HTML`, `CSS`, `Elixir`, `Bash`, `Apple Pkl`, `GritQL`) without requiring `indents.scm` or `brackets.scm`, settling the CST-shape-first lowering rule, explicit `offsetEncoding: "utf16" | "utf8"`, and `web-tree-sitter`/`.wasm` ABI pinning in the Tier 2 Reference-Level section above. Remaining Stage 2 polish covers optional `where`-header grouping for narrow function signatures and packaging precompiled `.wasm` grammar bundles for Tree-sitter-only languages.
 
 ### Non-Brace Vertical Clauses Across Second-Language Compilers
 
