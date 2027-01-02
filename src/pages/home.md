@@ -14,9 +14,7 @@ scripts:
 
 # Design from relationships.
 
-<p class="editorial-kicker text-subtle">Color &middot; Layout &middot; Interaction</p>
-
-<p class="editorial-lead text-strong">Interfaces break when they land somewhere you did not test: a darker surface, a narrower column, a screen reader, a game controller, or a device that does not exist yet. Axiomatic states the relationships instead of fixed outputs, so the browser can project them on its own. Try all three on one investigation below, or read the <a href="/manifesto/index.html">founding Manifesto</a>.</p>
+<p class="editorial-lead text-strong">Interfaces break when they land somewhere you did not test: a darker surface, a narrower column, a screen reader, a game controller, or a device that does not exist yet. Axiomatic states surfaces, groups, and native controls instead of fixed outputs, so the solver and browser carry them across conditions you never tested. Try all three on one investigation below, or read the <a href="/manifesto/index.html">Manifesto</a>.</p>
 
 <figure class="specimen specimen-wide surface-workspace text-high hue-brand border-decorative" id="specimen" aria-label="Interactive investigation across color, layout, and interaction">
   <figcaption class="toolbar border-decorative">
@@ -121,7 +119,7 @@ scripts:
   <p class="install-bar text-subtle" id="authored-install-note"></p>
 </section>
 
-<section class="pillars-grid specimen-wide" aria-label="Start on Tuesday across Color, Layout, and Interaction">
+<section class="pillars-grid specimen-wide" aria-label="Color, Layout, and Interaction">
   <article aria-labelledby="color-title">
     <h2 id="color-title">Color</h2>
     <p class="text-strong">Declare surfaces like <code data-token=".surface-card">.surface-card</code>, text grades like <code data-token=".text-high">.text-high</code>, and borders like <code data-token=".border-interactive">.border-interactive</code>. Contrast is solved from the surface beneath each element across light mode, dark mode, brand tints, high contrast, and forced colors.</p>
@@ -145,23 +143,26 @@ scripts:
   </article>
   <article aria-labelledby="interaction-title">
     <h2 id="interaction-title">Interaction</h2>
-    <p class="text-strong">Author native HTML controls — links, buttons, <code>aria-pressed</code> toggles, <code>&lt;dialog&gt;</code>, and <code>popover="auto"</code> — so every browser projects them to its own input model, then verify the live DOM and focus paths in Playwright with <code>audit(page)</code>.</p>
+    <p class="text-strong">Author native HTML controls (links, buttons, <code>aria-pressed</code> toggles, <code>&lt;dialog&gt;</code>, and <code>popover="auto"</code>) so every browser projects them to its own input model, then verify the live DOM and focus paths in Playwright with <code>audit(page)</code>.</p>
     <axiomatic-layout>
       <div class="card-links" data-axm="Switcher" data-axm-attachment="tight" data-axm-framing="unframed">
         <a data-axm-atom href="/why/index.html#interaction-proof">Where input breaks</a>
         <a data-axm-atom href="/interaction/index.html">Interaction guide</a>
-        <a data-axm-atom href="/architecture/index.html">Architecture</a>
+        <a data-axm-atom href="/elements/index.html">HTML: The Good Parts</a>
       </div>
     </axiomatic-layout>
   </article>
 </section>
+
+<p class="specimen-wide text-subtle" style="margin-block: 1.5rem 0; font-size: 0.92rem; line-height: 1.6">Those three meet in real application markup in <a href="/elements/index.html">HTML: The Good Parts</a>, where Baseline 2026 native controls and the provisional <code>@design-axioms/elements</code> contracts (RFC 0004) finish the platform's interactive grammar without a component toolkit.</p>
 
 <div class="editorial-colophon specimen-wide border-decorative text-subtle">
   <a href="https://github.com/design-axioms">Axiomatic on GitHub</a>
   <nav class="editorial-colophon-links" aria-label="Additional links">
     <a href="/manifesto/index.html">Manifesto</a>
     <a href="/why/index.html">Field Guide</a>
-    <a href="/architecture/index.html">Architecture &amp; Seams</a>
+    <a href="/elements/index.html">HTML</a>
+    <a href="/architecture/index.html">Architecture</a>
     <a href="/api/index.html">API Reference</a>
     <a href="https://www.axioms.design/">Color v1 archive</a>
   </nav>

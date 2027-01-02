@@ -60,6 +60,7 @@ export function stageEditorialPages(root: string, assembled: string): void {
     ["home.md", ""],
     ["why.md", "../"],
     ["architecture.md", "../"],
+    ["elements.md", "../"],
     ["api.md", "../"],
   ];
   for (const [name, prefix] of pageDepths) {
@@ -78,11 +79,11 @@ export function stageEditorialPages(root: string, assembled: string): void {
     '<div class="editorial-colophon specimen-wide border-decorative text-subtle">',
     '  <a href="https://github.com/design-axioms">Axiomatic on GitHub</a>',
     '  <nav class="editorial-colophon-links" aria-label="Additional links">',
+    '    <a href="../index.html">Overview</a>',
     '    <a href="../why/index.html">Field Guide</a>',
-    '    <a href="../architecture/index.html">Architecture &amp; Seams</a>',
-    '    <a href="../color/index.html">Color</a>',
-    '    <a href="../layout/index.html">Layout</a>',
-    '    <a href="../interaction/index.html">Interaction</a>',
+    '    <a href="../elements/index.html">HTML</a>',
+    '    <a href="../architecture/index.html">Architecture</a>',
+    '    <a href="../api/index.html">API Reference</a>',
     '    <a href="https://www.axioms.design/">Color v1 archive</a>',
     "  </nav>",
     "</div>",

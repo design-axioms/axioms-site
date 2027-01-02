@@ -43,6 +43,12 @@
       "match": ["interaction/"]
     },
     {
+      "id": "elements",
+      "label": "HTML",
+      "href": "elements/index.html",
+      "match": ["elements/"]
+    },
+    {
       "id": "api",
       "label": "API",
       "href": "api/index.html",
@@ -161,6 +167,10 @@
     {
       "from": ".assembled/passthrough/interaction/media",
       "to": "interaction/media"
+    },
+    {
+      "from": ".assembled/passthrough/elements/specimen",
+      "to": "elements/specimen"
     }
   ]
 }

@@ -15,6 +15,7 @@ const DEVTOOLS_ROUTES = [
   "/layout/",
   "/interaction/",
   "/interaction/patterns/",
+  "/elements/",
   "/api/",
   "/nightly/",
   "/functions/layout.registerAuthoredComposition.html",
@@ -44,6 +45,11 @@ for (const route of DEVTOOLS_ROUTES) {
     if ((await page.locator('main [data-axm="Switcher"]').count()) > 0) {
       await expect(
         page.locator('main [data-axm="Switcher"]:not([data-axm-arrangement])'),
+      ).toHaveCount(0);
+    }
+    if ((await page.locator('main [data-axm="Grid"]').count()) > 0) {
+      await expect(
+        page.locator('main [data-axm="Grid"]:not([data-axm-columns])'),
       ).toHaveCount(0);
     }
 

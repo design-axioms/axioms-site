@@ -11,7 +11,8 @@
     "Foundations": [
       ".assembled/pages/manifesto.md",
       ".assembled/pages/why.md",
-      ".assembled/pages/architecture.md"
+      ".assembled/pages/architecture.md",
+      ".assembled/pages/elements.md"
     ],
     "API": [
       ".assembled/pages/api.md",

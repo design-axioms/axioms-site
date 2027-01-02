@@ -92,17 +92,19 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       { text: "</div>" },
     ],
     install:
-      "Interaction patterns ship zero runtime JS into production bundles — write standard Baseline HTML directly.",
+      "Interaction patterns ship zero runtime JS into production bundles: write standard Baseline HTML directly.",
   },
   "home-audit": {
     lang: "ts",
     lines: [
       { text: 'import { expect, test } from "@playwright/test";' },
       { text: 'import AxeBuilder from "@axe-core/playwright";' },
-      { text: 'import { audit } from "@design-axioms/interaction";' },
+      {
+        text: 'import { auditUrl } from "@design-axioms/devtools/playwright";',
+      },
       { text: "" },
       {
-        text: 'test("passes axe-core and Axiomatic interaction checks", async ({ page }) => {',
+        text: 'test("passes axe-core and Axiomatic checks", async ({ page }) => {',
       },
       { text: '  await page.goto("/");' },
       {
@@ -110,18 +112,27 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       },
       { text: "" },
       {
-        text: "  const report = await audit(page, { probe: true });",
+        text: '  const { reports, zoomDeltaFindings } = await auditUrl(page, "/");',
       },
       {
-        text: "  expect(report.passed).toBe(true);",
+        text: "  const errors = [",
       },
       {
-        text: "  expect(report.domUnchanged).toBe(true);",
+        text: "    ...zoomDeltaFindings,",
+      },
+      {
+        text: "    ...reports.flatMap((r) => r.findings),",
+      },
+      {
+        text: '  ].filter((f) => f.severity === "error");',
+      },
+      {
+        text: "  expect(errors).toEqual([]);",
       },
       { text: "});" },
     ],
     install:
-      "Install as a devDependency: `pnpm add -D @design-axioms/interaction@beta`. Without `{ probe: true }`, behavioral checks report `not-probed`.",
+      "Install as a devDependency: `pnpm add -D @design-axioms/devtools`. Runs overflow, 200% zoom, layout gap and latch, and Interaction checks across desktop and coarse-pointer viewports.",
   },
   "why-axe": {
     lang: "ts",
@@ -136,6 +147,126 @@ export const SNIPPETS: Record<string, SnippetSpec> = {
       { text: "  const report = await audit(page, { probe: true });" },
       { text: "  expect(report.passed).toBe(true);" },
       { text: "});" },
+    ],
+  },
+  "elements-row": {
+    lang: "html",
+    lines: [
+      {
+        text: '<li class="service-row text-high border-decorative" id="r1" data-row-id="r1" data-service="api">',
+      },
+      { text: "  <axiomatic-layout>" },
+      {
+        text: '    <div class="service-row-top" data-axm="Switcher" data-axm-attachment="related">',
+      },
+      { text: '      <div class="service-identity" data-axm-atom>' },
+      { text: '        <h3 id="r1-name" class="text-strong">api</h3>' },
+      {
+        text: '        <p class="service-status text-subtle">Running · port 4100</p>',
+      },
+      { text: "      </div>" },
+      { text: "" },
+      {
+        text: '      <div class="service-controls" data-axm-atom="container">',
+      },
+      { text: "        <axm-choice>", target: "choice" },
+      { text: "          <fieldset>", target: "choice" },
+      {
+        text: '            <legend class="sr-only">Log format for api</legend>',
+        target: "choice",
+      },
+      { text: "            <axiomatic-layout>", target: "choice" },
+      {
+        text: '              <div class="choice-track" data-axm="Switcher" data-axm-attachment="fused">',
+        target: "choice",
+      },
+      { text: "                <label data-axm-atom>", target: "choice" },
+      {
+        text: '                  <input type="radio" name="format[r1]" value="text" checked autocomplete="off">',
+        target: "choice",
+      },
+      { text: "                  <span>Text</span>", target: "choice" },
+      { text: "                </label>", target: "choice" },
+      { text: "                <label data-axm-atom>", target: "choice" },
+      {
+        text: '                  <input type="radio" name="format[r1]" value="json" autocomplete="off">',
+        target: "choice",
+      },
+      { text: "                  <span>JSON</span>", target: "choice" },
+      { text: "                </label>", target: "choice" },
+      { text: "              </div>", target: "choice" },
+      { text: "            </axiomatic-layout>", target: "choice" },
+      { text: "          </fieldset>", target: "choice" },
+      { text: "        </axm-choice>", target: "choice" },
+      { text: "" },
+      { text: "        <axm-popover>", target: "popover" },
+      {
+        text: '          <button type="button" id="r1-actions-trigger" popovertarget="r1-actions" class="surface-action text-high">api actions</button>',
+        target: "popover",
+      },
+      {
+        text: '          <div id="r1-actions" popover="auto" class="surface-card text-strong">',
+        target: "popover",
+      },
+      { text: '            <ul role="list">', target: "popover" },
+      {
+        text: '              <li><a class="text-link" href="#r1-logs">View logs</a></li>',
+        target: "popover",
+      },
+      {
+        text: '              <li><button type="button" command="show-modal" commandfor="r1-rename">Rename service</button></li>',
+        target: "popover",
+      },
+      {
+        text: '              <li><button type="button" data-action="download" data-service="api">Download JSON</button></li>',
+        target: "popover",
+      },
+      { text: "            </ul>", target: "popover" },
+      { text: "          </div>", target: "popover" },
+      { text: "        </axm-popover>", target: "popover" },
+      { text: "      </div>" },
+      { text: "    </div>" },
+      { text: "  </axiomatic-layout>" },
+      { text: "" },
+      {
+        text: '  <div class="service-logs text-subtle" id="r1-logs" tabindex="-1">',
+      },
+      {
+        text: '    <pre data-log="text">17:56:42  INFO  GET /health 200 OK (4ms)</pre>',
+      },
+      {
+        text: '    <pre data-log="json">{"ts":"17:56:42","lvl":"info","http":{"method":"GET","path":"/health","status":200,"ms":4}}</pre>',
+      },
+      { text: "  </div>" },
+      { text: "" },
+      {
+        text: '  <dialog id="r1-rename" closedby="closerequest" aria-labelledby="r1-rename-title" class="surface-card text-strong">',
+        target: "dialog",
+      },
+      { text: '    <form method="dialog" data-rename-form>', target: "dialog" },
+      {
+        text: '      <h2 id="r1-rename-title" class="text-strong">Rename api</h2>',
+        target: "dialog",
+      },
+      {
+        text: '      <label for="r1-rename-input">Service name</label>',
+        target: "dialog",
+      },
+      {
+        text: '      <input id="r1-rename-input" name="name" type="text" value="api" required autofocus autocomplete="off">',
+        target: "dialog",
+      },
+      {
+        text: '      <button type="submit" class="surface-action text-high">Save</button>',
+        target: "dialog",
+      },
+      {
+        text: '      <button type="button" command="request-close" commandfor="r1-rename">Cancel</button>',
+        target: "dialog",
+      },
+      { text: "    </form>", target: "dialog" },
+      { text: "  </dialog>", target: "dialog" },
+      { text: "</li>" },
     ],
   },
 };

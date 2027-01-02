@@ -1,0 +1,65 @@
+/*
+ * Provisional @design-axioms/layout contracts dogfooded on /elements/ before
+ * graduating upstream into design-axioms/axiomatic-layout:
+ *
+ * 1. `data-axm="Deck"` — state-invariant alternative slot. Direct children share
+ *    grid cell 1/1 so CSS Grid intrinsically reserves the envelope of all
+ *    mutually exclusive states (zero vertical bounce or alignment teleportation
+ *    across scenario switches). Inactive children carry
+ *    `data-axm-active="false" inert aria-hidden="true"`.
+ * 2. `data-axm="Grid" data-axm-bands="<N>"` — peer-band baseline alignment via
+ *    CSS `subgrid`. When `Grid` resolves to 2+ columns (`data-axm-columns` != 1),
+ *    direct `[data-axm="Stack"]` columns align their N matching child bands
+ *    across columns while preserving single-column `Stack` flow at `k = 1`.
+ */
+@layer axm.layout {
+  [data-axm="Deck" i] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  [data-axm="Deck" i] > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  [data-axm="Deck" i] > [data-axm-active="false"] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  [data-axm="Grid" i][data-axm-bands][data-axm-columns]:not(
+      [data-axm-columns="1"]
+    )
+    > [data-axm="Stack" i] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-row: span var(--axm-grid-bands, 3);
+    row-gap: max(
+      0px,
+      calc(
+        var(
+            --axm-gap-block,
+            var(
+              --axm-gap,
+              calc(var(--axm-space, 0.5rem) * var(--axm-density, 1))
+            )
+          ) -
+          var(--axm-hit-comp, 0px)
+      )
+    );
+    align-items: start;
+  }
+
+  [data-axm="Grid" i][data-axm-bands="2"] {
+    --axm-grid-bands: 2;
+  }
+  [data-axm="Grid" i][data-axm-bands="3"] {
+    --axm-grid-bands: 3;
+  }
+  [data-axm="Grid" i][data-axm-bands="4"] {
+    --axm-grid-bands: 4;
+  }
+}
