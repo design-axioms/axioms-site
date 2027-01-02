@@ -4,14 +4,11 @@
 
 | Idea | Proposal | Accepted | Available | Recommended | Withdrawn |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 1 | 1 | 3 | 0 |
+| 1 | 0 | 2 | 1 | 3 | 0 |
 
 ## Accepted (Stage 2)
 
 - [0004: Web-Native Elements and HTML: The Good Parts](0004-web-native-elements.md)
-
-## Proposals (Stage 1)
-
 - [0006: Universal Adaptive Code (`@design-axioms/code`)](0006-universal-adaptive-code.md)
 
 ## Available (Stage 3)
