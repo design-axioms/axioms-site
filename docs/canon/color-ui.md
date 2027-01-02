@@ -1,6 +1,6 @@
 # Color UI Contract (`@design-axioms/color-ui`)
 
-`@design-axioms/color-ui` (`packages/ui` in `design-axioms/axiomatic-color`, published at `0.1.0-beta.1`; `axioms-site` pins `0.1.0-beta.0` pending the `beta.1` site upgrade) owns Color's domain-specific interactive math plots and build-time Color doc compilers, while keeping thin backward-compatible re-exports for the generic token, control, and theme surfaces that graduated into [`@design-axioms/instruments`](instruments.md). `@design-axioms/color` core remains zero-UI-framework.
+`@design-axioms/color-ui` (`packages/ui` in `design-axioms/axiomatic-color`, `0.1.0-beta.1`) owns Color's domain-specific interactive math plots and build-time Color doc compilers, while keeping thin backward-compatible re-exports for the generic token, control, and theme surfaces that graduated into [`@design-axioms/instruments`](instruments.md). `@design-axioms/color` core remains zero-UI-framework.
 
 ## Graduated Generic Surfaces (Thin Compatibility Re-Exports)
 
