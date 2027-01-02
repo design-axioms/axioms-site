@@ -456,7 +456,33 @@ test.describe("/elements/ Stress Bench (RFC 0004)", () => {
     await r17Actions.getByRole("link", { name: "View logs" }).click();
     await expect(r17Actions).toBeHidden();
 
+    // Hiding a row with an open modal dialog closes its top-layer overlay and updates visible count telemetry
+    await frame.locator("#r17-actions-trigger").scrollIntoViewIfNeeded();
+    await frame.locator("#r17-actions-trigger").click();
+    await expect(r17Actions).toBeVisible();
+    await r17Actions.evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished)),
+    );
+    await r17Actions.getByRole("button", { name: "Rename service" }).click();
+    await expect(frame.locator("#r17-rename")).toBeVisible();
+    await page.locator('input[name="el-rows"][value="3"]').check();
+    await expect(frame.locator("#r17-rename")).toBeHidden();
+    await expect(page.locator("#elements-trace-row")).toContainText(
+      "3 visible",
+    );
+
+    // Filtering updates the actual visible row count reported in the host trace
+    await frame.locator("#filter-services").fill("workers");
+    await expect(page.locator("#elements-trace-row")).toContainText(
+      "1 visible",
+    );
+    await frame.locator("#filter-services").fill("");
+    await expect(page.locator("#elements-trace-row")).toContainText(
+      "3 visible",
+    );
+
     // Scrolling an open popover's anchor out of the root viewport hides it cleanly
+    await page.locator('input[name="el-rows"][value="20"]').check();
     await frame.locator("#r1-actions-trigger").scrollIntoViewIfNeeded();
     await frame.locator("#r1-actions-trigger").click();
     await expect(frame.locator("#r1-actions")).toBeVisible();

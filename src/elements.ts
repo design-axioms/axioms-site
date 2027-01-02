@@ -552,15 +552,42 @@ for (const radio of proofRadios) {
 
 syncProofPanel();
 
+let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
+
+function flashCopyLabel(label: string): void {
+  clearTimeout(copyResetTimer);
+  copySourceBtn.textContent = label;
+  copyResetTimer = setTimeout(() => {
+    copySourceBtn.textContent = "Copy";
+  }, 1500);
+}
+
+function selectSourceFallback(): boolean {
+  const code = sourcePre.querySelector("code");
+  if (!code) return false;
+  const selection = window.getSelection();
+  if (!selection) return false;
+  const range = document.createRange();
+  range.selectNodeContents(code);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  }
+}
+
 copySourceBtn.addEventListener("click", () => {
   const text = sourcePre.querySelector("code")?.textContent ?? "";
-  void navigator.clipboard?.writeText(text).then(() => {
-    const prev = copySourceBtn.textContent;
-    copySourceBtn.textContent = "Copied";
-    setTimeout(() => {
-      copySourceBtn.textContent = prev;
-    }, 1500);
-  });
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => flashCopyLabel("Copied"),
+      () => flashCopyLabel(selectSourceFallback() ? "Copied" : "Copy failed"),
+    );
+    return;
+  }
+  flashCopyLabel(selectSourceFallback() ? "Copied" : "Copy failed");
 });
 
 const stagePane = frameShell.parentElement as HTMLElement | null;

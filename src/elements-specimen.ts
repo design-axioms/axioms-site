@@ -56,6 +56,7 @@ export interface SpecimenCommandMessage {
 let currentLens: "normal" | "structure" | "focus" | "agent" = "normal";
 let handoffEnabled = false;
 let breakFocusHijack = false;
+let configuredRowCount: 3 | 20 = 3;
 let visibleRowCount = 3;
 let activeRowId = "r1";
 let lastEvent = "Ready: open an Actions popover or switch Text/JSON.";
@@ -93,6 +94,23 @@ function findRowId(el: Element | null): string | null {
   return row?.dataset.rowId ?? null;
 }
 
+function closeRowTopLayer(row: HTMLElement): void {
+  for (const popover of row.querySelectorAll<HTMLElement>(
+    "[popover]:popover-open",
+  )) {
+    try {
+      popover.hidePopover();
+    } catch {
+      // Ignore if already dismissed
+    }
+  }
+  for (const dialog of row.querySelectorAll<HTMLDialogElement>(
+    "dialog[open]",
+  )) {
+    dialog.close();
+  }
+}
+
 function syncRowVisibility(): void {
   const inCornerMode =
     Boolean(document.body.dataset.corner) &&
@@ -101,14 +119,46 @@ function syncRowVisibility(): void {
     ? ""
     : (filterInput?.value.trim().toLowerCase() ?? "");
   let shown = 0;
+  let hidFocusedRow = false;
+  let activeRowVisible = false;
+  let firstVisibleRowId: string | null = null;
   for (const row of document.querySelectorAll<HTMLElement>("[data-row-id]")) {
     const isExtra = row.hasAttribute("data-extra-row");
-    const allowedByCount = visibleRowCount === 20 || !isExtra;
+    const allowedByCorner = !inCornerMode || row.id === "r1";
+    const allowedByCount = configuredRowCount === 20 || !isExtra;
     const svc = (row.dataset.service ?? "").toLowerCase();
     const matchesQuery = query === "" || svc.includes(query);
-    const visible = allowedByCount && matchesQuery;
+    const visible = allowedByCorner && allowedByCount && matchesQuery;
+    if (!visible) {
+      closeRowTopLayer(row);
+      if (
+        document.activeElement instanceof HTMLElement &&
+        row.contains(document.activeElement)
+      ) {
+        hidFocusedRow = true;
+      }
+    }
     row.hidden = !visible;
-    if (visible) shown++;
+    if (visible) {
+      shown++;
+      if (!firstVisibleRowId && row.dataset.rowId) {
+        firstVisibleRowId = row.dataset.rowId;
+      }
+      if (row.dataset.rowId === activeRowId) {
+        activeRowVisible = true;
+      }
+    }
+  }
+  visibleRowCount = shown;
+  if (!activeRowVisible && firstVisibleRowId) {
+    activeRowId = firstVisibleRowId;
+  }
+  if (hidFocusedRow) {
+    if (filterInput && !inCornerMode) {
+      filterInput.focus();
+    } else if (firstVisibleRowId) {
+      document.getElementById(`${firstVisibleRowId}-actions-trigger`)?.focus();
+    }
   }
   if (countReadout) {
     countReadout.textContent = `${shown} ${shown === 1 ? "service" : "services"} visible`;
@@ -566,7 +616,7 @@ window.addEventListener("message", (event) => {
   if (!msg || msg.type !== "axm-specimen-cmd") return;
 
   if (msg.rowCount) {
-    visibleRowCount = msg.rowCount;
+    configuredRowCount = msg.rowCount;
     syncRowVisibility();
   }
   if (msg.corner) {
